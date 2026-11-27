@@ -4127,3 +4127,27 @@ msgstr "tu nombre"
 #, python-format
 msgid "· We make a CLABE for this purchase only."
 msgstr "· Hacemos una CLABE solo para esta compra."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_return_to_odoo
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_return_to_odoo
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Return to Odoo after the card charge"
+msgstr "Regresar a Odoo después del cobro con tarjeta"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_return_to_odoo
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_return_to_odoo
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"This point of sale runs in the Odoo app of the XPago terminal: when the card"
+" charge ends, the terminal goes back to Odoo by itself (or shows a «Back» "
+"button, depending on the terminal's own setting). Leave it off on registers "
+"that run on a computer or in a browser. Needs version 1.0.71 or later of the"
+" terminal's payment app."
+msgstr ""
+"Esta caja se usa en la app de Odoo de la terminal XPago: al terminar el "
+"cobro con tarjeta, la terminal regresa sola a Odoo (o muestra un botón "
+"«Volver», según lo que tenga configurado la propia terminal). Déjalo apagado"
+" en las cajas que se usan en una computadora o en un navegador. Necesita la "
+"versión 1.0.71 o posterior de la app de cobro de la terminal."
