@@ -63,6 +63,18 @@ class TestPosXpago(TestPoSCommon):
             self.method.xpago_create_charge({'amount': 10.0, 'order_uuid': 'abcdef12-3456', 'session_id': session.id})
         self.assertIs(send.call_args.kwargs['json']['print_voucher'], False)
 
+    def test_returning_to_odoo_is_chosen_per_register(self):
+        _view, send = self.create_charge()
+        self.assertNotIn('return_app_id', send.call_args.kwargs['json'], 'by default the terminal does not go back')
+        session = self._session_with(xpago_return_to_odoo=True)
+        with patch(SEND, return_value=self.intent()) as send:
+            self.method.xpago_create_charge({'amount': 10.0, 'order_uuid': 'abcdef12-3456', 'session_id': session.id})
+        self.assertEqual(send.call_args.kwargs['json']['return_app_id'], 'mx.xpago.terminal')
+        # Another register that shares the terminal's payment method keeps its own choice.
+        other = self.basic_config.copy({'name': 'Register without return', 'xpago_return_to_odoo': False})
+        self.assertTrue(self.config.xpago_return_to_odoo)
+        self.assertFalse(other.xpago_return_to_odoo)
+
     def _session_with(self, **config_values):
         self.config = self.basic_config
         self.config.payment_method_ids = [(4, self.method.id)]

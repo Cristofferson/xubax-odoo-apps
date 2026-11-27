@@ -63,6 +63,14 @@ class PosConfig(models.Model):
              "the same paper, instead of on its own; Odoo then leaves the voucher out of its receipt.",
     )
 
+    xpago_return_to_odoo = fields.Boolean(
+        string="Return to Odoo after the card charge",
+        help="This point of sale runs in the Odoo app of the XPago terminal: when the card charge ends, the terminal "
+             "goes back to Odoo by itself (or shows a «Back» button, depending on the terminal's own setting). Leave "
+             "it off on registers that run on a computer or in a browser. Needs version 1.0.71 or later of the "
+             "terminal's payment app.",
+    )
+
     xpago_tip_mode = fields.Selection(
         [('none', "No tip"), ('terminal', "The terminal asks the customer"), ('cashier', "The cashier enters it")],
         string="XPago tip", default='none', required=True,
