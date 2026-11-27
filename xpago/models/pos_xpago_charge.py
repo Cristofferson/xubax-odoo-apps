@@ -6,6 +6,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_amount
 
+from odoo.addons.xpago import const
+
 
 _logger = logging.getLogger(__name__)
 
@@ -135,6 +137,8 @@ class PosXpagoCharge(models.Model):
             body['deposit_account_id'] = account.xpago_id
         if config.xpago_print_on_terminal:
             body['print_voucher'] = False
+        if config.xpago_return_to_odoo:
+            body['return_app_id'] = const.TERMINAL_APP_ID
         if tip_amount and tip_amount > 0:
             body['tip_amount'] = currency.round(tip_amount)
         elif collect_tip:

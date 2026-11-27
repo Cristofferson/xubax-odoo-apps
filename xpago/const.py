@@ -23,6 +23,10 @@ STATUS_WRITE_SECONDS = 60
 PAYMENT_RETURN_ROUTE = '/payment/xpago/return'
 CARD_RETURN_ROUTE = '/payment/xpago/card/return'
 
+# The Android app of the terminal that runs Odoo. A terminal charge that names it as the app to return to brings the
+# cashier back to Odoo when the card is paid (the processor's «redirectAppId»).
+TERMINAL_APP_ID = 'mx.xpago.terminal'
+
 # Instant notices: XPago pings this route the moment a payment changes, signed with the secret it gave when Odoo
 # registered the route (X-XPago-Signature: v1=<hex HMAC-SHA256 of "timestamp." + body>). The ping only says what to
 # read again; the scheduled actions keep reading back what is pending, so a lost ping costs only time.
