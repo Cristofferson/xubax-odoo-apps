@@ -347,10 +347,16 @@ class PaymentProvider(models.Model):
                 done.append(transfer)
         if kind == 'payment' and not (txs or charges or transfers):
             # A card payment the processor did not tie to its charge (a foreign card): the terminal it names says
-            # which charge it paid.
+            # which charge it paid. One typed on the terminal before any charge is offered to the cashier of the
+            # charge sent right after it, still waiting for the card.
             found = []
-            self._xpago_notice_step(self, lambda: found.extend(Charge._xpago_take_loose_payment(
-                self, self._send_api_request('GET', f'/v1/payments/{object_id}'))))
+
+            def take_or_offer():
+                payment = self._send_api_request('GET', f'/v1/payments/{object_id}')
+                taken = Charge._xpago_take_loose_payment(self, payment)
+                found.extend(taken or Charge._xpago_offer_to_waiting_charge(self, payment))
+
+            self._xpago_notice_step(self, take_or_offer)
             done.extend(found)
         return done
 
