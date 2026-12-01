@@ -127,14 +127,17 @@ class PaymentXpagoRule(models.Model):
     # === THE PLAN OF A SALE === #
 
     @api.model
-    def _xpago_plan(self, company, channel, lines, total, config=None, date=None, split=False, invoiced=False):
-        """How a sale is charged: one part, or one per account and months when ``split``.
+    def _xpago_plan(self, company, channel, lines, total, config=None, date=None, split=False, invoiced=False,
+                    allocate=False):
+        """How a sale is charged: one part, or one per account and months when ``split`` (one per months only
+        when ``allocate``: the accounts share one charge).
 
         ``channel``: 'online', or 'pos' / 'kiosk' with the point of sale app. ``lines``: dicts with ``product``
         (product.product), ``unit_price`` and ``amount`` (taxes included). ``invoiced``: the sale carries a stamped
         invoice (for the rules that look at it). Returns a list of dicts: ``amount``,
         ``account`` (payment.xpago.bank.account, may be empty), ``terms`` (None = the rules do not limit the months,
-        [1] = single payment) and ``rules`` (the rules applied).
+        [1] = single payment), ``rules`` (the rules applied) and ``by_account`` ((account, amount) pairs: what each
+        account gets of the part, by its products; an empty account is the default one).
         """
         date = date or fields.Date.context_today(self)
         Account = self.env['payment.xpago.bank.account']
@@ -168,7 +171,8 @@ class PaymentXpagoRule(models.Model):
             account_rule = fitting.filtered('bank_account_id')[:1]
             terms_rule = fitting.filtered(lambda r: r.msi_mode != 'keep')[:1]
             return [{'amount': total, 'account': account_rule.bank_account_id,
-                     'terms': terms_rule._terms() if terms_rule else None, 'rules': account_rule | terms_rule}]
+                     'terms': terms_rule._terms() if terms_rule else None, 'rules': account_rule | terms_rule,
+                     'by_account': [(account_rule.bank_account_id, total)]}]
 
         def merge(items, amount):
             terms = None
@@ -181,15 +185,20 @@ class PaymentXpagoRule(models.Model):
             account = min(with_account, key=lambda i: (i['account_rule'].sequence, i['account_rule'].id))['account'] \
                 if with_account else Account
             used = self.browse()
+            shares = {}
             for item in items:
                 used |= item['account_rule'] | item['terms_rule']
-            return {'amount': amount, 'account': account, 'terms': terms, 'rules': used}
+                shares.setdefault(item['account'], 0.0)
+                shares[item['account']] += item['line']['amount']
+            return {'amount': amount, 'account': account, 'terms': terms, 'rules': used,
+                    'by_account': list(shares.items())}
 
         if not split:
             return [merge(decided, total)]
         groups = {}
         for item in decided:
-            key = (item['account'].id, tuple(item['terms']) if item['terms'] is not None else None)
+            terms_key = tuple(item['terms']) if item['terms'] is not None else None
+            key = terms_key if allocate else (item['account'].id, terms_key)
             groups.setdefault(key, []).append(item)
         if len(groups) == 1:
             return [merge(decided, total)]

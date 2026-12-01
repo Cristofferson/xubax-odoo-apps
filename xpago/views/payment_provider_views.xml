@@ -69,12 +69,14 @@
                     <button name="%(xpago.action_payment_xpago_rule)d" type="action" class="btn-link ps-0 mb-2"
                             icon="oi-arrow-right" string="XPago payment rules"/>
                     <group>
+                        <field name="xpago_allocate"/>
                         <field name="xpago_saved_card_deposit_account"/>
                     </group>
-                    <field name="xpago_bank_account_ids" readonly="1">
-                        <list>
-                            <field name="name"/>
-                            <field name="is_default"/>
+                    <field name="xpago_bank_account_ids">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="name" readonly="1"/>
+                            <field name="is_default" readonly="1"/>
+                            <field name="xpago_no_fee" column_invisible="not parent.xpago_allocate"/>
                             <field name="active" widget="boolean_toggle" readonly="1"/>
                         </list>
                     </field>

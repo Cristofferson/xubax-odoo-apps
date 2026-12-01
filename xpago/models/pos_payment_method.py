@@ -106,9 +106,12 @@ class PosPaymentMethod(models.Model):
         session = self.env['pos.session'].browse(data.get('session_id')).exists()
         account = self._xpago_charge_account(provider, data.get('bank_account_id'), data.get('rule_account_id'))
         terms = [int(t) for t in data.get('terms') or [] if isinstance(t, (int, float)) and int(t) >= 1]
+        # The cashier who picks the account by hand sends the whole charge there.
+        allocations = None if data.get('bank_account_id') else self._xpago_charge_allocations(
+            provider, data.get('allocations'), data.get('amount') or 0.0)
         charge = self.env['pos.xpago.charge'].sudo()._xpago_create(
             self.sudo(), provider, data.get('amount') or 0.0, session, data.get('order_uuid') or '', account=account,
-            tip_amount=data.get('tip_amount') or 0.0, terms=terms,
+            tip_amount=data.get('tip_amount') or 0.0, terms=terms, allocations=allocations,
             collect_tip=session.config_id.xpago_tip_mode == 'terminal' and data.get('ask_tip', True) is not False)
         if skipped:
             charge.offer_answered = True  # the cashier already said the earlier payment is not this sale's
@@ -371,19 +374,48 @@ class PosPaymentMethod(models.Model):
         company = self.company_id or self.env.company
         # Splitting only makes sense when this payment is the whole sale.
         split = bool(config.xpago_split) and not company.currency_id.compare_amounts(total, amount)
+        provider = self.sudo().xpago_provider_id
+        # The spot transfer (SPEI) of the register is one CLABE for one account: it is never split.
+        allocate = bool(provider.xpago_allocate) and self.use_payment_terminal != 'xpago_spei'
         parts = self.env['payment.xpago.rule']._xpago_plan(company, 'pos', lines, total, config=config, split=split,
-                                                           invoiced=bool(data.get('to_invoice')))
+                                                           invoiced=bool(data.get('to_invoice')), allocate=allocate)
         if len(parts) == 1:
             parts[0]['amount'] = amount
-        provider = self.sudo().xpago_provider_id
         for part in parts:
             # The months the provider allows for this amount («Months without interest by amount»), as online.
             part['terms'] = provider._xpago_terms_within(part['amount'], part['terms'] or None) or part['terms']
+            part['allocations'] = provider._xpago_allocations(part.get('by_account'), part['amount']) \
+                if allocate else None
         return {
             'show_account': bool(config.xpago_show_account),
             'parts': [{'amount': part['amount'],
                        'account_id': part['account'].id if provider._xpago_bank_account_id(part['account']) else False,
                        'account_name': part['account'].name if provider._xpago_bank_account_id(part['account']) else '',
+                       'allocations': [{'account_id': a['account'].id, 'account_name': a['account'].name,
+                                        'amount': a['amount']} for a in part['allocations']]
+                       if part['allocations'] else False,
                        'terms': part['terms'] or False,
                        'rules': part['rules'].mapped('name')} for part in parts],
         }
+
+    def _xpago_charge_allocations(self, provider, allocations, amount):
+        """The split of a register charge between deposit accounts that the register sends back from its plan,
+        checked again here: only this provider's active accounts, at most the charge. None: no split."""
+        if not allocations or not provider.xpago_allocate or not isinstance(allocations, list):
+            return None
+        currency = self.company_id.currency_id or self.env.company.currency_id
+        Account = self.env['payment.xpago.bank.account'].sudo()
+        by_account = []
+        for item in allocations:
+            if not isinstance(item, dict):
+                return None
+            account = Account.browse(int(item.get('account_id') or 0)).exists()
+            share = item.get('amount')
+            if not account or not provider._xpago_bank_account_id(account) or not isinstance(share, (int, float)):
+                return None
+            by_account.append((account, float(share)))
+        leftover = amount - sum(share for _account, share in by_account)
+        if currency.compare_amounts(leftover, 0) > 0:
+            by_account.append((Account, leftover))  # what the plan left goes to the default account
+        # Shares bigger than the charge (the cashier lowered the amount) shrink with it.
+        return provider._xpago_allocations(by_account, amount)
