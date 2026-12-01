@@ -14,6 +14,12 @@ class PaymentXpagoBankAccount(models.Model):
                                 help="Where XPago deposits a sale that names no account.")
     sequence = fields.Integer(readonly=True)
     active = fields.Boolean(default=True, readonly=True)
+    xpago_no_fee = fields.Boolean(
+        string="Receives its whole amount (no fee)",
+        help="When one charge is split between accounts, this account receives its whole part and the rest of the "
+             "charge pays the XPago fee. For money you collect on behalf of someone else, such as a consignment "
+             "supplier.",
+    )
 
     _xpago_id_unique = models.Constraint('unique(provider_id, xpago_id)', "This XPago account already exists.")
 

@@ -17,8 +17,18 @@ class PosPaymentMethod(models.Model):
         provider = self.sudo().xpago_provider_id
         account = self._xpago_kiosk_account(order, provider)
         charge = self.env['pos.xpago.charge'].sudo()._xpago_create(
-            self.sudo(), provider, order.amount_total, order.session_id, order.uuid, order=order, account=account)
+            self.sudo(), provider, order.amount_total, order.session_id, order.uuid, order=order, account=account,
+            allocations=self._xpago_kiosk_allocations(order, provider))
         return {'xpago_charge_id': charge.id, 'state': charge.state}
+
+    def _xpago_kiosk_allocations(self, order, provider):
+        """One card payment of the kiosk deposited in the accounts of its products, when the provider splits."""
+        if not provider.xpago_allocate:
+            return None
+        Rule = self.env['payment.xpago.rule'].sudo()
+        plan = Rule._xpago_plan(order.company_id, 'kiosk', Rule._xpago_lines_from_records(order.sudo().lines),
+                                order.amount_total, config=order.config_id, invoiced=bool(order.to_invoice))
+        return provider._xpago_allocations(plan[0].get('by_account'), order.currency_id.round(order.amount_total))
 
     def _xpago_kiosk_account(self, order, provider):
         """The account of the XPago payment rules of what the customer ordered."""

@@ -188,8 +188,12 @@ class PaymentTransaction(models.Model):
         # The payment rules choose the account (by product, amount and invoice) and narrow the months the amount
         # allows.
         plan = self._xpago_rule_plan()
+        allocations = self.provider_id._xpago_allocations(plan.get('by_account'), payload['amount'])
         account = self.provider_id._xpago_bank_account_id(plan['account'])
-        if account:
+        if allocations:
+            # Products of different accounts: the customer pays once and each account gets its part.
+            payload['allocations'] = self.provider_id._xpago_allocations_payload(allocations)
+        elif account:
             payload['deposit_account_id'] = account
         terms = self.provider_id._xpago_allowed_terms(self.amount)
         if plan['terms'] is not None:
@@ -348,8 +352,12 @@ class PaymentTransaction(models.Model):
             'hold': bool(self.provider_id.capture_manually),
         }
         if self.provider_id.sudo().xpago_saved_card_deposit_account:
-            account = self._xpago_deposit_account()
-            if account:
+            plan = self._xpago_rule_plan()
+            allocations = self.provider_id._xpago_allocations(plan.get('by_account'), body['amount'])
+            account = self.provider_id._xpago_bank_account_id(plan['account'])
+            if allocations:
+                body['allocations'] = self.provider_id._xpago_allocations_payload(allocations)
+            elif account:
                 body['deposit_account_id'] = account
         self.xpago_card_id = card_id
         try:

@@ -2691,8 +2691,8 @@ msgstr ""
 
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_xpago_charge__bank_account_id
-msgid "The account this charge was sent to."
-msgstr "La cuenta a la que se mandó este cobro."
+msgid "The account this charge was sent to (the largest part, when split)."
+msgstr "La cuenta a la que se mandó este cobro (la parte más grande, si se repartió)."
 
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_provider__xpago_notify_url
@@ -5026,3 +5026,53 @@ msgstr "✓ Factura pagada"
 #: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
 msgid "✓ Invoice paid on"
 msgstr "✓ Factura pagada el"
+
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__allocation_summary
+msgid ""
+"One card payment deposited in several accounts: what each one receives."
+msgstr ""
+"Un solo pago con tarjeta depositado en varias cuentas: lo que recibe cada "
+"una."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_allocate
+msgid "One charge split between accounts"
+msgstr "Un solo cobro repartido entre cuentas"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_bank_account__xpago_no_fee
+msgid "Receives its whole amount (no fee)"
+msgstr "Recibe su monto completo (sin comisión)"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__allocation_summary
+msgid "Split between accounts"
+msgstr "Repartido entre cuentas"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_bank_account__xpago_no_fee
+msgid ""
+"When one charge is split between accounts, this account receives its whole "
+"part and the rest of the charge pays the XPago fee. For money you collect on"
+" behalf of someone else, such as a consignment supplier."
+msgstr ""
+"Cuando un cobro se reparte entre cuentas, esta cuenta recibe su parte "
+"completa y el resto del cobro paga la comisión de XPago. Para dinero que "
+"cobras a nombre de alguien más, como un proveedor en consignación."
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_allocate
+msgid ""
+"When the XPago payment rules send the products of one sale to different "
+"accounts, the customer pays once and XPago deposits each part in its account"
+" (up to 5 accounts). Off: the register splits the sale into one charge per "
+"account, and the online store, payment links and saved-card charges deposit "
+"the whole sale in one account. Sales whose products allow different months "
+"are still charged apart."
+msgstr ""
+"Cuando las reglas de pago de XPago mandan los productos de una venta a "
+"cuentas distintas, el cliente paga una sola vez y XPago deposita cada parte "
+"en su cuenta (hasta 5 cuentas). Apagado: la caja divide la venta en un cobro "
+"por cuenta, y la tienda en línea, las ligas de pago y los cobros a tarjeta "
+"guardada depositan toda la venta en una sola cuenta. Las ventas cuyos "
+"productos permiten meses distintos se siguen cobrando por separado."
