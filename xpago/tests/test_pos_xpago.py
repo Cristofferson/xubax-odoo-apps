@@ -1,6 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
@@ -500,7 +501,7 @@ class TestPosXpago(TestPoSCommon):
         self.assertEqual((view['state'], view['payment']['transaction_id']), ('confirmed', 'pay-1'))
         with patch(SEND, return_value=self.intent()) as send:
             self.method.xpago_create_charge({'amount': 99.0, 'order_uuid': 'abcdef12-3456'})
-        send.assert_called_once()
+        self.assertEqual([c.args[1] for c in send.call_args_list if c.args[0] == 'POST'], ['/v1/terminal-charges'])
 
     def test_second_card_of_the_same_amount_is_a_new_charge(self):
         """Two cards of the same amount in one sale (LAMUR 24-nov: $1 + $1): the sale is not saved yet, so Odoo sees no
@@ -542,7 +543,7 @@ class TestPosXpago(TestPoSCommon):
     def test_retry_cancels_the_charge_still_waiting(self):
         """A charge of the sale still waiting on the terminal is cancelled before the new one: never two alive."""
         first, _send = self.create_charge()
-        answers = [self.intent(), {'data': []}, self.intent('canceled'), dict(self.intent(), id='pi-2')]
+        answers = [self.intent(), {'data': []}, self.intent('canceled'), {'data': []}, dict(self.intent(), id='pi-2')]
         with patch(SEND, side_effect=answers) as send:
             view = self.method.xpago_create_charge({'amount': 150.5, 'order_uuid': 'abcdef12-3456'})
         posts = [c.args[1] for c in send.call_args_list if c.args[0] == 'POST']
@@ -666,6 +667,228 @@ class TestPosXpago(TestPoSCommon):
         self.assertEqual(send.call_args.args, ('GET', '/v1/payments'))
         self.assertEqual(send.call_args.kwargs['params']['status'], ['paid'])
         self.assertEqual((result['state'], result['timed_out'], charge.payment_id), ('confirmed', False, 'pay-loose'))
+
+    # The cashier typed the amount on the terminal, then pressed Card on the register (LAMUR 29-nov, $2,750): the
+    # terminal's payment came before any charge. The cashier is asked; it is never taken alone.
+
+    def typed(self, amount=150.5, serial='N950-0001', ago=120, before=None, **extra):
+        """A card payment taken on the terminal on its own, ``ago`` seconds before now (or ``before`` seconds before
+        the last charge)."""
+        if before is not None:
+            charge = self.env['pos.xpago.charge'].search([('payment_method_id', '=', self.method.id)], order='id desc', limit=1)
+            created = charge.create_date - timedelta(seconds=before)
+        else:
+            created = fields.Datetime.now() - timedelta(seconds=ago)
+        return {'id': 'pay-typed', 'operation_code': '70241368422', 'status': 'paid', 'channel': 'other',
+                'card_present': True, 'amount': amount, 'charged_amount': amount, 'tip_amount': 0, 'installments': 1,
+                'created_at': created.isoformat() + 'Z', 'terminal_serial': serial, 'authorization_code': '866814',
+                'card': {'last4': '3299', 'brand': 'MASTERCARD', 'funding': 'DEBIT'}, **extra}
+
+    def _sent(self, seconds_ago):
+        """The last charge was sent that long before the real time (a test's transaction started earlier)."""
+        charge = self.env['pos.xpago.charge'].search([('payment_method_id', '=', self.method.id)], order='id desc', limit=1)
+        self.env.cr.execute("UPDATE pos_xpago_charge SET create_date = %s WHERE id = %s",
+                            [fields.Datetime.now() - timedelta(seconds=seconds_ago), charge.id])
+        charge.invalidate_recordset()
+        return charge
+
+    def test_a_payment_typed_on_the_terminal_is_offered_before_charging(self):
+        with patch(SEND, return_value={'data': [self.typed()]}) as send:
+            view = self.method.xpago_create_charge({'amount': 150.5, 'order_uuid': 'abcdef12-3456'})
+        self.assertEqual(send.call_args.args, ('GET', '/v1/payments'))
+        self.assertNotIn('POST', [c.args[0] for c in send.call_args_list], 'nothing goes to the terminal yet')
+        self.assertEqual(view['state'], 'offer')
+        self.assertEqual((view['offer']['payment_id'], view['offer']['card_no'], view['offer']['amount']),
+                         ('pay-typed', '3299', 150.5))
+        self.assertFalse(self.env['pos.xpago.charge'].search([('payment_method_id', '=', self.method.id)]))
+        # «Yes, it is this sale's»: a paid charge records it and the card is not asked for again.
+        with patch(SEND, return_value=self.typed()) as send:
+            paid = self.method.xpago_take_terminal_payment(
+                {'payment_id': 'pay-typed', 'order_uuid': 'abcdef12-3456', 'amount': 150.5})
+        self.assertEqual([c.args for c in send.call_args_list], [('GET', '/v1/payments/pay-typed')])
+        self.assertEqual((paid['state'], paid['payment']['transaction_id'], paid['payment']['xpago_card_no']),
+                         ('confirmed', 'pay-typed', '3299'))
+        charge = self.env['pos.xpago.charge'].browse(paid['id'])
+        self.assertTrue(charge.loose_payment)
+        self.assertEqual(charge.order_uuid, 'abcdef12-3456')
+        # Taken once: another sale cannot take it again.
+        with patch(SEND, return_value=self.typed()), self.assertRaises(UserError):
+            self.method.xpago_take_terminal_payment({'payment_id': 'pay-typed', 'order_uuid': 'other', 'amount': 150.5})
+
+    def test_the_cashier_says_no_and_the_card_is_charged(self):
+        with patch(SEND, return_value=self.intent()) as send:
+            view = self.method.xpago_create_charge(
+                {'amount': 150.5, 'order_uuid': 'abcdef12-3456', 'skip_payment_ids': ['pay-typed']})
+        self.assertEqual([c.args for c in send.call_args_list], [('POST', '/v1/terminal-charges')],
+                         'after «No» the amount goes to the terminal at once')
+        self.assertEqual(view['state'], 'pending')
+        charge = self.env['pos.xpago.charge'].browse(view['id'])
+        self.assertTrue(charge.offer_answered, 'the same payment is not offered again while it waits')
+        with patch(SEND, return_value=self.typed(before=2)):
+            self.provider._xpago_handle_notice({'object': {'kind': 'payment', 'id': 'pay-typed'}})
+        self.assertFalse(charge.offered_payment)
+
+    def test_only_a_payment_of_this_terminal_amount_and_in_no_sale_is_offered(self):
+        self.basic_config.payment_method_ids |= self.method
+        used = self.paid_charge()
+        used_payment = self.typed(id=used.payment_id)
+        for i, payment in enumerate((
+                self.typed(serial='OTRA-0002'), self.typed(amount=99.0), self.typed(terminal_charge_id='pi-9'),
+                self.typed(status='refunded'), self.typed(card_present=False), self.typed(ago=11 * 60), used_payment)):
+            answers = [{'data': [payment]}, dict(self.intent(), id=f'pi-x{i}')]
+            with patch(SEND, side_effect=answers):
+                view = self.method.xpago_create_charge({'amount': 150.5, 'order_uuid': f'fedcba98-{i}'})
+            self.assertEqual(view['state'], 'pending', payment)
+        # A payment the other lines of this sale already hold is no one else's either.
+        with patch(SEND, side_effect=[{'data': [self.typed()]}, dict(self.intent(), id='pi-3')]):
+            view = self.method.xpago_create_charge(
+                {'amount': 150.5, 'order_uuid': 'fedcba98-7654', 'taken_payment_ids': ['pay-typed']})
+        self.assertEqual(view['state'], 'pending')
+
+    def test_a_sale_split_in_cards_of_the_same_amount_never_gets_one_payment_twice(self):
+        """Two cards of the same amount for one sale, both typed on the terminal: each line is offered a different
+        payment, newest first, and the one a line already holds is never offered nor taken again."""
+        first, second = self.typed(id='pay-a', ago=90), self.typed(id='pay-b', ago=30)
+        with patch(SEND, return_value={'data': [first, second]}):
+            view = self.method.xpago_create_charge({'amount': 150.5, 'order_uuid': 'split-01'})
+        self.assertEqual(view['offer']['payment_id'], 'pay-b')
+        with patch(SEND, return_value=second):
+            self.method.xpago_take_terminal_payment({'payment_id': 'pay-b', 'order_uuid': 'split-01', 'amount': 150.5})
+        # Second card: the first line holds pay-b (the sale is not saved yet, the register says so).
+        with patch(SEND, return_value={'data': [first, second]}):
+            view = self.method.xpago_create_charge(
+                {'amount': 150.5, 'order_uuid': 'split-01', 'taken_payment_ids': ['pay-b']})
+        self.assertEqual(view['offer']['payment_id'], 'pay-a')
+        with patch(SEND, return_value=second), self.assertRaises(UserError):
+            self.method.xpago_take_terminal_payment(
+                {'payment_id': 'pay-b', 'order_uuid': 'split-01', 'amount': 150.5, 'taken_payment_ids': ['pay-b']})
+        with patch(SEND, return_value=first):
+            paid = self.method.xpago_take_terminal_payment(
+                {'payment_id': 'pay-a', 'order_uuid': 'split-01', 'amount': 150.5, 'taken_payment_ids': ['pay-b']})
+        self.assertEqual(paid['payment']['transaction_id'], 'pay-a')
+        # A third card of the same amount: nothing typed is left, so the charge goes to the terminal as always.
+        with patch(SEND, side_effect=[{'data': [first, second]}, dict(self.intent(), id='pi-3')]):
+            view = self.method.xpago_create_charge(
+                {'amount': 150.5, 'order_uuid': 'split-01', 'taken_payment_ids': ['pay-b', 'pay-a']})
+        self.assertEqual(view['state'], 'pending')
+
+    def test_a_card_charged_from_odoo_is_never_offered_to_the_next_card(self):
+        """Split sale: the first card went through Odoo's charge, so its payment is tied to it and is no candidate."""
+        self.basic_config.payment_method_ids |= self.method
+        charge = self.paid_charge()
+        tied = self.typed(id=charge.payment_id, terminal_charge_id='pi-1')
+        with patch(SEND, side_effect=[{'data': [tied]}, dict(self.intent(), id='pi-2')]):
+            view = self.method.xpago_create_charge(
+                {'amount': 150.5, 'order_uuid': 'abcdef12-3456', 'taken_payment_ids': [charge.payment_id]})
+        self.assertEqual(view['state'], 'pending')
+
+    def test_without_an_answer_from_xpago_the_charge_goes_out(self):
+        def processor(method, endpoint, **kwargs):
+            if method == 'GET':
+                raise ValidationError('down')
+            return self.intent()
+        with patch(SEND, side_effect=processor):
+            view = self.method.xpago_create_charge({'amount': 150.5, 'order_uuid': 'abcdef12-3456'})
+        self.assertEqual(view['state'], 'pending')
+
+    def test_an_earlier_payment_of_a_charge_of_this_sale_pays_it_without_asking(self):
+        first, _send = self.create_charge()
+        charge = self._sent(60)
+        charge.sudo().write({'state': 'cancelled'})
+        with patch(SEND, return_value={'data': [self.loose()]}) as send:
+            view = self.method.xpago_create_charge({'amount': 150.5, 'order_uuid': 'abcdef12-3456'})
+        self.assertNotIn('POST', [c.args[0] for c in send.call_args_list])
+        self.assertEqual((view['id'], view['state'], charge.payment_id), (first['id'], 'confirmed', 'pay-loose'))
+        self.assertTrue(charge.loose_payment)
+
+    def test_a_payment_typed_on_the_terminal_is_offered_while_the_charge_waits(self):
+        view, _send = self.create_charge()
+        charge = self._sent(5)
+        # The terminal approved the typed amount 2 s before the register sent its charge; the notice comes after.
+        with patch(SEND, return_value=self.typed(before=2)):
+            self.provider._xpago_handle_notice({'object': {'kind': 'payment', 'id': 'pay-typed'}})
+        self.assertEqual((charge.state, charge.payment_id), ('pending', False), 'never taken alone')
+        with patch(SEND, return_value=self.intent()):
+            status = self.method.xpago_charge_status(view['id'])
+        self.assertEqual(status['offer']['payment_id'], 'pay-typed')
+
+        def processor(method, endpoint, **kwargs):
+            if endpoint == '/v1/payments/pay-typed':
+                return self.typed(before=2)
+            if endpoint == '/v1/terminal-charges/pi-1/cancel':
+                return self.intent('canceled')
+            raise AssertionError(endpoint)
+        with patch(SEND, side_effect=processor) as send:
+            paid = self.method.xpago_take_terminal_payment({'charge_id': view['id'], 'payment_id': 'pay-typed'})
+        self.assertIn(('POST', '/v1/terminal-charges/pi-1/cancel'), [c.args for c in send.call_args_list],
+                      'the terminal stops asking for the card')
+        self.assertEqual((paid['state'], paid['payment']['transaction_id'], paid.get('double_payment')),
+                         ('confirmed', 'pay-typed', None))
+        self.assertTrue(charge.loose_payment)
+        self.assertFalse(paid['offer'])
+
+    def test_the_cashier_says_no_while_the_charge_waits(self):
+        view, _send = self.create_charge()
+        self._sent(5)
+        with patch(SEND, return_value=self.typed(before=2)):
+            self.provider._xpago_handle_notice({'object': {'kind': 'payment', 'id': 'pay-typed'}})
+        status = self.method.xpago_decline_terminal_payment(view['id'])
+        self.assertEqual((status['state'], status['offer']), ('pending', False))
+        with patch(SEND, return_value=self.typed(before=2)), self.assertRaises(UserError):
+            self.method.xpago_take_terminal_payment({'charge_id': view['id'], 'payment_id': 'other'})
+
+    def test_the_card_charged_again_before_the_answer_keeps_its_own_charge(self):
+        view, _send = self.create_charge()
+        charge = self._sent(5)
+        with patch(SEND, return_value=self.typed(before=2)):
+            self.provider._xpago_handle_notice({'object': {'kind': 'payment', 'id': 'pay-typed'}})
+
+        def processor(method, endpoint, **kwargs):
+            if endpoint == '/v1/payments/pay-typed':
+                return self.typed(before=2)
+            if method == 'POST':
+                raise ValidationError('409 already paid')
+            return self.approved()
+        with patch(SEND, side_effect=processor):
+            paid = self.method.xpago_take_terminal_payment({'charge_id': view['id'], 'payment_id': 'pay-typed'})
+        self.assertEqual((paid['state'], paid['payment']['transaction_id']), ('confirmed', 'pay-1'))
+        self.assertEqual(paid['double_payment']['payment_id'], 'pay-typed', 'the register warns the cashier')
+        self.assertFalse(charge.loose_payment)
+
+    def test_timeout_asks_about_a_payment_typed_before_instead_of_cancelling(self):
+        view, _send = self.create_charge()
+        charge = self._age(130)
+        with patch(SEND, side_effect=[self.intent(), {'data': [self.typed(before=3)]}]) as send:
+            result = self.method.xpago_timeout_charge(view['id'])
+        self.assertNotIn('POST', [c.args[0] for c in send.call_args_list], 'the register asks first')
+        self.assertEqual((result['state'], result['offer']['payment_id']), ('pending', 'pay-typed'))
+        self.method.xpago_decline_terminal_payment(view['id'])
+        with patch(SEND, side_effect=[self.intent(), {'data': [self.typed(before=3)]}, self.intent('canceled')]):
+            result = self.method.xpago_timeout_charge(view['id'])
+        self.assertEqual((result['state'], charge.timed_out), ('cancelled', True))
+
+    def test_a_payment_taken_on_the_terminal_is_refunded_on_the_terminal(self):
+        self.basic_config.payment_method_ids |= self.method
+        with patch(SEND, return_value=self.typed()):
+            paid = self.method.xpago_take_terminal_payment(
+                {'payment_id': 'pay-typed', 'order_uuid': 'abcdef12-3456', 'amount': 150.5})
+        charge = self.env['pos.xpago.charge'].browse(paid['id'])
+        order = self.refund_order(charge)
+        with patch(SEND) as send:
+            result = self.method.xpago_refund_charge({'amount': -150.5, 'refunded_order_ids': order.ids})
+        send.assert_not_called()
+        self.assertTrue(result['wait_on_terminal'])
+        self.assertIn('on the terminal on its own', result['message'])
+        with patch(SEND, return_value=self.typed()) as send:
+            self.assertEqual(self.method.xpago_refund_status({'charge_id': charge.id}), {'state': 'confirmed'})
+        self.assertEqual(send.call_args.args, ('GET', '/v1/payments/pay-typed'))
+        with patch(SEND, return_value=self.typed(status='refunded', refunded_at='2026-11-29T19:00:00.000Z')):
+            status = self.method.xpago_refund_status({'charge_id': charge.id})
+        self.assertEqual((status['state'], charge.state), ('refunded', 'refunded'))
+        charge.sudo().write({'state': 'confirmed'})
+        with patch(SEND) as send, self.assertRaises(UserError):
+            charge.action_xpago_refund()
+        send.assert_not_called()
 
     def test_instant_notice_settles_the_terminal_charge(self):
         view, _send = self.create_charge()

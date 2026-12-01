@@ -18,6 +18,7 @@
                 <field name="authorization_code" optional="hide"/>
                 <field name="bank_account_id" optional="show"/>
                 <field name="terms" optional="hide"/>
+                <field name="loose_payment" optional="hide"/>
                 <field name="state" widget="badge" decoration-success="state == 'confirmed'" decoration-info="state == 'pending'"/>
             </tree>
         </field>
@@ -29,7 +30,7 @@
         <field name="arch" type="xml">
             <form create="false" edit="false">
                 <header>
-                    <button name="action_xpago_refund" type="object" string="Refund to the card" invisible="state != 'confirmed'"
+                    <button name="action_xpago_refund" type="object" string="Refund to the card" invisible="state != 'confirmed' or loose_payment"
                             groups="point_of_sale.group_pos_manager"
                             confirm="The whole charge goes back to the same card. XPago refunds a terminal charge only the same day it was paid. Continue?"/>
                     <field name="state" widget="statusbar" statusbar_visible="pending,confirmed"/>
@@ -44,6 +45,7 @@
                             <field name="tip_amount"/>
                             <field name="terms"/>
                             <field name="timed_out" invisible="not timed_out"/>
+                            <field name="loose_payment" invisible="not loose_payment"/>
                         </group>
                         <group>
                             <field name="config_id"/>

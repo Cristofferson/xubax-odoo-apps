@@ -3932,8 +3932,10 @@ msgstr "TRANSFERENCIA DEVUELTA (SPEI)"
 #. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/transfer/force_done_transfer.js:0
-msgid "The transfer of %(amount)s arrived: sale %(sale)s was validated by itself."
-msgstr "Llegó la transferencia de %(amount)s: la venta %(sale)s se validó sola."
+msgid ""
+"The transfer of %(amount)s arrived: sale %(sale)s was validated by itself."
+msgstr ""
+"Llegó la transferencia de %(amount)s: la venta %(sale)s se validó sola."
 
 #. module: xpago
 #. odoo-javascript
@@ -3944,8 +3946,12 @@ msgstr "Abrir la venta"
 #. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/transfer/force_done_transfer.js:0
-msgid "The transfer of %(amount)s arrived, but sale %(sale)s could not be validated by itself."
-msgstr "Llegó la transferencia de %(amount)s, pero la venta %(sale)s no se pudo validar sola."
+msgid ""
+"The transfer of %(amount)s arrived, but sale %(sale)s could not be validated"
+" by itself."
+msgstr ""
+"Llegó la transferencia de %(amount)s, pero la venta %(sale)s no se pudo "
+"validar sola."
 
 #. module: xpago
 #. odoo-python
@@ -4151,3 +4157,176 @@ msgstr ""
 "«Volver», según lo que tenga configurado la propia terminal). Déjalo apagado"
 " en las cajas que se usan en una computadora o en un navegador. Necesita la "
 "versión 1.0.71 o posterior de la app de cobro de la terminal."
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid ""
+"%(when)s the terminal approved %(amount)s with %(card)s, and that payment is"
+" in no sale."
+msgstr ""
+"%(when)s la terminal aprobó %(amount)s con %(card)s y ese cobro no está en "
+"ninguna venta."
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "%s min ago"
+msgstr "Hace %s min"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__offered_payment
+msgid ""
+"A card payment the terminal took on its own right before this charge, "
+"offered to the cashier."
+msgstr ""
+"Un pago con tarjeta que la terminal tomó por su cuenta justo antes de este "
+"cobro y que se le ofreció a la cajera."
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "A moment ago"
+msgstr "Hace un momento"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid ""
+"Is it the payment of this sale? If it is, the customer does not present the "
+"card again."
+msgstr ""
+"¿Es el pago de esta venta? Si lo es, el cliente ya no vuelve a pasar la "
+"tarjeta."
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "No, charge the card"
+msgstr "No, cobrar con tarjeta"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "No, keep waiting for the card"
+msgstr "No, seguir esperando la tarjeta"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__offer_answered
+msgid "Offer Answered"
+msgstr "Oferta respondida"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__offered_payment
+msgid "Offered Payment"
+msgstr "Pago ofrecido"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__loose_payment
+msgid "Taken on the terminal by itself"
+msgstr "Tomado en la terminal por su cuenta"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+msgid ""
+"That payment of the terminal is no longer available: it is already in a "
+"sale, it was refunded, or it is of another amount."
+msgstr ""
+"Ese cobro de la terminal ya no está disponible: ya está en una venta, se "
+"devolvió o es de otro monto."
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__offer_answered
+msgid ""
+"The cashier already said whether a payment taken on the terminal pays this "
+"sale."
+msgstr "La cajera ya dijo si un pago tomado en la terminal paga esta venta."
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__loose_payment
+msgid ""
+"The processor did not tie this card payment to the charge Odoo sent: the "
+"terminal took it on its own (the amount typed on the terminal, or a card "
+"tried again). It is refunded on the terminal, not from Odoo."
+msgstr ""
+"El procesador no ligó este pago con tarjeta al cobro que mandó Odoo: la "
+"terminal lo tomó por su cuenta (el monto tecleado en la terminal o una "
+"tarjeta que se volvió a intentar). Se devuelve en la terminal, no desde "
+"Odoo."
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "The terminal already charged this amount"
+msgstr "La terminal ya cobró este monto"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid ""
+"The terminal charged the card for this sale before your answer arrived, so "
+"this sale is paid with that charge. The earlier payment of %s is still in no"
+" sale: if it was the same customer, refund it on the terminal."
+msgstr ""
+"La terminal cobró la tarjeta de esta venta antes de que llegara tu "
+"respuesta, así que esta venta queda pagada con ese cobro. El cobro anterior "
+"de %s sigue sin venta: si fue del mismo cliente, devuélvelo en la terminal."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+msgid ""
+"The terminal did not let Odoo stop its wait for the card. Cancel the charge "
+"on the terminal, then answer again."
+msgstr ""
+"La terminal no dejó que Odoo dejara de esperar la tarjeta. Cancela el cobro "
+"en la terminal y vuelve a contestar."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+msgid ""
+"This card payment was taken on the terminal on its own, so Odoo cannot give "
+"it back. Refund it on the terminal (Transactions › the charge › Refund "
+"charge)."
+msgstr ""
+"Este pago con tarjeta lo tomó la terminal por su cuenta, así que Odoo no "
+"puede devolverlo. Devuélvelo en la terminal (Transacciones › el cobro › "
+"Devolver cobro)."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+msgid ""
+"This card payment was taken on the terminal on its own, so Odoo cannot give "
+"it back. Refund it on the terminal (Transactions › the charge › Refund "
+"charge). The register is waiting and completes it on its own; then press "
+"Validate."
+msgstr ""
+"Este pago con tarjeta lo tomó la terminal por su cuenta, así que Odoo no "
+"puede devolverlo. Devuélvelo en la terminal (Transacciones › el cobro › "
+"Devolver cobro). La caja está esperando y la completa sola; después presiona"
+" Validar."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+msgid ""
+"XPago did not answer. Try again.\n"
+"%s"
+msgstr ""
+"XPago no respondió. Vuelve a intentarlo.\n"
+"%s"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "Yes, it is this sale's"
+msgstr "Sí, es de esta venta"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "a card"
+msgstr "una tarjeta"
