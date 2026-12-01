@@ -129,6 +129,28 @@ class PaymentTransaction(models.Model):
             return tx.invoice_ids[:1].company_id
         return tx.company_id
 
+    def _create_payment(self, **extra_create_values):
+        """A sale of a branch (e.g. Anello) is paid into the branch, on the journal of the main company that holds the
+        XPago connection (Odoo lets a branch use its parent's journals). Recorded in the main company instead (Odoo 20
+        names the provider's company on the payment), it could not name a customer the branch's website created for
+        the branch only, and the payment would never be recorded nor the order confirmed."""
+        seller = self._xpago_seller() if len(self) == 1 and self.provider_code == 'xpago' else self.company_id
+        if len(self) == 1 and seller != self.company_id and self.company_id in seller.parent_ids:
+            extra_create_values.setdefault('company_id', seller.id)
+            return super(PaymentTransaction, self.with_company(seller))._create_payment(**extra_create_values)
+        return super()._create_payment(**extra_create_values)
+
+    def _xpago_keep_payer_email(self, payment_data):
+        """The customer had no email, so XPago asked for it on its page: keep it, so the order's confirmation and
+        receipts reach them."""
+        email = ((payment_data.get('customer') or {}).get('email') or '').strip()
+        if not email or '@' not in email or self.partner_email:
+            return
+        self.partner_email = email
+        partner = self.partner_id.sudo()
+        if partner and not partner.email:
+            partner.email = email
+
     def _xpago_customer(self):
         first, _space, last = (self.partner_name or '').strip().partition(' ')
         phone = ''.join(char for char in self.partner_phone or '' if char.isdigit())
@@ -245,6 +267,8 @@ class PaymentTransaction(models.Model):
         if payment_data.get('id'):
             self.provider_reference = payment_data['id']
         status = payment_data.get('status')
+        if status in const.STATUS_MAPPING['done'] or status in const.STATUS_MAPPING['pending']:
+            self._xpago_keep_payer_email(payment_data)
         if status in const.STATUS_MAPPING['done']:
             terms = (payment_data.get('payment') or {}).get('installments') or payment_data.get('installments')
             if isinstance(terms, int) and terms > 1:

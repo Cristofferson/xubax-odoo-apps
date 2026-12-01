@@ -42,6 +42,23 @@ class TestPaymentXpago(XpagoCommon, PaymentHttpCommon):
         self.assertEqual(tx._xpago_seller(), branch)
         self.assertEqual(tx._xpago_prepare_checkout_payload()['description'], f'Sucursal Anello – {tx.reference}')
 
+    def test_email_typed_on_the_payment_page_is_kept_when_the_customer_had_none(self):
+        customer = self.env['res.partner'].create({'name': 'Sin correo'})
+        tx = self._create_transaction('redirect', currency_id=self.currency.id, partner_id=customer.id,
+                                      provider_reference=self.checkout_id)
+        self.assertFalse(tx.partner_email)
+        self.safe(tx)._process(self.payment_data(customer={'email': 'pagador@example.com', 'first_name': 'Said'}))
+        self.assertEqual(tx.partner_email, 'pagador@example.com')
+        self.assertEqual(customer.email, 'pagador@example.com')
+
+    def test_customer_email_is_never_replaced_by_the_one_typed_on_the_page(self):
+        tx = self._create_transaction('redirect', currency_id=self.currency.id, provider_reference=self.checkout_id)
+        before = self.partner.email
+        self.assertTrue(before)
+        self.safe(tx)._process(self.payment_data(customer={'email': 'otro@example.com'}))
+        self.assertEqual(self.partner.email, before)
+        self.assertEqual(tx.partner_email, before)
+
     def test_refused_checkout_marks_the_transaction_in_error(self):
         tx = self._create_transaction('redirect', currency_id=self.currency.id)
         with patch(SEND, side_effect=ValidationError('nope')):
