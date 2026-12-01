@@ -222,7 +222,9 @@ export class XpagoCalculator extends Component {
         let charge;
         try {
             charge = await this._call("xpago_create_charge", [
-                { amount, session_id: false, order_uuid: `calc-${Date.now().toString(36)}` },
+                // The calculator charges without a sale: it never asks «is it this sale's?» about a payment the
+                // terminal took on its own (skip_payment_ids), it charges.
+                { amount, session_id: false, order_uuid: `calc-${Date.now().toString(36)}`, skip_payment_ids: [] },
             ]);
         } catch (error) {
             this._fail(error.data?.message || error.message || String(error));
