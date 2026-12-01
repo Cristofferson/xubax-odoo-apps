@@ -73,9 +73,9 @@ export class PaymentXpago extends PaymentInterface {
         if (terms === null) {
             return false;
         }
-        if (!accountId && this.pos.config.xpago_show_account && part.account_name) {
+        if (!accountId && this.pos.config.xpago_show_account && (part.allocations || part.account_name)) {
             this.env.services.pos_notification.add(
-                [_t("Deposit: %s", part.account_name), this._termsText(terms)].filter(Boolean).join(" · "),
+                [_t("Deposit: %s", this._accountText(part)), this._termsText(terms)].filter(Boolean).join(" · "),
                 4000
             );
         }
@@ -92,6 +92,8 @@ export class PaymentXpago extends PaymentInterface {
             order_uuid: order.uid,
             bank_account_id: accountId,
             rule_account_id: part.account_id || false,
+            // One card payment deposited in several accounts (unless the cashier picked one account by hand).
+            allocations: (!accountId && part.allocations) || false,
             taken_payment_ids: takenPaymentIds(order, line),
         };
         let charge;
@@ -209,7 +211,7 @@ export class PaymentXpago extends PaymentInterface {
             .map(
                 (p, i) =>
                     `${i + 1}. ${money(p.amount)}` +
-                    (plan.show_account && p.account_name ? ` → ${p.account_name}` : "") +
+                    (plan.show_account && (p.allocations || p.account_name) ? ` → ${this._accountText(p)}` : "") +
                     (this._termsText(p.terms) ? ` (${this._termsText(p.terms)})` : "")
             )
             .join("\n");
@@ -280,6 +282,16 @@ export class PaymentXpago extends PaymentInterface {
             })),
         });
         return confirmed && payload ? [payload] : null;
+    }
+
+    /** Where a part is deposited: its account, or each account and its share when the charge is split. */
+    _accountText(part) {
+        if (part.allocations?.length) {
+            return part.allocations
+                .map((a) => `${a.account_name} ${this.env.utils.formatCurrency(a.amount)}`)
+                .join(" + ");
+        }
+        return part.account_name || "";
     }
 
     async _chooseAccount(part = {}) {

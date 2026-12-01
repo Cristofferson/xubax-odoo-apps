@@ -76,7 +76,10 @@ class PosXpagoCharge(models.Model):
              "reloaded before the order was validated).",
     )
     bank_account_id = fields.Many2one('payment.xpago.bank.account', string="Deposit account", readonly=True,
-                                      help="The account this charge was sent to.")
+                                      help="The account this charge was sent to (the largest part, when split).")
+    allocation_summary = fields.Text(
+        string="Split between accounts", readonly=True,
+        help="One card payment deposited in several accounts: what each one receives.")
     loose_payment = fields.Boolean(
         string="Taken on the terminal by itself", readonly=True,
         help="The processor did not tie this card payment to the charge Odoo sent: the terminal took it on its own (the "
@@ -119,9 +122,10 @@ class PosXpagoCharge(models.Model):
 
     @api.model
     def _xpago_create(self, method, provider, amount, session, order_uuid, order=None, account=None, tip_amount=0.0,
-                      terms=None, collect_tip=False):
+                      terms=None, collect_tip=False, allocations=None):
         """amount is the sale; tip_amount a tip the till already took (charged on top, no tip screen); collect_tip
-        has the terminal ask the customer instead. terms: the months the terminal may offer (1 = single payment)."""
+        has the terminal ask the customer instead. terms: the months the terminal may offer (1 = single payment).
+        allocations: the split of this one charge between deposit accounts (provider._xpago_allocations)."""
         if amount <= 0:
             raise UserError(_("XPago terminals only charge positive amounts."))
         config = session.config_id
@@ -139,7 +143,10 @@ class PosXpagoCharge(models.Model):
             'order_uuid': order_uuid,
             'terminal_serial': method.xpago_terminal_serial,
             'pos_order_id': order.id if order else False,
-            'bank_account_id': account.id if account else False,
+            'bank_account_id': (max(allocations, key=lambda a: a['amount'])['account'].id if allocations
+                                else account.id if account else False),
+            'allocation_summary': '\n'.join(f"{a['account'].name}: {a['amount']:,.2f}" for a in allocations)
+            if allocations else False,
         })
         body = {
             'amount': xpago_amount(currency, amount),
@@ -147,7 +154,9 @@ class PosXpagoCharge(models.Model):
             'reference': external_id,
             'terminal_serial': method.xpago_terminal_serial,
         }
-        if account:
+        if allocations:
+            body['allocations'] = provider._xpago_allocations_payload(allocations)
+        elif account:
             body['deposit_account_id'] = account.xpago_id
         if config.xpago_print_on_terminal:
             body['print_voucher'] = False
