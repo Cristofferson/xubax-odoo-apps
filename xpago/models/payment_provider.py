@@ -61,6 +61,13 @@ class PaymentProvider(models.Model):
              "name its deposit account. Until then those charges go to the XPago default account, whatever the "
              "payment rules say.",
     )
+    xpago_allocate = fields.Boolean(
+        string="One charge split between accounts",
+        help="When the XPago payment rules send the products of one sale to different accounts, the customer pays "
+             "once and XPago deposits each part in its account (up to 5 accounts). Off: the register splits the sale "
+             "into one charge per account, and the online store, payment links and saved-card charges deposit the "
+             "whole sale in one account. Sales whose products allow different months are still charged apart.",
+    )
     xpago_deposit_warning = fields.Char(
         string="Deposit account warning", compute='_compute_xpago_deposit_warning',
         help="Set when a payment rule names a deposit account that no longer exists in XPago.",
@@ -388,6 +395,51 @@ class PaymentProvider(models.Model):
             _logger.warning("XPago: could not read back %s after a notice: %s", record.display_name, error)
             return False
 
+    def _xpago_allocations(self, by_account, amount):
+        """How one charge of ``amount`` is split between deposit accounts, as XPago takes it (``allocations``), or
+        None when it goes whole to one account.
+
+        ``by_account``: (payment.xpago.bank.account, amount) pairs of a part of the plan; an empty account is what
+        the default account receives. Every share keeps its proportion of ``amount`` (discounts and rounding are
+        spread), the default account takes what the named accounts leave."""
+        self.ensure_one()
+        if not self.xpago_allocate or not by_account:
+            return None
+        currency = self.main_currency_id or self.company_id.currency_id
+        named, unnamed = {}, 0.0
+        for account, share in by_account:
+            if share <= 0:
+                continue
+            xpago_id = self._xpago_bank_account_id(account)
+            if xpago_id:
+                named.setdefault(xpago_id, [account, 0.0])[1] += share
+            else:
+                unnamed += share
+        grand = sum(share for _account, share in named.values()) + unnamed
+        if not named or grand <= 0 or (len(named) == 1 and currency.is_zero(unnamed)):
+            return None  # one account takes it all: the charge names it as before
+        factor = amount / grand
+        parts = [{'deposit_account_id': xpago_id, 'amount': currency.round(share * factor),
+                  'absorbs_fee': not account.xpago_no_fee, 'account': account}
+                 for xpago_id, (account, share) in named.items()]
+        if currency.is_zero(unnamed):
+            # No default-account share: the parts take the whole amount, to the centavo.
+            largest = max(parts, key=lambda p: p['amount'])
+            largest['amount'] = currency.round(largest['amount'] + amount - sum(p['amount'] for p in parts))
+            if not any(p['absorbs_fee'] for p in parts):
+                largest['absorbs_fee'] = True  # XPago needs someone to pay the fee
+        parts = [p for p in parts if currency.compare_amounts(p['amount'], 0) > 0]
+        leftover = currency.compare_amounts(amount, sum(p['amount'] for p in parts)) > 0
+        if not parts or len(parts) + (1 if leftover else 0) > 5:
+            return None  # more accounts than XPago splits a charge in: the old way
+        return parts
+
+    @api.model
+    def _xpago_allocations_payload(self, parts):
+        """The split of a charge as the XPago API takes it."""
+        return [{'deposit_account_id': p['deposit_account_id'], 'amount': p['amount'], 'absorbs_fee': p['absorbs_fee']}
+                for p in parts]
+
     def _xpago_bank_account_id(self, account):
         """The XPago id of a deposit account, when it is still active and belongs to this provider."""
         self.ensure_one()
@@ -518,13 +570,15 @@ class PaymentProvider(models.Model):
             return self._xpago_make_request_once(method, endpoint, json=json, **kwargs)
         except ValidationError as error:
             from odoo.addons.xpago.models.payment_transaction import _xpago_error_body
-            if not (method == 'POST' and isinstance(json, dict)
-                    and json.get('deposit_account_id') and ROUTABLE.match(endpoint)
-                    and _xpago_error_body(error).get('code') == 'deposit_account_unavailable'):
+            code = _xpago_error_body(error).get('code')
+            named = isinstance(json, dict) and (json.get('deposit_account_id') or json.get('allocations'))
+            if not (method == 'POST' and named and ROUTABLE.match(endpoint)
+                    and code in ('deposit_account_unavailable', 'allocations_invalid')):
                 raise
-            _logger.warning("XPago: account %s refused for %s; charging in the default account",
-                            json['deposit_account_id'], endpoint)
-            json = {key: value for key, value in json.items() if key != 'deposit_account_id'}
+            _logger.warning("XPago: account %s refused for %s (%s); charging in the default account",
+                            json.get('deposit_account_id') or [a.get('deposit_account_id') for a in json['allocations']],
+                            endpoint, code)
+            json = {key: value for key, value in json.items() if key not in ('deposit_account_id', 'allocations')}
             if kwargs.get('idempotency_key'):
                 kwargs = {**kwargs, 'idempotency_key': kwargs['idempotency_key'] + '-default-account'}
             return self._xpago_make_request_once(method, endpoint, json=json, **kwargs)
