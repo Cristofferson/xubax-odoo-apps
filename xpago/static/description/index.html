@@ -66,6 +66,8 @@
       <li><b>En la caja:</b> m&#233;todo de pago &#171;Transferencia&#187;. La cajera ve la CLABE en pantalla y la puede imprimir; mientras llega el dinero, la caja sigue cobrando otras ventas con tarjeta.</li>
       <li><b>En el kiosco de autoservicio:</b> el cliente escribe su nombre, celular y correo y ve la CLABE en la pantalla, con un QR para copiarla en su celular. Cuando llega el dinero su pedido entra pagado; si no paga en el tiempo que elijas (10 minutos de inicio), la CLABE se cancela.</li>
       <li><b>En ligas de pago y tienda en l&#237;nea:</b> el cliente elige tarjeta o transferencia en la misma p&#225;gina de pago.</li>
+      <li><b>Sucursales:</b> el pago en l&#237;nea de una venta de una sucursal queda registrado en esa sucursal, con el banco de la empresa principal. <i>Online payments of a branch's sale are recorded in the branch.</i></li>
+      <li><b>Correo del cliente:</b> si el cliente no ten&#237;a correo en Odoo, se guarda el que escribe al pagar, y le llegan su confirmaci&#243;n y sus comprobantes.</li>
       <li><b>Sin pagos a medias:</b> &#171;Forzar terminaci&#243;n&#187; primero pregunta a XPago; solo marca pagado lo que de verdad lleg&#243;.</li>
       <li><b>Por WhatsApp:</b> con un bot&#243;n, la caja le manda al cliente los datos de la transferencia (si usas WhatsApp en Odoo).</li>
       <li><b>Devoluci&#243;n el mismo d&#237;a</b> desde la caja.</li>
@@ -87,6 +89,8 @@
       <li><b>Pantalla chica:</b> categor&#237;as en una fila y m&#233;todos de pago compactos para la pantalla de la terminal.</li>
       <li><b>Un solo ticket, sin voucher aparte:</b> el comprobante de la tarjeta (autorizaci&#243;n, operaci&#243;n y leyenda del pagar&#233; con l&#237;nea para firma) sale dentro del ticket de la venta, en la miniprinter que ya tienes con Odoo o en la N950, y tambi&#233;n en el ticket que mandas por correo o WhatsApp. Las terminales sin impresora (N750, N750P y tablet P70) no necesitan imprimir un voucher. Activado de f&#225;brica, con leyenda editable. <i>One receipt: the card voucher is printed inside the Odoo sale receipt, no separate voucher slip.</i></li>
       <li><b>Devoluciones desde la caja:</b> una devoluci&#243;n pagada con XPago regresa el cobro completo a la misma tarjeta, el mismo d&#237;a. <i>Same-day refunds to the card from the POS.</i></li>
+      <li><b>&#171;&#191;Es de esta venta?&#187;</b> Si alguien tecle&#243; el cobro directo en la terminal y ya se aprob&#243; ese mismo monto sin venta, la caja pregunta antes de cobrar otra vez: con &#171;S&#237;&#187; la venta toma ese cobro y la tarjeta no se pasa dos veces. <i>The POS offers a card payment already approved on the terminal for the same amount instead of charging twice.</i></li>
+      <li><b>Regresar a Odoo despu&#233;s del cobro</b> (opcional, por caja): al aprobarse la tarjeta, la terminal vuelve sola a la caja de Odoo.</li>
       <li><b>Ning&#250;n cobro se pierde:</b> si la caja se rindi&#243; pero la tarjeta s&#237; pas&#243;, &#171;Reintentar&#187; toma el cobro aprobado sin volver a pasar la tarjeta; y un pago con tarjeta extranjera que llega sin su referencia se liga solo al &#250;ltimo cobro de esa terminal por el mismo monto.</li>
       <li><b>Calculadora:</b> cobra un monto en la terminal sin abrir la caja; se puede instalar como app propia en la terminal.</li>
       <li><b>Ticket completo o ticket de regalo:</b> el comprobante de la tarjeta sale en el ticket completo; el de regalo no lo lleva.</li>
