@@ -17,6 +17,10 @@ ORPHAN_GRACE = timedelta(minutes=10)
 # A card payment the processor did not tie to its charge belongs to the charge sent last to that terminal before it,
 # when that charge is this recent.
 LOOSE_WINDOW = timedelta(minutes=30)
+# A card payment typed on the terminal itself shortly BEFORE the register sends its charge (LAMUR 29-nov, $2,750: the
+# cashier keyed the amount on the terminal, then pressed Card on the register) has no charge to belong to. The cashier
+# is asked whether it pays the sale: it could be another customer's of the same amount, so it is never taken alone.
+OFFER_WINDOW = timedelta(minutes=10)
 
 
 class PosXpagoCharge(models.Model):
@@ -72,6 +76,15 @@ class PosXpagoCharge(models.Model):
     )
     bank_account_id = fields.Many2one('payment.xpago.bank.account', string="Deposit account", readonly=True,
                                       help="The account this charge was sent to.")
+    loose_payment = fields.Boolean(
+        string="Taken on the terminal by itself", readonly=True,
+        help="The processor did not tie this card payment to the charge Odoo sent: the terminal took it on its own (the "
+             "amount typed on the terminal, or a card tried again). It is refunded on the terminal, not from Odoo.")
+    offered_payment = fields.Json(
+        readonly=True, copy=False,
+        help="A card payment the terminal took on its own right before this charge, offered to the cashier.")
+    offer_answered = fields.Boolean(readonly=True, copy=False,
+                                    help="The cashier already said whether a payment taken on the terminal pays this sale.")
 
     def _compute_pos_payment(self):
         payments = self.env['pos.payment'].sudo().search([('transaction_id', 'in', [c.payment_id for c in self if c.payment_id])])
@@ -199,6 +212,8 @@ class PosXpagoCharge(models.Model):
             charge._xpago_find_loose_payment()
             if charge.state != 'pending':
                 continue
+            if force and charge.offered_payment and not charge.offer_answered:
+                continue  # the register asks the cashier first; once she answers, its next ask cancels
             charge._xpago_cancel()
             if charge.state == 'cancelled':
                 charge.timed_out = True
@@ -208,7 +223,8 @@ class PosXpagoCharge(models.Model):
     def _xpago_find_loose_payment(self):
         """Look among the card payments made since this charge for one the processor did not tie to any charge, taken
         by this charge's terminal (a foreign card goes through another acquirer and loses its charge: LAMUR 20-nov,
-        $990). Never raises: without an answer the charge stays as it is."""
+        $990). A payment taken on the terminal shortly before this charge, that no charge claims, is offered to the
+        cashier instead (LAMUR 29-nov). Never raises: without an answer the charge stays as it is."""
         self.ensure_one()
         if not self.terminal_serial or not self.create_date:
             return
@@ -220,23 +236,44 @@ class PosXpagoCharge(models.Model):
             _logger.warning("XPago: could not list the payments for the charge %s: %s", self.external_id, error)
             return
         for payment in (answer or {}).get('data') or []:
-            if self._xpago_take_loose_payment(self.provider_id, payment) == self:
+            taken = self._xpago_take_loose_payment(self.provider_id, payment)
+            if taken == self:
                 return
+            if not taken:
+                self._xpago_offer(payment)
 
     @api.model
-    def _xpago_take_loose_payment(self, provider, payment):
-        """A card payment the processor did not tie to any charge, but that says which terminal took it: it pays the
-        charge sent last to that terminal before it, when that charge is recent, has no payment yet and is of the
-        same amount. Returns that charge, or nothing."""
-        none = self.browse()
+    def _xpago_is_loose(self, payment):
+        """A paid card payment the processor did not tie to anything, but that says which terminal took it."""
         if not isinstance(payment, dict) or not payment.get('id') or payment.get('status') != 'paid' \
                 or not payment.get('card_present') or not payment.get('terminal_serial'):
-            return none
-        if any(payment.get(field) for field in ('terminal_charge_id', 'checkout_id', 'saved_card_id', 'payment_link_id',
-                                                'subscription_id')):
+            return False
+        return not any(payment.get(field) for field in (
+            'terminal_charge_id', 'checkout_id', 'saved_card_id', 'payment_link_id', 'subscription_id'))
+
+    @api.model
+    def _xpago_unclaimed(self, provider, payment_id):
+        """No charge and no payment of the point of sale holds this processor payment yet."""
+        return not self.search_count([('provider_id', '=', provider.id), ('payment_id', '=', payment_id)]) \
+            and not self.env['pos.payment'].sudo().search_count([('transaction_id', '=', payment_id)])
+
+    @api.model
+    def _xpago_payment_matches(self, payment, amount, tip_amount, currency):
+        """The payment is of this amount: the sale alone, or the sale plus its tip."""
+        paid, charged = payment.get('amount'), payment.get('charged_amount')
+        totals = (amount, amount + (tip_amount or 0.0))
+        return (isinstance(paid, (int, float)) and any(not currency.compare_amounts(paid, total) for total in totals)) \
+            or (isinstance(charged, (int, float)) and not currency.compare_amounts(charged, totals[1]))
+
+    @api.model
+    def _xpago_loose_target(self, provider, payment):
+        """The charge a loose payment belongs to: the one sent last to its terminal before it, when that charge is
+        recent, has no payment yet and is of the same amount. Nothing otherwise."""
+        none = self.browse()
+        if not self._xpago_is_loose(payment):
             return none
         paid_at = _parse_datetime(payment.get('created_at'))
-        if not paid_at or self.search_count([('provider_id', '=', provider.id), ('payment_id', '=', payment['id'])]):
+        if not paid_at or not self._xpago_unclaimed(provider, payment['id']):
             return none
         charge = self.search([
             ('provider_id', '=', provider.id),
@@ -246,18 +283,134 @@ class PosXpagoCharge(models.Model):
         ], order='create_date desc, id desc', limit=1)
         if not charge or charge.payment_id or charge.state not in ('pending', 'cancelled', 'expired'):
             return none
-        currency = charge.currency_id
-        amount, charged = payment.get('amount'), payment.get('charged_amount')
-        if not ((isinstance(amount, (int, float)) and not currency.compare_amounts(amount, charge.amount))
-                or (isinstance(charged, (int, float))
-                    and not currency.compare_amounts(charged, charge.amount + (charge.tip_amount or 0.0)))):
+        if not self._xpago_payment_matches(payment, charge.amount, charge.tip_amount, charge.currency_id):
             return none
-        charge._xpago_apply({'status': 'paid', 'payment': {
-            field: payment.get(field) for field in
-            ('id', 'operation_code', 'authorization_code', 'card', 'charged_amount', 'tip_amount', 'installments')}})
-        charge.timed_out = False
+        return charge
+
+    @api.model
+    def _xpago_take_loose_payment(self, provider, payment):
+        """A card payment the processor did not tie to any charge, but that says which terminal took it: it pays the
+        charge sent last to that terminal before it, when that charge is recent, has no payment yet and is of the
+        same amount. Returns that charge, or nothing."""
+        charge = self._xpago_loose_target(provider, payment)
+        if not charge:
+            return charge
+        charge._xpago_apply_payment(payment)
         _logger.info("XPago: payment %s, not tied to a charge by the processor, pays the charge %s of terminal %s",
                      payment['id'], charge.external_id, charge.terminal_serial)
+        charge._xpago_on_state_changed()
+        return charge
+
+    def _xpago_apply_payment(self, payment):
+        """This charge is paid by a card payment the terminal took on its own."""
+        self.ensure_one()
+        self._xpago_apply({'status': 'paid', 'payment': {
+            field: payment.get(field) for field in
+            ('id', 'operation_code', 'authorization_code', 'card', 'charged_amount', 'tip_amount', 'installments')}})
+        self.write({'timed_out': False, 'loose_payment': True})
+
+    # === A CARD PAYMENT TYPED ON THE TERMINAL BEFORE THE CHARGE === #
+
+    @api.model
+    def _xpago_offer_view(self, payment):
+        card = payment.get('card') or {}
+        return {
+            'payment_id': payment['id'],
+            'amount': payment.get('charged_amount') or payment.get('amount') or 0.0,
+            'card_brand': card.get('brand') or '',
+            'card_no': card.get('last4') or '',
+            'created_at': payment.get('created_at') or '',
+        }
+
+    def _xpago_offerable(self, payment):
+        """A loose payment this waiting register charge can offer to the cashier: taken by its terminal shortly
+        before it, of its amount, claimed by no charge (the forward rule had none for it)."""
+        self.ensure_one()
+        if self.state != 'pending' or self.pos_order_id or self.offer_answered or self.offered_payment:
+            return False
+        if not self._xpago_is_loose(payment) or payment['terminal_serial'] != self.terminal_serial:
+            return False
+        paid_at = _parse_datetime(payment.get('created_at'))
+        if not paid_at or not (self.create_date - OFFER_WINDOW <= paid_at <= self.create_date):
+            return False
+        return self._xpago_payment_matches(payment, self.amount, self.tip_amount, self.currency_id) \
+            and self._xpago_unclaimed(self.provider_id, payment['id'])
+
+    def _xpago_offer(self, payment):
+        """Offer the payment to the cashier of this waiting charge. True when it is offered."""
+        self.ensure_one()
+        if not self._xpago_offerable(payment):
+            return False
+        self.offered_payment = self._xpago_offer_view(payment)
+        _logger.info("XPago: payment %s, taken on terminal %s before the charge %s, is offered to the cashier",
+                     payment['id'], self.terminal_serial, self.external_id)
+        return True
+
+    @api.model
+    def _xpago_offer_to_waiting_charge(self, provider, payment):
+        """A loose payment no charge claims (it came before any charge): the register charge of its terminal sent
+        just after it and still waiting for the card offers it to the cashier. Returns that charge, or nothing."""
+        none = self.browse()
+        paid_at = _parse_datetime(payment.get('created_at')) if isinstance(payment, dict) else False
+        if not paid_at or not self._xpago_is_loose(payment):
+            return none
+        for charge in self.search([
+            ('provider_id', '=', provider.id),
+            ('terminal_serial', '=', payment['terminal_serial']),
+            ('state', '=', 'pending'),
+            ('pos_order_id', '=', False),
+            ('create_date', '>=', paid_at),
+            ('create_date', '<=', paid_at + OFFER_WINDOW),
+        ], order='create_date desc, id desc'):
+            if charge._xpago_offer(payment):
+                return charge
+        return none
+
+    def _xpago_take_offered(self, payment):
+        """The cashier says the payment taken on the terminal pays this waiting charge: the charge is cancelled on
+        the terminal, so it stops asking for the card, and the payment pays it. When the terminal had just charged
+        the card for this charge, that charge stays as it is and the earlier payment is left without a sale.
+        Returns True when the earlier payment pays the charge."""
+        self.ensure_one()
+        self._xpago_cancel()
+        if self.state == 'pending':
+            raise UserError(_("The terminal did not let Odoo stop its wait for the card. Cancel the charge on the "
+                              "terminal, then answer again."))
+        self.offer_answered = True
+        if self.state == 'confirmed' and self.payment_id:
+            _logger.warning("XPago: charge %s was paid on the terminal too; payment %s stays without a sale",
+                            self.external_id, payment['id'])
+            return False
+        if self.state not in ('cancelled', 'expired'):
+            return False
+        self._xpago_apply_payment(payment)
+        _logger.info("XPago: the cashier took payment %s, typed on terminal %s, for the charge %s",
+                     payment['id'], self.terminal_serial, self.external_id)
+        self._xpago_on_state_changed()
+        return True
+
+    @api.model
+    def _xpago_create_from_payment(self, method, provider, session, order_uuid, payment, amount):
+        """The cashier says a payment taken on the terminal before anything was sent pays the sale: a paid charge
+        records it, and nothing goes to the terminal."""
+        config = session.config_id
+        currency = config.currency_id or method.company_id.currency_id or self.env.company.currency_id
+        charge = self.create({
+            'external_id': f"odoo-pos{config.id or 0}-{(order_uuid or '')[:8]}-t{uuid.uuid4().hex[:5]}",
+            'amount': currency.round(amount),
+            'currency_id': currency.id,
+            'company_id': (method.company_id or self.env.company).id,
+            'payment_method_id': method.id,
+            'provider_id': provider.id,
+            'session_id': session.id,
+            'config_id': config.id,
+            'order_uuid': order_uuid,
+            'terminal_serial': method.xpago_terminal_serial,
+            'offer_answered': True,
+        })
+        charge._xpago_apply_payment(payment)
+        _logger.info("XPago: the cashier took payment %s, typed on terminal %s, for the sale %s",
+                     payment['id'], charge.terminal_serial, order_uuid)
         charge._xpago_on_state_changed()
         return charge
 
@@ -306,6 +459,13 @@ class PosXpagoCharge(models.Model):
         self.ensure_one()
         if self.state != 'confirmed':
             raise UserError(_("Only a paid terminal charge can be refunded."))
+        if self.loose_payment or not self.xpago_id:
+            # Odoo refunds a charge through the charge it sent; this card payment was taken on the terminal on its
+            # own, so only the terminal can give it back.
+            refusal = UserError(_("This card payment was taken on the terminal on its own, so Odoo cannot give it "
+                                  "back. Refund it on the terminal (Transactions › the charge › Refund charge)."))
+            refusal.xpago_code = 'refund_on_terminal'
+            raise refusal
         try:
             answer = self.provider_id._xpago_make_request('POST', f'/v1/terminal-charges/{self.xpago_id}/refund',
                                                         idempotency_key=f'refund-{self.external_id}')
@@ -322,8 +482,8 @@ class PosXpagoCharge(models.Model):
     def _xpago_read_refunded(self):
         """Ask XPago whether this paid charge was refunded outside Odoo (terminal app, dashboard). True when it was."""
         self.ensure_one()
-        if not self.xpago_id:
-            return False
+        if self.loose_payment or not self.xpago_id:
+            return self._xpago_read_payment_refunded()
         try:
             remote = self.provider_id._xpago_make_request('GET', f'/v1/terminal-charges/{self.xpago_id}')
         except ValidationError as error:
@@ -335,6 +495,22 @@ class PosXpagoCharge(models.Model):
         if not self.refunded_at:
             self.refunded_at = fields.Datetime.now()
         return self.state == 'refunded'
+
+    def _xpago_read_payment_refunded(self):
+        """The same, for a card payment taken on the terminal on its own: its payment says it."""
+        self.ensure_one()
+        if not self.payment_id:
+            return False
+        try:
+            payment = self.provider_id._xpago_make_request('GET', f'/v1/payments/{self.payment_id}')
+        except ValidationError as error:
+            _logger.warning("XPago: could not read the payment of the charge %s: %s", self.external_id, error)
+            return False
+        if not isinstance(payment, dict) or payment.get('status') != 'refunded':
+            return False
+        self.write({'state': 'refunded',
+                    'refunded_at': _parse_datetime(payment.get('refunded_at')) or fields.Datetime.now()})
+        return True
 
     def action_xpago_refund(self):
         """Back office: refund a charge paid today, for example a sale cancelled after paying."""
@@ -389,6 +565,7 @@ class PosXpagoCharge(models.Model):
             'tip_amount': self.tip_amount or 0.0,
             'charged_amount': self.charged_amount or 0.0,
             'timed_out': self.timed_out,
+            'offer': self.offered_payment if self.state == 'pending' and not self.offer_answered else False,
         }
 
     @api.model

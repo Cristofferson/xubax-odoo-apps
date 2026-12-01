@@ -69,21 +69,37 @@ export class PaymentXpago extends PaymentInterface {
         // pays the whole order; otherwise the tip mode of the point of sale decides whether the terminal asks.
         const tillTip = this._tillTip(order, line);
         line.set_payment_status("waitingCapture");
+        const request = {
+            amount: line.amount - tillTip,
+            tip_amount: tillTip,
+            ask_tip: !line.xpagoNoTipScreen,
+            terms: terms || false,
+            session_id: this.pos.session?.id,
+            order_uuid: order.uuid,
+            bank_account_id: accountId,
+            rule_account_id: part.account_id || false,
+            taken_payment_ids: takenPaymentIds(order, line),
+        };
         let charge;
         try {
-            charge = await this._call("xpago_create_charge", [
-                {
-                    amount: line.amount - tillTip,
-                    tip_amount: tillTip,
-                    ask_tip: !line.xpagoNoTipScreen,
-                    terms: terms || false,
-                    session_id: this.pos.session?.id,
-                    order_uuid: order.uuid,
-                    bank_account_id: accountId,
-                    rule_account_id: part.account_id || false,
-                    taken_payment_ids: takenPaymentIds(order, line),
-                },
-            ]);
+            charge = await this._call("xpago_create_charge", [request]);
+            // The terminal already took a card payment of this amount on its own, in no sale (the amount was typed
+            // on the terminal): the cashier says whether it is this sale's, before the card is asked for again.
+            const skipped = [];
+            while (charge.state === "offer") {
+                const yes = await this._askTerminalPayment(charge.offer, false);
+                if (yes === null) {
+                    return false;
+                }
+                if (yes) {
+                    charge = await this._call("xpago_take_terminal_payment", [
+                        { ...request, payment_id: charge.offer.payment_id },
+                    ]);
+                    break;
+                }
+                skipped.push(charge.offer.payment_id);
+                charge = await this._call("xpago_create_charge", [{ ...request, skip_payment_ids: skipped }]);
+            }
         } catch (error) {
             this._showError(error.data?.message || error.message || String(error));
             return false;
@@ -282,7 +298,7 @@ export class PaymentXpago extends PaymentInterface {
         // Past the payment method's time without a card, Odoo cancels the charge (unless XPago says it was paid).
         const timeout = (this.payment_method_id.xpago_card_timeout || 0) * 1000;
         const deadline = timeout > 0 ? Date.now() + timeout : 0;
-        const refresh = (current) => {
+        const read = (current) => {
             if (this.charges[uuid]?.forced) {
                 return this.charges[uuid].forced;
             }
@@ -291,7 +307,84 @@ export class PaymentXpago extends PaymentInterface {
             }
             return this._call("xpago_charge_status", [current.id]);
         };
+        const refresh = async (current) => {
+            const next = await read(current);
+            // The terminal took a card payment of this amount on its own just before this charge (typed on the
+            // terminal while the cashier was pressing Card): the cashier says whether it is this sale's.
+            if (next?.state === "pending" && next.offer && this.charges[uuid] && !this.charges[uuid].offerAsked) {
+                this.charges[uuid].offerAsked = true;
+                return this._answerOfferWhileWaiting(next, order, uuid, active);
+            }
+            return next;
+        };
         return waitForCharge(charge, refresh, active, deadline);
+    }
+
+    /** Ask the cashier about a card payment the terminal took on its own. Resolves true (it is this sale's), false
+     *  (it is not) or null (the dialog was closed). */
+    _askTerminalPayment(offer, waiting) {
+        const card = [offer.card_brand, offer.card_no && `•••• ${offer.card_no}`].filter(Boolean).join(" ");
+        const minutes = Math.round((Date.now() - Date.parse(offer.created_at)) / 60000);
+        const when = Number.isFinite(minutes) && minutes >= 1 ? _t("%s min ago", minutes) : _t("A moment ago");
+        const body = [
+            _t("%(when)s the terminal approved %(amount)s with %(card)s, and that payment is in no sale.", {
+                when,
+                amount: this.env.utils.formatCurrency(offer.amount),
+                card: card || _t("a card"),
+            }),
+            _t("Is it the payment of this sale? If it is, the customer does not present the card again."),
+        ].join("\n\n");
+        return new Promise((resolve) =>
+            this.env.services.dialog.add(
+                ConfirmationDialog,
+                {
+                    title: _t("The terminal already charged this amount"),
+                    body,
+                    confirmLabel: _t("Yes, it is this sale's"),
+                    cancelLabel: waiting ? _t("No, keep waiting for the card") : _t("No, charge the card"),
+                    confirm: () => resolve(true),
+                    cancel: () => resolve(false),
+                    dismiss: () => resolve(null),
+                },
+                { onClose: () => resolve(null) }
+            )
+        );
+    }
+
+    async _answerOfferWhileWaiting(charge, order, uuid, active) {
+        const yes = await this._askTerminalPayment(charge.offer, true);
+        if (!active()) {
+            return charge;
+        }
+        if (!yes) {
+            try {
+                return await this._call("xpago_decline_terminal_payment", [charge.id]);
+            } catch {
+                return charge; // offline: the charge keeps waiting for the card all the same
+            }
+        }
+        const line = order.get_paymentline_by_uuid(uuid);
+        try {
+            const taken = await this._call("xpago_take_terminal_payment", [
+                {
+                    charge_id: charge.id,
+                    payment_id: charge.offer.payment_id,
+                    taken_payment_ids: takenPaymentIds(order, line),
+                },
+            ]);
+            if (taken.double_payment) {
+                this._showError(
+                    _t(
+                        "The terminal charged the card for this sale before your answer arrived, so this sale is paid with that charge. The earlier payment of %s is still in no sale: if it was the same customer, refund it on the terminal.",
+                        this.env.utils.formatCurrency(taken.double_payment.amount)
+                    )
+                );
+            }
+            return taken;
+        } catch (error) {
+            this._showError(error.data?.message || error.message || String(error));
+            return charge;
+        }
     }
 
     close() {
