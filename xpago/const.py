@@ -6,7 +6,8 @@ API_URL_PARAM = 'xpago.api_url'
 # The addresses of the API in the order they are tried: the main one (through Cloudflare) and the XPago nodes straight,
 # for when Cloudflare is down (see failover.py). The system parameter `xpago.api_urls` (comma separated) replaces the
 # list; `xpago.api_url`, when set, is the only address used.
-API_URLS = ('https://api.xpago.mx', 'https://n1.xpago.com.mx', 'https://n2.xpago.com.mx', 'https://n3.xpago.com.mx')
+API_URLS = ('https://api.xpago.mx', 'https://n1.xpago.com.mx', 'https://n2.xpago.com.mx', 'https://n3.xpago.com.mx',
+            'https://n4.xpago.com.mx')
 API_URLS_PARAM = 'xpago.api_urls'
 # Out of live mode the key must be a test key, in live mode a live key.
 KEY_PREFIXES = {False: 'xpk_test_', True: 'xpk_live_'}

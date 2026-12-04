@@ -71,4 +71,4 @@ class TestXpagoConnection(XpagoCommon):
 
     def test_backup_addresses_are_on_xpago_com_mx(self):
         self.assertEqual(const.API_URLS[0], 'https://api.xpago.mx')
-        self.assertEqual(const.API_URLS[1:], tuple(f'https://n{n}.xpago.com.mx' for n in (1, 2, 3)))
+        self.assertEqual(const.API_URLS[1:], tuple(f'https://n{n}.xpago.com.mx' for n in (1, 2, 3, 4)))
