@@ -31,12 +31,13 @@ patch(CustomerDisplayPosAdapter.prototype, {
         const sale = saleOf(order);
         if (known.key === sale.key && known.months.length && sale.total > 0) {
             this.data.xpagoTermsTitle = _t("Pay in months without interest");
-            this.data.xpagoTerms = known.months.map((months) =>
-                _t("%(months)s months of %(each)s", {
-                    months,
-                    each: formatCurrency(sale.total / months, order.currency),
-                })
-            );
+            this.data.xpagoTermsMonths = _t("months");
+            this.data.xpagoTermsPerMonth = _t("/month");
+            this.data.xpagoTermsLowest = _t("Lowest payment");
+            this.data.xpagoTerms = known.months.map((months) => ({
+                months,
+                each: formatCurrency(sale.total / months, order.currency),
+            }));
         }
     },
 
