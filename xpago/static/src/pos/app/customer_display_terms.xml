@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- The styles of the months, for the display window (the register sends it the head with the links). -->
+    <t t-inherit="point_of_sale.CustomerFacingDisplayHead" t-inherit-mode="extension">
+        <xpath expr="//link[last()]" position="after">
+            <link rel="stylesheet" type="text/css" t-att-href="origin + '/xpago/static/src/customer_display/customer_display_terms.css'"/>
+        </xpath>
+    </t>
+
+    <!-- The months without interest the sale may be paid in, one tile each, under the products; the last (most
+         months) is the lowest payment and stands out. Texts come translated from the register. -->
+    <t t-inherit="point_of_sale.CustomerFacingDisplayOrder" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('pos-customer_products')]" position="inside">
+            <t t-set="xpagoTerms" t-value="pos.xpagoDisplayTerms and pos.xpagoDisplayTerms(order)"/>
+            <div t-if="xpagoTerms" class="o_xpago_display_terms">
+                <div class="o_xpago_terms_title" t-esc="xpagoTerms.title"/>
+                <div class="o_xpago_terms_tiles" t-attf-style="--o-xpago-terms: {{xpagoTerms.terms.length}}">
+                    <div t-foreach="xpagoTerms.terms" t-as="term" t-key="term_index"
+                         t-attf-class="o_xpago_term {{term_last and xpagoTerms.terms.length &gt; 1 ? 'o_xpago_term_lowest' : ''}}">
+                        <span t-if="term_last and xpagoTerms.terms.length &gt; 1" class="o_xpago_term_ribbon" t-esc="xpagoTerms.lowest"/>
+                        <div class="o_xpago_term_months" t-esc="term.months"/>
+                        <div class="o_xpago_term_label" t-esc="xpagoTerms.months"/>
+                        <div class="o_xpago_term_each"><t t-esc="term.each"/><small t-esc="' ' + xpagoTerms.perMonth"/></div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

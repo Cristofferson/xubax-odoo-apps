@@ -4330,3 +4330,55 @@ msgstr "Sí, es de esta venta"
 #: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
 msgid "a card"
 msgstr "una tarjeta"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_display_terms
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_display_terms
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Show months without interest on the customer display"
+msgstr "Mostrar los meses sin intereses en la pantalla del cliente"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_display_terms
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_display_terms
+msgid ""
+"While the cashier builds the sale, the customer display shows the months "
+"without interest it can be paid in and how much each month would be: the "
+"same months the XPago payment rules allow at the terminal."
+msgstr ""
+"Mientras la cajera arma la venta, la pantalla del cliente muestra los meses "
+"sin intereses en que la puede pagar y cuánto sería cada mes: los mismos "
+"meses que las reglas de pago XPago permiten en la terminal."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"While the sale is built, the customer sees the months it can be paid in and "
+"how much each month would be."
+msgstr ""
+"Mientras se arma la venta, el cliente ve los meses en que la puede pagar y "
+"cuánto sería cada mes."
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "Pay in months without interest"
+msgstr "Paga a meses sin intereses"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "months"
+msgstr "meses"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "/month"
+msgstr "/mes"
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "Lowest payment"
+msgstr "Pago más bajo"

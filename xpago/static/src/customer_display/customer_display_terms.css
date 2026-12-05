@@ -1,0 +1,82 @@
+/* «Show months without interest on the customer display»: one tile per term, the lowest payment highlighted.
+   Plain CSS, linked from the head of the customer display window (it does not load the register's bundles). */
+body .pos-customer_facing_display .pos-customer_products > .pos_orderlines {
+    min-height: 0;
+}
+.pos-customer_facing_display .o_xpago_display_terms {
+    flex: 0 0 auto;
+    padding: 1.2vh 1% 1.2vh;
+    font-family: inherit;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_terms_title {
+    font-size: clamp(.8rem, 1.9vh, 1.1rem);
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 1.2vh;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_terms_tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--o-xpago-terms), minmax(0, 1fr));
+    gap: 1.2vh;
+    padding-top: 1vh;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term {
+    position: relative;
+    text-align: center;
+    border-radius: 1.6vh;
+    padding: 1.6vh .5rem 1.4vh;
+    background: #fff;
+    color: #111827;
+    border: 2px solid #e5e7eb;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_months {
+    font-size: 6.2vh;
+    font-weight: 900;
+    line-height: 1;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_label {
+    font-size: 1.6vh;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #6b7280;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_each {
+    font-size: 2.3vh;
+    font-weight: 800;
+    margin-top: .8vh;
+    white-space: nowrap;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_each small {
+    font-size: 1.5vh;
+    font-weight: 600;
+    color: #6b7280;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_lowest {
+    background: linear-gradient(160deg, #16a34a, #0f766e);
+    border-color: #0f766e;
+    box-shadow: 0 1vh 2.4vh rgba(15, 118, 110, .35);
+    transform: translateY(-.6vh);
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_lowest,
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_lowest .o_xpago_term_label,
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_lowest .o_xpago_term_each small {
+    color: #fff;
+}
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_ribbon {
+    position: absolute;
+    top: -1.4vh;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #facc15;
+    color: #111827;
+    font-size: 1.3vh;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-radius: 99px;
+    padding: .3vh 1vh;
+}
