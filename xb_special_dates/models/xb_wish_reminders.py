@@ -232,8 +232,21 @@ class XbWishReminders(models.Model):
             except Exception as exc:  # noqa: BLE001
                 _logger.warning("[xb_special_dates] search loop failed for %s: %s", rec.id, exc)
                 continue
-        is_true_match = (operator in ("=", "==") and bool(value)) or \
-                        (operator in ("!=",) and not bool(value))
+        # Odoo normalises ('is_due_today', '=', True) into
+        # ('is_due_today', 'in', [True]) before calling this method, so
+        # accept both shapes (and their negations).
+        if operator in ("in", "not in"):
+            values = {bool(v) for v in (value or [])}
+            wants_true = True in values
+            wants_false = False in values
+            if operator == "not in":
+                wants_true, wants_false = wants_false, wants_true
+            if wants_true and wants_false:
+                return []
+            is_true_match = wants_true
+        else:
+            is_true_match = (operator in ("=", "==") and bool(value)) or \
+                            (operator in ("!=", "<>") and not bool(value))
         _logger.info(
             "[xb_special_dates]   returning matched_ids=%s (is_true_match=%s)",
             matched_ids, is_true_match

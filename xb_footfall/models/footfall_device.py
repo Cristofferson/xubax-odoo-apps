@@ -44,10 +44,8 @@ class FootfallDevice(models.Model):
         string="Events", compute="_compute_event_count")
     note = fields.Text(string="Notes")
 
-    _sql_constraints = [
-        ("device_uid_uniq", "unique(device_uid)",
-         "The Device UID must be unique."),
-    ]
+    _device_uid_uniq = models.Constraint(
+        "unique(device_uid)", "The Device UID must be unique.")
 
     @api.model_create_multi
     def create(self, vals_list):

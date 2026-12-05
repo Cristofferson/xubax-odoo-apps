@@ -1,140 +1,50 @@
-<section style="font-family:Arial,Helvetica,sans-serif;color:#2b2b2b;">
-
-  <div style="text-align:center;margin-bottom:24px;">
-    <img src="banner.png" style="max-width:100%;border-radius:12px;"/>
-  </div>
-
-  <div style="max-width:920px;margin:0 auto;">
-
-    <h1 style="color:#C62828;font-size:30px;margin:0 0 6px;">
-      Products from Vendor Bills
-    </h1>
-    <p style="font-size:17px;color:#666;margin:0 0 28px;">
-      Odoo reads the vendor&rsquo;s electronic invoice and fills the lines. This module
-      deals with the <b>products</b>: it matches them by the code <i>that vendor</i>
-      uses, proposes the ones you do not have, keeps the cost up to date &mdash; and
-      even looks for a picture.
-    </p>
-
-    <div style="background:#FBEAEA;border-left:5px solid #C62828;padding:16px 20px;border-radius:6px;margin-bottom:30px;">
-      <h3 style="margin:0 0 8px;color:#A32020;">The problem</h3>
-      <p style="margin:0;font-size:15px;line-height:1.55;">
-        An item on the XML that is not already in your catalogue leaves the bill line
-        as bare text: no product, no stock, no cost, no traceability. And nothing is
-        remembered, so <b>the same bill next month fails to match again</b>. Odoo
-        compares the vendor&rsquo;s item code against <i>your</i> internal reference,
-        which almost never matches.
-      </p>
-    </div>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Matching that actually works</h3>
-    <p style="font-size:15px;color:#666;margin:0 0 12px;line-height:1.6;">
-      The translation between the reference a vendor prints on their invoice and the
-      product in your catalogue lives on the <b>vendor pricelist</b>. This module looks
-      there first &mdash; and writes back every match you confirm, so the next bill from
-      that vendor matches on its own. The catalogue teaches itself.
-    </p>
-    <img src="screenshots/04-vendor-codes.png"
-         style="max-width:100%;border:1px solid #E3DCCF;border-radius:8px;margin-bottom:8px;"/>
-    <p style="font-size:13.5px;color:#8A8378;margin:0 0 30px;">
-      The row learned from a bill carries the vendor&rsquo;s code and is flagged
-      &laquo;From a bill&raquo;.
-    </p>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Unknown products: proposed, not silently invented</h3>
-    <p style="font-size:15px;color:#666;margin:0 0 12px;line-height:1.6;">
-      Everything the bill mentions and you do not have lands in a review screen, with the
-      vendor, their code, the price, how many times it has been seen and on which bills.
-      Create it, link it to a product you already have, or reject it. Repeated items are
-      grouped into a single proposal with a counter.
-    </p>
-    <img src="screenshots/01-proposed-products.png"
-         style="max-width:100%;border:1px solid #E3DCCF;border-radius:8px;margin-bottom:30px;"/>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">One click also fixes the bills</h3>
-    <p style="font-size:15px;color:#666;margin:0 0 12px;line-height:1.6;">
-      Creating or linking the product back-fills the draft bills where the item appeared
-      &mdash; <b>without touching the quantities, prices, discounts or taxes</b> that were
-      imported.
-    </p>
-    <img src="screenshots/02-proposal-form.png"
-         style="max-width:100%;border:1px solid #E3DCCF;border-radius:8px;margin-bottom:8px;"/>
-    <p style="font-size:13.5px;color:#8A8378;margin:0 0 30px;">
-      A catalogue built from bills has no pictures. The module can look for one and show
-      you the candidates side by side.
-    </p>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Three modes, and a cost policy you choose</h3>
-    <table style="width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:14px;">
-      <tr style="background:#F6F1E8;">
-        <td style="padding:9px 12px;font-weight:bold;width:190px;border:1px solid #E3DCCF;">Unknown products</td>
-        <td style="padding:9px 12px;border:1px solid #E3DCCF;">
-          <b>Disabled</b> &middot; <b>Propose for review</b> (default) &middot; <b>Create automatically</b>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:9px 12px;font-weight:bold;border:1px solid #E3DCCF;">Cost from the bill</td>
-        <td style="padding:9px 12px;border:1px solid #E3DCCF;">
-          <b>Never</b> &middot; <b>Only the first time</b> (default) &middot; <b>Always</b>
-        </td>
-      </tr>
-      <tr style="background:#F6F1E8;">
-        <td style="padding:9px 12px;font-weight:bold;border:1px solid #E3DCCF;">Product images</td>
-        <td style="padding:9px 12px;border:1px solid #E3DCCF;">
-          <b>Disabled</b> &middot; <b>Propose candidates</b> &middot; <b>Attach the best match</b>
-        </td>
-      </tr>
-    </table>
-    <p style="font-size:15px;color:#666;margin:0 0 12px;line-height:1.6;">
-      The vendor pricelist price stays in the bill&rsquo;s own currency. The product cost is
-      converted to the company currency and is <b>only written when the costing method is
-      Standard Price</b>, so automated FIFO/AVCO valuations are never disturbed. A margin
-      can derive a sale price from the cost.
-    </p>
-    <img src="screenshots/05-settings.png"
-         style="max-width:100%;border:1px solid #E3DCCF;border-radius:8px;margin-bottom:30px;"/>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Images without an API key</h3>
-    <p style="font-size:15px;color:#666;margin:0 0 10px;line-height:1.6;">
-      Two search back ends are included: <b>DuckDuckGo</b>, which needs no credentials at
-      all, and <b>Google Programmable Search</b> if you already have a key. The search runs
-      in a scheduled action, <b>never during the import</b>, so importing a bill is never
-      slowed down or made to depend on the internet.
-    </p>
-    <p style="font-size:13.5px;color:#8A8378;margin:0 0 30px;line-height:1.55;">
-      You are responsible for making sure you have the right to use any image you attach.
-      The module helps you find candidates &mdash; review them.
-    </p>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Every format Odoo can read</h3>
-    <ul style="font-size:15px;line-height:1.75;margin:0 0 28px;padding-left:20px;color:#555;">
-      <li>Extends the standard import, so <b>UBL, Factur-X, XRechnung and CII</b> all
-          benefit &mdash; now and as Odoo adds more.</li>
-      <li><b>CFDI 4.0 (Mexico)</b> through the companion module
-          <code>xb_vendor_bill_products_mx</code>, which installs itself when Odoo&rsquo;s
-          Mexican localisation is present. It also fills in the line description, which the
-          Mexican decoder leaves empty.</li>
-      <li>Works <b>with or without Purchase and Inventory</b>. Without Purchase, Odoo has no
-          screen at all for vendor codes, so the module adds one.</li>
-      <li>No change to Odoo&rsquo;s accounting, valuation or tax logic.</li>
-    </ul>
-
-    <div style="background:#F6F1E8;border-radius:8px;padding:18px 22px;margin-bottom:26px;">
-      <h3 style="margin:0 0 8px;color:#A32020;">Configuration</h3>
-      <p style="margin:0;font-size:15px;line-height:1.55;">
-        <i>Accounting &#9656; Configuration &#9656; Settings &#9656; Products from Vendor Bills.</i>
-        Everything is per company. Two menus are added under
-        <i>Accounting &#9656; Vendors</i>: <b>Proposed Products</b> and <b>Vendor Codes</b>.
-      </p>
-    </div>
-
-    <p style="font-size:14px;color:#8A8378;margin:0 0 4px;">
-      Odoo 19.0 &mdash; Community and Enterprise.
-    </p>
-    <p style="font-size:14px;color:#8A8378;margin:0;">
-      Support: <a href="mailto:soporte@xubax.com" style="color:#C62828;">soporte@xubax.com</a>
-      &middot; <a href="https://www.xubax.com" style="color:#C62828;">www.xubax.com</a>
-    </p>
-
-  </div>
+<section style="background:#0D0D0D;background-image:radial-gradient(700px 420px at 85% 30%,#3a1515 0%,#0D0D0D 70%);padding:40px 6% 34px;color:#fff">
+<img src="xubax_logo.png" alt="XUBAX" style="height:30px;margin-bottom:26px"/>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ff5a52;margin-bottom:10px">Contabilidad · Compras</div>
+<h1 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:40px;line-height:1.1;font-weight:800;color:#fff;margin:0 0 14px">Productos desde la factura del proveedor</h1>
+<p style="font-size:18px;line-height:1.5;color:#c9c4be;max-width:760px;margin:0 0 22px">Odoo lee la factura electrónica del proveedor y llena las líneas. Esta app se encarga de los productos: los reconoce por el código de ese proveedor, propone los que no tienes y mantiene el costo al día.</p>
+<div><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Odoo 19.0</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Community y Enterprise</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Español e inglés</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Depende de Contabilidad</span></div>
 </section>
+<section style="background:#F6F1E8;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">El problema</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><p style="font-size:17px;line-height:1.6;color:#5f5a55;max-width:900px;margin:0">Un artículo de la factura que no está en tu catálogo deja la línea como texto: sin producto, sin costo y sin rastro. Y nada se aprende, así que el mes siguiente vuelve a fallar. Odoo compara el código del proveedor con tu referencia interna, y casi nunca coincide.</p></section>
+<section style="background:#fff;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Lo que hace</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="display:flex;flex-wrap:wrap"><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Reconoce el código del proveedor</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Busca primero en la lista de precios del proveedor y guarda cada coincidencia que confirmas: la siguiente factura de ese proveedor se reconoce sola.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Propone, no inventa</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Lo que no tienes llega a una pantalla de revisión con el proveedor, su código, el precio, cuántas veces apareció y en qué facturas. Créalo, lígalo a un producto que ya tienes o recházalo.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Corrige las facturas</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Al crear o ligar el producto, se completa en las facturas en borrador donde apareció, sin tocar cantidades, precios, descuentos ni impuestos.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Tres modos</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Desactivado · Proponer para revisión · Crear automáticamente.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Costo desde la factura</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Nunca · Solo la primera vez · Siempre. El costo solo se escribe con costo estándar, para no mover valuaciones PEPS/promedio.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Imágenes</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Puede buscar fotos (DuckDuckGo sin llave, o Google si tienes una) en una tarea programada y mostrarte candidatas.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Formatos de Odoo</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Funciona con la importación estándar de UBL, Factur-X, XRechnung y CII.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">CFDI 4.0 (México)</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Con el complemento xb_vendor_bill_products_mx, que se instala solo con la localización mexicana.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Con o sin Compras</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Funciona con o sin Compras e Inventario; sin Compras agrega la pantalla de códigos de proveedor.</div></div></div></section>
+<section style="background:#fff;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Cómo se ve</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="margin:0 0 34px"><img src="screenshots/01-proposed-products.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Productos propuestos para revisión, agrupados con su contador.</div></div><div style="margin:0 0 34px"><img src="screenshots/02-proposal-form.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Una propuesta: crear el producto, ligarlo o rechazarlo.</div></div><div style="margin:0 0 34px"><img src="screenshots/04-vendor-codes.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Los códigos de proveedor aprendidos («Desde una factura»).</div></div><div style="margin:0 0 34px"><img src="screenshots/05-settings.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">La configuración por empresa.</div></div></section>
+<section style="background:#F6F1E8;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Cómo empezar</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">1</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Instala la app.</div></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">2</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Ve a Contabilidad › Configuración › Ajustes › Productos desde facturas de proveedor y escoge el modo y la política de costo.</div></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">3</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Sube la factura electrónica del proveedor como siempre.</div></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">4</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Revisa Contabilidad › Proveedores › Productos propuestos.</div></div></section>
+<section style="background:#fff;padding:44px 6%;"><div style="display:flex;flex-wrap:wrap"><div style="flex:1 1 320px;margin:0 24px 10px 0"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">Lo que necesitas</div><ul style="font-size:15px;line-height:1.5;color:#5f5a55;padding-left:20px;margin:0"><li style="margin:0 0 8px">Contabilidad / Facturación de Odoo.</li><li style="margin:0 0 8px">Facturas electrónicas que Odoo pueda leer (UBL, Factur-X, CII).</li></ul></div><div style="flex:1 1 320px;margin:0 24px 10px 0"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">Precio</div><ul style="font-size:15px;line-height:1.5;color:#5f5a55;padding-left:20px;margin:0"><li style="margin:0 0 8px">89 USD, pago único.</li></ul></div><div style="flex:1 1 320px;margin:0 24px 10px 0"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">Lo que no hace</div><ul style="font-size:15px;line-height:1.5;color:#5f5a55;padding-left:20px;margin:0"><li style="margin:0 0 8px">No cambia la lógica de contabilidad, valuación ni impuestos de Odoo.</li></ul></div></div></section>
+<section style="background:#F6F1E8;padding:44px 6%;"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">In English · Products from vendor bills</div><p style="font-size:15px;line-height:1.6;color:#5f5a55;max-width:900px;margin:0">Matches imported vendor-bill lines by the code each vendor uses (learned on the vendor pricelist), proposes the items you do not have for review (or creates them), back-fills draft bills, keeps the cost up to date with a policy you choose and can look for product pictures. Works on top of the standard UBL / Factur-X / CII import.</p></section>
+<section style="background:#0D0D0D;padding:40px 6% 30px;color:#fff">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:22px;font-weight:800;margin-bottom:18px">Más apps de XUBAX</div><div style="display:flex;flex-wrap:wrap"><a href="https://apps.odoo.com/apps/modules/19.0/xpago" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Pagos · México</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">XPago</div><div style="font-size:13px;color:#aaa;line-height:1.4">Caja, kiosco, tienda en línea, ligas y facturas con una sola cuenta. Meses sin intereses y SPEI.</div></a><a href="https://apps.odoo.com/apps/modules/19.0/xb_price_checker" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Tienda física</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Verificador de precios</div><div style="font-size:13px;color:#aaa;line-height:1.4">El cliente escanea y ve foto, precio, descuento, existencias y meses sin intereses.</div></a><a href="https://apps.odoo.com/apps/modules/19.0/xb_pos_taecel" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta · México</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Tiempo aire y pago de servicios (TAECEL)</div><div style="font-size:13px;color:#aaa;line-height:1.4">Recargas, paquetes y servicios (CFE, Telmex, SKY…) con TAECEL, en el mismo ticket.</div></a><a href="https://apps.odoo.com/apps/modules/19.0/xb_taecel_network" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Distribuidores TAECEL</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Red de distribuidores TAECEL</div><div style="font-size:13px;color:#aaa;line-height:1.4">Saldo, ventas y margen de cada afiliado, y la referencia con la que deposita.</div></a><a href="https://apps.odoo.com/apps/modules/19.0/xb_sale_order_from_pos" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Cotizaciones, pedidos y apartados desde la caja</div><div style="font-size:13px;color:#aaa;line-height:1.4">Enganche, abonos en tienda o en línea, recordatorios y vencimiento automáticos.</div></a><a href="https://apps.odoo.com/apps/modules/19.0/xb_pos_no_card_change" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Sin cambio en pagos con tarjeta</div><div style="font-size:13px;color:#aaa;line-height:1.4">Si tarjeta o transferencia suman más que el total, la caja avisa y no cobra.</div></a><a href="https://apps.odoo.com/apps/modules/19.0/xb_whatsapp_conversations" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">WhatsApp</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Conversaciones de WhatsApp</div><div style="font-size:13px;color:#aaa;line-height:1.4">Una fila por cliente, lo más nuevo arriba y en negritas los que esperan respuesta.</div></a><a href="https://apps.odoo.com/apps/modules/19.0/xb_channel_manager" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Hotel y rentas</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Channel manager para hoteles</div><div style="font-size:13px;color:#aaa;line-height:1.4">Disponibilidad, tarifas y reservaciones sincronizadas en ambos sentidos, sin sobreventa.</div></a></div>
+<div style="border-top:1px solid #333;margin-top:18px;padding-top:18px;font-size:14px;color:#bbb">
+<img src="xubax_logo.png" alt="XUBAX" style="height:20px;vertical-align:middle;margin-right:14px"/>¿Dudas o necesitas ayuda para instalarla? WhatsApp <a href="https://wa.me/524436887346" style="color:#fff">443 688 7346</a> · <a href="mailto:hola@xubax.com" style="color:#fff">hola@xubax.com</a> · <a href="https://www.xubax.com" style="color:#fff">xubax.com</a></div></section>

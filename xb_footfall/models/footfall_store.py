@@ -111,6 +111,7 @@ class FootfallStore(models.Model):
         # today (default) — live, open-ended
         return to_utc(day_start), None, True
 
+    @api.depends_context("ff_period", "uid")
     def _compute_live(self):
         Event = self.env["xb.footfall.event"]
         start, end, _is_today = self._period_window()

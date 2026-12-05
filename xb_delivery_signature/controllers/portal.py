@@ -45,6 +45,9 @@ class DeliverySignaturePortal(SaleStockPortal):
            auth="public", website=True)
     def xb_portal_delivery_sign_accept(self, picking_id, access_token=None,
                                        name=None, signature=None):
+        # JSON-RPC routes do not receive the query string as kwargs: read the
+        # token from the URL like the native sale portal does (/accept).
+        access_token = access_token or request.httprequest.args.get("access_token")
         try:
             picking_sudo = self._xb_delivery_sign_access(picking_id, access_token)
         except (exceptions.AccessError, exceptions.MissingError, NotFound):

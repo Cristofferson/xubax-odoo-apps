@@ -1,6 +1,18 @@
 Changelog
 =========
 
+19.0.1.8.2 (2026-12)
+--------------------
+
+* **Fix: the "Due today" filter showed the opposite list.** Odoo 19 passes
+  ``('is_due_today', 'in', [True])`` to the search method, which was read as
+  "not due today". The filter now returns the reminders due today.
+* **Fix: the customer popup in the Point of Sale never opened.** The server
+  read a ``note`` field that reminders do not have, so the call failed and the
+  popup was silently skipped when a customer with a date today was selected.
+  Cashiers without the Special Dates access group hit the same silent failure
+  (no read access to the reminders); the popup now reads them as a summary.
+
 19.0.1.8.1 (2026-11)
 --------------------
 

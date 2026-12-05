@@ -33,7 +33,9 @@ class ResPartner(models.Model):
         self.ensure_one()
         today = today or fields.Date.context_today(self)
         due = []
-        for line in self.xb_wish_line:
+        # sudo: cashiers usually are not Special Dates users, yet the POS
+        # popup must still find the customer's dates (read-only summary).
+        for line in self.sudo().xb_wish_line:
             if not line.active or not line.wish_type:
                 continue
             if not line.wish_type.show_in_pos:
@@ -44,7 +46,7 @@ class ResPartner(models.Model):
                     "id": line.id,
                     "wish_type_name": line.wish_type.name,
                     "icon": line.wish_type.icon or "🎉",
-                    "note": line.note or "",
+                    "note": "",
                 })
         return due
 
