@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.xb_pos_no_card_change</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_payment_section']" position="inside">
+                <setting id="xb_block_noncash_change" string="No change on card payments"
+                         help="Card and transfer payments cannot exceed the order total. Only cash gives change.">
+                    <field name="pos_xb_block_noncash_change"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
