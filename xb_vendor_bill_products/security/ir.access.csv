@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_xb_bill_product_proposal_user,xb.bill.product.proposal.user,xb.bill.product.proposal,account.group_account_invoice,cru,
+access_xb_bill_product_proposal_manager,xb.bill.product.proposal.manager,xb.bill.product.proposal,account.group_account_manager,crud,
+access_xb_bill_product_image_user,xb.bill.product.image.user,xb.bill.product.image,account.group_account_invoice,crud,
+access_xb_bill_product_image_manager,xb.bill.product.image.manager,xb.bill.product.image,account.group_account_manager,crud,
+xb_bill_product_proposal_company_rule,Proposed products: multi-company,xb.bill.product.proposal,,crud,"[('company_id', 'in', company_ids)]"

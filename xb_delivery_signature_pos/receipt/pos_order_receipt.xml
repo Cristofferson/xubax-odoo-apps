@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 20 renders the POS receipt from this server template (also used
+         by the POS screen). Show the hand-over signature saved on the order. -->
+    <template id="pos_order_receipt_xb_signature" inherit_id="point_of_sale.pos_order_receipt">
+        <div name="before-footer" position="after">
+            <div t-if="config['xb_delivery_signature_on_receipt'] and order['xb_delivery_signature']"
+                 class="xb-delivery-signature w-100 text-center mt-2"
+                 style="border-top:1px dashed #000;padding-top:6px;">
+                <div style="font-size:11px;opacity:.8;">Received by:</div>
+                <img t-att-src="'data:image/png;base64,' + order['xb_delivery_signature']['content']"
+                     style="max-height:120px;max-width:100%;" alt="Delivery signature"/>
+                <div t-if="order['xb_delivery_signed_by']" style="font-size:12px;"
+                     t-out="order['xb_delivery_signed_by']"/>
+            </div>
+        </div>
+    </template>
+</odoo>

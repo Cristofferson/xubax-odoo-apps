@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 20 no longer shows the native signature fields on the Sale Order
+         form. Add a "Customer Signature" page bound to those native fields so
+         users see the signature mirrored from the delivery / POS hand-over.
+         The page stays hidden until a signature exists. -->
+    <record id="view_order_form_xb_signature" model="ir.ui.view">
+        <field name="name">sale.order.form.xb.delivery.signature</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_information']" position="after">
+                <page string="Customer Signature" name="xb_customer_signature"
+                      invisible="not signature">
+                    <group>
+                        <field name="signed_by"/>
+                        <field name="signed_on"/>
+                        <field name="signature" widget="image"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

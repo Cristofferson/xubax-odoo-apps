@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_footfall_store_user,xb.footfall.store.user,xb.footfall.store,point_of_sale.group_pos_user,r,
+access_footfall_store_manager,xb.footfall.store.manager,xb.footfall.store,point_of_sale.group_pos_manager,crud,
+access_footfall_device_user,xb.footfall.device.user,xb.footfall.device,point_of_sale.group_pos_user,r,
+access_footfall_device_manager,xb.footfall.device.manager,xb.footfall.device,point_of_sale.group_pos_manager,crud,
+access_footfall_event_user,xb.footfall.event.user,xb.footfall.event,point_of_sale.group_pos_user,r,
+access_footfall_event_manager,xb.footfall.event.manager,xb.footfall.event,point_of_sale.group_pos_manager,crud,
+access_footfall_hourly_user,xb.footfall.hourly.user,xb.footfall.hourly,point_of_sale.group_pos_user,r,
+rule_footfall_store_company,Footfall Store: multi-company,xb.footfall.store,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_footfall_device_company,Footfall Device: multi-company,xb.footfall.device,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_footfall_event_company,Footfall Event: multi-company,xb.footfall.event,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_footfall_hourly_company,Footfall Analytics: multi-company,xb.footfall.hourly,,r,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
