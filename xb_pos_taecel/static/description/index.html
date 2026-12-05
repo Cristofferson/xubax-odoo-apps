@@ -1,211 +1,50 @@
-<section style="font-family:Arial,Helvetica,sans-serif;color:#2b2b2b;">
-
-  <div style="text-align:center;margin-bottom:24px;">
-    <img src="banner.png" style="max-width:100%;border-radius:12px;"/>
-  </div>
-
-  <div style="max-width:920px;margin:0 auto;">
-
-    <h1 style="color:#C62828;font-size:30px;margin:0 0 6px;">
-      Airtime &amp; Bill Payments in the Point of Sale
-    </h1>
-    <p style="font-size:17px;color:#666;margin:0 0 28px;">
-      Sell mobile top-ups, data packages, bill payments and electronic PINs from
-      the register you already use, through the <b>TAECEL</b> network
-      (Mexico) &mdash; 30+ carriers, live balance and automatic settlement of
-      interrupted sales.
-    </p>
-
-    <div style="background:#fdf3f3;border-left:5px solid #C62828;padding:16px 20px;border-radius:6px;margin-bottom:28px;">
-      <h3 style="margin:0 0 8px;color:#C62828;">The problem</h3>
-      <p style="margin:0;font-size:15px;line-height:1.5;">
-        A shop that sells airtime runs two businesses on one counter: the Point
-        of Sale for its own products, and the provider&rsquo;s web portal, in
-        another tab, for every recharge. The recharge never reaches the ticket,
-        the cash drawer never matches, and when a recharge hangs, nobody knows
-        whether the customer was charged &mdash; so the cashier sends it again.
-      </p>
-    </div>
-
-    <div style="margin:0 0 32px;">
-      <p style="font-size:15px;color:#666;margin:0 0 10px;">
-        Nothing to learn: the cashier gets one more button, right where the
-        register already keeps its actions &mdash; and it only shows up once a
-        TAECEL account is connected:
-      </p>
-      <img src="screenshots/button.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-    </div>
-
-    <div style="margin:0 0 32px;">
-      <p style="font-size:15px;color:#666;margin:0 0 10px;">
-        That button opens the whole catalog. What this shop sells most comes
-        first, then one tab per group &mdash; airtime, data packages, bill
-        payments, gift cards &mdash; and a search box finds any company by
-        name, accents or not. It fits small POS terminals too, and on a touch
-        screen the keyboard only shows up when the cashier taps the search box:
-      </p>
-      <img src="screenshots/carriers.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-    </div>
-
-    <div style="margin:0 0 32px;">
-      <p style="font-size:15px;color:#666;margin:0 0 10px;">
-        Fixed amounts come from the carrier itself, with the validity it
-        publishes. Free-amount carriers (most utilities) ask for the amount
-        instead:
-      </p>
-      <img src="screenshots/amounts.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-    </div>
-
-    <div style="margin:0 0 32px;">
-      <p style="font-size:15px;color:#666;margin:0 0 10px;">
-        The reference is validated <b>before</b> the sale, against the rules
-        that carrier declares &mdash; its own label, minimum and maximum length,
-        numeric or e-mail format, and a second field to confirm it. A recharge
-        to a mistyped number cannot be undone, so it is caught here:
-      </p>
-      <img src="screenshots/reference.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-    </div>
-
-    <div style="margin:0 0 32px;">
-      <p style="font-size:15px;color:#666;margin:0 0 10px;">
-        It lands as an ordinary order line &mdash; carrier and reference in
-        plain sight for the cashier and on the printed receipt, next to the
-        bread and the soda, in the same payment and the same cash count. Here
-        an airtime top-up and an electricity bill on the same ticket:
-      </p>
-      <img src="screenshots/order_line.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-    </div>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">What the shop gets</h3>
-    <ul style="font-size:15px;line-height:1.7;margin:0 0 28px;padding-left:20px;">
-      <li><b>30+ Mexican carriers</b> &mdash; Telcel, Movistar, AT&amp;T, Unefon,
-          Bait, Virgin, Weex and the rest, plus utilities such as CFE, Telmex,
-          Sky, Dish and Megacable. The catalog is synchronised from TAECEL on
-          demand and on a schedule, so new products appear without an update.</li>
-      <li><b>Found in seconds</b> &mdash; the most sold carriers on top, tabs
-          per group and a search box, in a window that fits handheld
-          terminals such as the Newland N750.</li>
-      <li><b>Your own service fee</b> per carrier, added to the line and printed
-          on the receipt as TAECEL requires.</li>
-      <li><b>Electronic PINs</b> handed to the customer on the ticket.</li>
-      <li><b>One product, not one per amount</b>: every recharge is the same
-          generic service product, so the product catalog stays clean.</li>
-    </ul>
-
-    <div style="background:#fdf3f3;border-left:5px solid #C62828;padding:16px 20px;border-radius:6px;margin-bottom:28px;">
-      <h3 style="margin:0 0 8px;color:#C62828;">Never a double recharge</h3>
-      <p style="margin:0 0 10px;font-size:15px;line-height:1.5;">
-        TAECEL states it plainly: a successful recharge is never reversed, and
-        anything left &ldquo;in progress&rdquo; is charged to you. So this module
-        never guesses.
-      </p>
-      <ul style="font-size:15px;line-height:1.7;margin:0;padding-left:20px;">
-        <li>Every sale is dispatched <b>once</b>, from the server, and then
-            polled until TAECEL answers.</li>
-        <li>A recharge that times out is <b>parked, not retried</b>. A scheduled
-            job settles it against TAECEL&rsquo;s own record of sales and closes
-            it as successful or failed, with the folio.</li>
-        <li>States that are already final are never re-queried, so a successful
-            recharge can never be flipped by a later answer.</li>
-      </ul>
-    </div>
-
-    <div style="margin:0 0 32px;">
-      <p style="font-size:15px;color:#666;margin:0 0 10px;">
-        Every request is kept against its POS order, with folio, authorization
-        and the amount actually charged:
-      </p>
-      <img src="screenshots/transactions.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-    </div>
-
-    <div style="background:#fdf3f3;border-left:5px solid #C62828;padding:16px 20px;border-radius:6px;margin-bottom:28px;">
-      <h3 style="margin:0 0 8px;color:#C62828;">Two wallets, guarded separately</h3>
-      <p style="margin:0;font-size:15px;line-height:1.5;">
-        TAECEL funds airtime and bill payments as <b>separate balances</b>, and
-        they are not transferable. Both are read live from TAECEL and tracked
-        independently, and the cashier is warned <i>before</i> a sale that would
-        overdraw one &mdash; instead of finding out when the recharge fails at
-        the counter.
-      </p>
-    </div>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Configuration</h3>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 14px;">
-      One account record holds the credentials, the commission and the Points of
-      Sale allowed to sell. <b>Test Connection</b>, <b>Sync Catalog</b> and
-      <b>Refresh Balance</b> are one click each; the catalog and the balances
-      also refresh on a schedule. <b>Deposit Sheet</b> prints the reference each
-      wallet is funded against &mdash; deposit at the bank and the balance is
-      credited on its own, with no transfer to wait on.
-    </p>
-    <div style="margin:0 0 32px;">
-      <img src="screenshots/account.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-      <p style="font-size:13px;color:#888;margin:8px 0 0;">
-        Test mode points at TAECEL&rsquo;s sandbox. Switch it off once TAECEL has
-        validated your test transactions and issued production credentials.
-      </p>
-    </div>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">The cashier manual comes with it</h3>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 14px;">
-      Installing the module writes a <b>Knowledge article</b> into your
-      workspace: the whole counter routine in six steps, with screenshots, what
-      each rejection reason means and what to do about it, the states the office
-      sees, and how the wallets are funded. Written for the person at the till,
-      in <b>English or Spanish</b> depending on your database &mdash; no training
-      deck to prepare and nothing to hand out.
-    </p>
-    <div style="margin:0 0 32px;">
-      <img src="screenshots/manual.png"
-           style="max-width:100%;border:1px solid #ecdede;border-radius:8px;"/>
-      <p style="font-size:13px;color:#888;margin:8px 0 0;">
-        It is an ordinary article: edit it, add your own shop rules, and an
-        update will not overwrite your changes. Requires the Knowledge app; on
-        Community the module simply skips this step.
-      </p>
-    </div>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Requirements</h3>
-    <ul style="font-size:15px;line-height:1.7;margin:0 0 28px;padding-left:20px;">
-      <li>A <b>TAECEL account with API access</b>. TAECEL issues web-service
-          credentials after its <i>Levantamiento Tecnol&oacute;gico</i>
-          (cc@taecel.com) and after validating your test transactions. A
-          distributor account on its own does not include API access.</li>
-      <li>The Point of Sale must reach <code>https://taecel.com</code> from the
-          Odoo server &mdash; not from the browser.</li>
-      <li>Mexico only: TAECEL sells Mexican airtime and Mexican utilities.</li>
-    </ul>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Technical notes</h3>
-    <ul style="font-size:15px;line-height:1.7;margin:0 0 28px;padding-left:20px;">
-      <li>Dispatch happens <b>server-side</b>, in the POS order flow, so the
-          credentials never reach the browser and a closed tab cannot leave a
-          sale half-sent.</li>
-      <li>Nothing is added to <i>product.product</i> per amount and no POS core
-          model is replaced: the recharge is a normal order line carrying its
-          TAECEL metadata.</li>
-      <li>Runs on <b>Odoo 17.0, 18.0, 19.0 and 20.0</b>.</li>
-    </ul>
-
-    <h3 style="color:#C62828;margin:0 0 10px;">Compatibility</h3>
-    <ul style="font-size:15px;line-height:1.7;margin:0 0 28px;padding-left:20px;">
-      <li>Odoo <b>17.0</b>, <b>18.0</b>, <b>19.0</b> and <b>20.0</b>, Community and Enterprise.</li>
-      <li>Depends on <b>Point of Sale</b> (point_of_sale) only.</li>
-      <li>English and Spanish (es_MX).</li>
-    </ul>
-
-    <div style="border-top:1px solid #ecdede;padding-top:16px;font-size:14px;color:#666;">
-      <b>XUBAX</b> &middot;
-      <a href="https://www.xubax.com" style="color:#C62828;">www.xubax.com</a> &middot;
-      soporte@xubax.com
-    </div>
-
-  </div>
+<section style="background:#0D0D0D;background-image:radial-gradient(700px 420px at 85% 30%,#3a1515 0%,#0D0D0D 70%);padding:40px 6% 34px;color:#fff">
+<img src="xubax_logo.png" alt="XUBAX" style="height:30px;margin-bottom:26px"/>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ff5a52;margin-bottom:10px">Punto de venta · México</div>
+<h1 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:40px;line-height:1.1;font-weight:800;color:#fff;margin:0 0 14px">Tiempo aire, recargas y pago de servicios en tu caja</h1>
+<p style="font-size:18px;line-height:1.5;color:#c9c4be;max-width:760px;margin:0 0 22px">Vende recargas, paquetes de datos, pago de servicios y PINes electrónicos desde el Punto de venta que ya usas, con la red TAECEL (México).</p>
+<div><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Odoo 17 · 18 · 19 · 20</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Community y Enterprise</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Español e inglés</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Depende de Punto de venta</span></div>
 </section>
+<section style="background:#F6F1E8;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">El problema</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><p style="font-size:17px;line-height:1.6;color:#5f5a55;max-width:900px;margin:0">Una tienda que vende tiempo aire atiende dos negocios en un mostrador: la caja para sus productos y el portal del proveedor, en otra pestaña, para cada recarga. La recarga nunca llega al ticket, el corte no cuadra y, cuando una recarga se queda colgada, nadie sabe si se cobró, así que la cajera la vuelve a mandar.</p></section>
+<section style="background:#fff;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Lo que hace</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="display:flex;flex-wrap:wrap"><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Más de 30 compañías</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Telcel, Movistar, AT&amp;T, Unefon, Bait, Virgin, Weex y más, y servicios como CFE, Telmex, Sky, Dish y Megacable. El catálogo se sincroniza solo desde TAECEL.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Se encuentra en segundos</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Lo que más vendes primero, pestañas por tipo y un buscador, en una ventana que cabe en terminales chicas como la Newland N750.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Referencia revisada antes de vender</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Con las reglas de cada compañía: largo, formato y un segundo campo para confirmar. Una recarga a un número mal tecleado no se puede deshacer.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">En el mismo ticket</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">La recarga es una línea normal de la venta: mismo pago, mismo corte, con la compañía y la referencia impresas.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Nunca una recarga doble</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Cada venta se manda una sola vez desde el servidor. Si una recarga tarda, no se reintenta: se aclara contra el registro de TAECEL y se cierra con su folio.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Dos saldos cuidados</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Tiempo aire y servicios tienen saldos separados; ambos se leen en vivo y la cajera recibe aviso antes de una venta que no alcanzaría.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Tu propia comisión</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Cargo por servicio por compañía, agregado a la línea e impreso en el ticket como pide TAECEL.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Manual de la cajera incluido</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Al instalar se crea un artículo en Conocimiento con la rutina del mostrador en seis pasos y qué hacer con cada rechazo (requiere la app Conocimiento).</div></div></div></section>
+<section style="background:#fff;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Cómo se ve</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="margin:0 0 34px"><img src="screenshots/button.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Un botón más en la caja, donde ya están sus acciones.</div></div><div style="margin:0 0 34px"><img src="screenshots/carriers.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">El catálogo: lo más vendido primero, pestañas por tipo y buscador.</div></div><div style="margin:0 0 34px"><img src="screenshots/amounts.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Montos fijos de la compañía, o monto libre para servicios.</div></div><div style="margin:0 0 34px"><img src="screenshots/reference.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">La referencia se valida antes de vender.</div></div><div style="margin:0 0 34px"><img src="screenshots/order_line.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Recarga de tiempo aire y recibo de luz en el mismo ticket.</div></div><div style="margin:0 0 34px"><img src="screenshots/transactions.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Cada solicitud queda ligada a su venta, con folio y autorización.</div></div><div style="margin:0 0 34px"><img src="screenshots/account.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">La cuenta TAECEL: probar conexión, sincronizar catálogo y ver saldos con un clic.</div></div><div style="margin:0 0 34px"><img src="screenshots/manual.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">El manual de la cajera, listo en Conocimiento.</div></div></section>
+<section style="background:#F6F1E8;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Cómo empezar</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">1</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Crea la cuenta TAECEL con tus credenciales, tu comisión y las cajas que pueden vender.</div></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">2</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Toca «Probar conexión» y «Sincronizar catálogo».</div></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">3</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Imprime la hoja de depósito: depositas en el banco con esa referencia y el saldo se abona solo.</div></div></section>
+<section style="background:#fff;padding:44px 6%;"><div style="display:flex;flex-wrap:wrap"><div style="flex:1 1 320px;margin:0 24px 10px 0"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">Lo que necesitas</div><ul style="font-size:15px;line-height:1.5;color:#5f5a55;padding-left:20px;margin:0"><li style="margin:0 0 8px">Una cuenta TAECEL con acceso a la API. TAECEL da las credenciales tras su Levantamiento Tecnológico (cc@taecel.com) y de validar tus transacciones de prueba. Una cuenta de distribuidor sola no incluye la API.</li><li style="margin:0 0 8px">El servidor de Odoo debe poder llegar a https://taecel.com.</li><li style="margin:0 0 8px">Solo México: TAECEL vende tiempo aire y servicios mexicanos.</li></ul></div></div></section>
+<section style="background:#F6F1E8;padding:44px 6%;"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">In English · POS airtime &amp; bill payments (TAECEL)</div><p style="font-size:15px;line-height:1.6;color:#5f5a55;max-width:900px;margin:0">Sell mobile top-ups, data packages, bill payments and electronic PINs from the Odoo Point of Sale through the TAECEL network (Mexico): 30+ carriers, live balance, references validated before the sale, the recharge on the same receipt and automatic settlement of interrupted sales — never a double recharge.</p></section>
+<section style="background:#0D0D0D;padding:40px 6% 30px;color:#fff">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:22px;font-weight:800;margin-bottom:18px">Más apps de XUBAX</div><div style="display:flex;flex-wrap:wrap"><a href="https://apps.odoo.com/apps/modules/18.0/xpago" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Pagos · México</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">XPago</div><div style="font-size:13px;color:#aaa;line-height:1.4">Caja, kiosco, tienda en línea, ligas y facturas con una sola cuenta. Meses sin intereses y SPEI.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_price_checker" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Tienda física</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Verificador de precios</div><div style="font-size:13px;color:#aaa;line-height:1.4">El cliente escanea y ve foto, precio, descuento, existencias y meses sin intereses.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_taecel_network" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Distribuidores TAECEL</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Red de distribuidores TAECEL</div><div style="font-size:13px;color:#aaa;line-height:1.4">Saldo, ventas y margen de cada afiliado, y la referencia con la que deposita.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_sale_order_from_pos" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Cotizaciones, pedidos y apartados desde la caja</div><div style="font-size:13px;color:#aaa;line-height:1.4">Enganche, abonos en tienda o en línea, recordatorios y vencimiento automáticos.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_pos_no_card_change" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Sin cambio en pagos con tarjeta</div><div style="font-size:13px;color:#aaa;line-height:1.4">Si tarjeta o transferencia suman más que el total, la caja avisa y no cobra.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_whatsapp_conversations" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">WhatsApp</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Conversaciones de WhatsApp</div><div style="font-size:13px;color:#aaa;line-height:1.4">Una fila por cliente, lo más nuevo arriba y en negritas los que esperan respuesta.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_channel_manager" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Hotel y rentas</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Channel manager para hoteles</div><div style="font-size:13px;color:#aaa;line-height:1.4">Disponibilidad, tarifas y reservaciones sincronizadas en ambos sentidos, sin sobreventa.</div></a></div>
+<div style="border-top:1px solid #333;margin-top:18px;padding-top:18px;font-size:14px;color:#bbb">
+<img src="xubax_logo.png" alt="XUBAX" style="height:20px;vertical-align:middle;margin-right:14px"/>¿Dudas o necesitas ayuda para instalarla? WhatsApp <a href="https://wa.me/524436887346" style="color:#fff">443 688 7346</a> · <a href="mailto:hola@xubax.com" style="color:#fff">hola@xubax.com</a> · <a href="https://www.xubax.com" style="color:#fff">xubax.com</a></div></section>
