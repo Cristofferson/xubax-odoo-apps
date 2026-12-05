@@ -21,3 +21,4 @@ from . import test_calculator
 from . import test_kiosk_assets
 from . import test_kiosk_transfer
 from . import test_branch_payment
+from . import test_display_terms

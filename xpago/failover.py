@@ -27,7 +27,7 @@ CONNECT_TIMEOUT = 5
 READ_TIMEOUT = 15
 # A POST may wait for the terminal or the processor.
 POST_READ_TIMEOUT = 30
-# One try per address of const.API_URLS (the main one and n1-n4). Each address that does not answer costs up to
+# One try per address of const.API_URLS (the main one, n1, n3 and n4; n2 was retired). Each address that does not answer costs up to
 # CONNECT_TIMEOUT seconds, so this also bounds how long the register waits when nobody answers.
 MAX_ATTEMPTS = 5
 # After a backup address worked, start with it for a while instead of losing seconds on the main one at every call;

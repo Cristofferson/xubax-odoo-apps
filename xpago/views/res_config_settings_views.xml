@@ -48,6 +48,11 @@
                         </div>
                         <div class="text-muted small">Offered when no payment rule decides the months of the sale.</div>
                     </div>
+                    <div class="mt-2">
+                        <field name="pos_xpago_display_terms" class="me-2"/>
+                        <label for="pos_xpago_display_terms" string="Show months without interest on the customer display"/>
+                        <div class="text-muted small">While the sale is built, the customer sees the months it can be paid in and how much each month would be.</div>
+                    </div>
                     <div class="mt-1">
                         <button name="%(xpago.action_payment_xpago_rule)d" type="action" class="btn-link" icon="oi-arrow-right" string="XPago payment rules"/>
                     </div>

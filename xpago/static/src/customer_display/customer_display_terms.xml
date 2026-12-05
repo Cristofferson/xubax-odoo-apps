@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- The months without interest the sale may be paid in, one tile each; the last (most months) is the lowest
+         payment and stands out. Texts come translated from the register. -->
+    <t t-inherit="point_of_sale.CustomerDisplay" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('border-top') and hasclass('py-3')]" position="after">
+            <t t-set="xpagoTerms" t-value="this.order.xpagoTerms or []"/>
+            <div t-if="xpagoTerms.length and orderData?.state == 'draft'" class="o_xpago_display_terms">
+                <div class="o_xpago_terms_title" t-out="this.order.xpagoTermsTitle"/>
+                <div class="o_xpago_terms_tiles" t-attf-style="--o-xpago-terms: {{xpagoTerms.length}}">
+                    <div t-foreach="xpagoTerms" t-as="term" t-key="term_index"
+                         t-attf-class="o_xpago_term {{term_last and xpagoTerms.length &gt; 1 ? 'o_xpago_term_lowest' : ''}}">
+                        <span t-if="term_last and xpagoTerms.length &gt; 1" class="o_xpago_term_ribbon" t-out="this.order.xpagoTermsLowest"/>
+                        <div class="o_xpago_term_months" t-out="term.months"/>
+                        <div class="o_xpago_term_label" t-out="this.order.xpagoTermsMonths"/>
+                        <div class="o_xpago_term_each"><t t-out="term.each"/><small t-out="' ' + this.order.xpagoTermsPerMonth"/></div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>
