@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sidebar (desktop): one block per filter group instead of a single "Tags" block.
+         Odoo 20 draws the block collapsible or flat depending on the shop layout; both are kept. -->
+    <template id="filter_products_tags" inherit_id="website_sale.filter_products_tags"
+              name="Filter by Tags: groups">
+        <xpath expr="//t[@t-if='all_tags']" position="replace">
+            <t t-foreach="all_tags._xb_filter_buckets()" t-as="bucket">
+                <t t-set="_key" t-value="bucket[0]"/>
+                <t t-set="_group" t-value="bucket[1]"/>
+                <t t-set="_active" t-value="any(t.id in tags for t in bucket[2])"/>
+                <t t-if="is_sidebar_collapsible">
+                    <t t-set="_expand_tags" t-value="_active or default_expand_filter_sections"/>
+                    <div class="accordion-item">
+                        <div class="accordion-header h6 mb-0">
+                            <button
+                                t-attf-class="accordion-button px-0 bg-transparent shadow-none {{not _expand_tags and 'collapsed'}}"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                t-att-aria-expanded="_expand_tags"
+                                t-attf-data-bs-target="#o_wsale_{{_key}}_option_inner"
+                                t-attf-aria-controls="o_wsale_{{_key}}_option_inner">
+                                <b t-if="_group" t-out="_group.name"/>
+                                <b t-else="">Tags</b>
+                            </button>
+                        </div>
+                        <div t-attf-id="o_wsale_{{_key}}_option_inner"
+                             t-attf-class="accordion-collapse collapse {{_expand_tags and 'show'}}">
+                            <div class="flex-column mb-3">
+                                <t t-call="website_sale.filter_products_tags_list" all_tags="bucket[2]"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div>
+                        <label class="h6 m-0">
+                            <b t-if="_group" t-out="_group.name"/>
+                            <b t-else="">Tags</b>
+                        </label>
+                        <div class="flex-column mb-3">
+                            <t t-call="website_sale.filter_products_tags_list" all_tags="bucket[2]"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- "Filters" panel (mobile): same split. -->
+    <template id="product_attribute_filters_form" inherit_id="website_sale.product_attribute_filters_form"
+              name="Filter by Tags: groups (filters panel)">
+        <xpath expr="//div[@t-if='all_tags'][h2[@t-attf-id='o_wsale_offcanvas_tags_header']]" position="replace">
+            <t t-foreach="all_tags._xb_filter_buckets()" t-as="bucket">
+                <t t-set="_key" t-value="bucket[0]"/>
+                <t t-set="_group" t-value="bucket[1]"/>
+                <t t-set="_expand_tags" t-value="any(t.id in tags for t in bucket[2]) or default_expand_filter_sections"/>
+                <div class="order-3">
+                    <h2 class="accordion-header mb-0" t-attf-id="o_wsale_offcanvas_{{_key}}_header">
+                        <button
+                            t-attf-class="o_wsale_offcanvas_title accordion-button rounded-0 {{not _expand_tags and 'collapsed'}}"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            t-attf-data-bs-target="#o_wsale_offcanvas_{{_key}}"
+                            t-att-aria-expanded="_expand_tags"
+                            t-attf-aria-controls="o_wsale_offcanvas_{{_key}}">
+                            <b t-if="_group" t-out="_group.name"/>
+                            <b t-else="">Tags</b>
+                        </button>
+                    </h2>
+                    <div
+                        t-attf-id="o_wsale_offcanvas_{{_key}}"
+                        t-attf-class="accordion-collapse collapse {{_expand_tags and 'show'}}"
+                        t-att-aria-expanded="_expand_tags"
+                        t-attf-aria-labelledby="o_wsale_offcanvas_{{_key}}_header">
+                        <div class="accordion-body pt-0">
+                            <div class="list-group list-group-flush">
+                                <t t-call="website_sale.filter_products_tags_list" all_tags="bucket[2]"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>
