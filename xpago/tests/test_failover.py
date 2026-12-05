@@ -10,7 +10,7 @@ from odoo.tests import tagged
 from odoo.addons.xpago import const, failover
 from odoo.addons.xpago.tests.common import XpagoCommon
 
-MAIN, N1, N2, N3, N4 = const.API_URLS
+MAIN, N1, N3, N4 = const.API_URLS
 
 
 def _response(status, body=None, text=None):
@@ -72,10 +72,10 @@ class TestFailover(XpagoCommon):
         self.assertEqual(calls.hosts, ['api'])
 
     def test_no_connection_goes_to_the_next_address(self):
-        calls = Calls(api=[_no_connection()], n1=[requests.exceptions.ConnectTimeout()], n2=[self.ok])
+        calls = Calls(api=[_no_connection()], n1=[requests.exceptions.ConnectTimeout()], n3=[self.ok])
         _response_, url = self.send(calls, 'POST', key='k-1')
-        self.assertEqual(url, N2 + '/v1/account')
-        self.assertEqual(calls.hosts, ['api', 'n1', 'n2'])
+        self.assertEqual(url, N3 + '/v1/account')
+        self.assertEqual(calls.hosts, ['api', 'n1', 'n3'])
         # The same Idempotency-Key on every address.
         self.assertEqual({headers['Idempotency-Key'] for _m, _u, headers in calls.calls}, {'k-1'})
 
@@ -136,11 +136,11 @@ class TestFailover(XpagoCommon):
         self.assertEqual(self.send(calls)[1], N1 + '/v1/account')
 
     def test_nobody_answers(self):
-        calls = Calls(api=[_no_connection()], n1=[_no_connection()], n2=[_no_connection()], n3=[_no_connection()],
+        calls = Calls(api=[_no_connection()], n1=[_no_connection()], n3=[_no_connection()],
                       n4=[_no_connection()])
         with self.assertRaises(failover.Unreachable):
             self.send(calls, 'POST', key='k')
-        self.assertEqual(calls.hosts, ['api', 'n1', 'n2', 'n3', 'n4'])
+        self.assertEqual(calls.hosts, ['api', 'n1', 'n3', 'n4'])
 
     def test_the_backup_that_worked_goes_first_for_a_while(self):
         self.send(Calls(api=[_no_connection()], n1=[self.ok]))
@@ -168,7 +168,7 @@ class TestFailover(XpagoCommon):
         self.assertEqual(calls.hosts, ['api', 'n1'])
 
     def test_provider_says_when_nobody_answers_or_the_outcome_is_unknown(self):
-        calls = Calls(**{host: [_no_connection()] for host in ('api', 'n1', 'n2', 'n3', 'n4')})
+        calls = Calls(**{host: [_no_connection()] for host in ('api', 'n1', 'n3', 'n4')})
         with patch.object(failover.requests, 'request', calls), self.assertRaises(ValidationError) as caught:
             self._xpago_call('GET', '/v1/account')
         self.assertIn('XPago', str(caught.exception))
