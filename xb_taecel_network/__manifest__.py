@@ -56,8 +56,7 @@ Runs on Odoo 17.0, 18.0, 19.0 and 20.0.
         'views/menus.xml',
         'report/taecel_affiliate_deposit_report.xml',
     ],
-    # No 'images' yet: banner.png / icon.png are still to be produced, and
-    # pointing the manifest at files that do not exist breaks the store zip.
+    'images': ['static/description/banner.png', 'static/description/icon.png'],
     'installable': True,
     'application': False,
 }
