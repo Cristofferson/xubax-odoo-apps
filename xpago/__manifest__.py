@@ -43,6 +43,9 @@
         'web.assets_backend': [
             'xpago/static/src/backend/**/*',
         ],
+        'point_of_sale.customer_display_assets': [
+            'xpago/static/src/customer_display/**/*',
+        ],
         'pos_self_order.assets': [
             'xpago/static/src/pos/app/charge_wait.js',
             'xpago/static/src/pos/app/transfer/transfer_utils.js',

@@ -31,6 +31,42 @@ class PosConfig(models.Model):
              "be months your XPago account has.",
     )
 
+    # The customer display (second screen, or the customer's side of the register) shows the months without
+    # interest the sale may be paid in, while the cashier builds it.
+    xpago_display_terms = fields.Boolean(
+        string="Show months without interest on the customer display",
+        help="While the cashier builds the sale, the customer display shows the months without interest it can be "
+             "paid in and how much each month would be: the same months the XPago payment rules allow at the "
+             "terminal.",
+    )
+
+    def xpago_display_terms_for(self, data):
+        """The months without interest (> 1) this sale may be paid in, for the customer display: those of the XPago
+        payment rules, or the months of the account when no rule decides, always within what the account allows for
+        the amount. With several parts (accounts or months), only the months every part allows. ``data``:
+        ``lines`` (``product_id``, ``qty``, ``amount``) and ``total``."""
+        self.ensure_one()
+        if not self.xpago_display_terms:
+            return []
+        method = self.payment_method_ids.filtered(lambda m: m.use_payment_terminal == 'xpago')[:1]
+        session = self.current_session_id
+        total = data.get('total') or 0.0
+        if not method or not session or total <= 0:
+            return []
+        plan = method.xpago_plan({'session_id': session.id, 'lines': data.get('lines') or [], 'total': total,
+                                  'amount': total})
+        try:
+            offered = parse_terms(self.xpago_terms_offered or '')
+        except ValueError:
+            offered = []
+        provider = method.sudo().xpago_provider_id
+        common = None
+        for part in plan.get('parts') or []:
+            terms = part.get('terms') or provider._xpago_terms_within(part.get('amount') or total, offered) or offered
+            months = {t for t in terms if t > 1}
+            common = months if common is None else common & months
+        return sorted(common or [])
+
     @api.constrains('xpago_terms_offered')
     def _check_xpago_terms_offered(self):
         for config in self:
