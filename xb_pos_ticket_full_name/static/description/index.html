@@ -1,117 +1,43 @@
-<section style="font-family:Arial,Helvetica,sans-serif;color:#2b2b2b;">
-
-  <div style="text-align:center;margin-bottom:24px;">
-    <img src="banner.png" style="max-width:100%;border-radius:12px;"/>
-  </div>
-
-  <div style="max-width:920px;margin:0 auto;">
-
-    <h1 style="color:#5B3F73;font-size:30px;margin:0 0 6px;">
-      POS Receipt &ndash; Full Product Name
-    </h1>
-    <p style="font-size:17px;color:#666;margin:0 0 28px;">
-      Print the <b>complete product name</b> on Point of Sale receipts. Long
-      names wrap onto several lines instead of being cut off with an ellipsis.
-      Free, LGPL-3.
-    </p>
-
-    <div style="background:#f6f2fa;border-left:5px solid #5B3F73;padding:16px 20px;border-radius:6px;margin-bottom:28px;">
-      <h3 style="margin:0 0 8px;color:#5B3F73;">The problem</h3>
-      <p style="margin:0;font-size:15px;line-height:1.5;">
-        Odoo applies the Bootstrap class <b>text-truncate</b>
-        (<i>overflow: hidden</i>) to the product name of each order line. On the
-        <b>printed receipt</b> this <b>cuts off</b> long product names to a single
-        line ending in <b>&hellip;</b>, so neither the cashier nor the customer
-        can read the full name of what was sold. Tickets printed through an
-        <b>Epson / IoT thermal printer</b> are the most affected, because the
-        receipt is rasterised and the name stays on one line.
-      </p>
-    </div>
-
-    <h2 style="color:#5B3F73;font-size:22px;">What you get</h2>
-    <table style="width:100%;border-collapse:collapse;font-size:15px;margin-bottom:28px;">
-      <tr style="background:#5B3F73;color:#fff;">
-        <td style="padding:10px 14px;width:34%;"><b>Feature</b></td>
-        <td style="padding:10px 14px;"><b>Description</b></td>
-      </tr>
-      <tr style="border-bottom:1px solid #eee;">
-        <td style="padding:10px 14px;"><b>Full name always printed</b></td>
-        <td style="padding:10px 14px;">The product name is printed complete,
-          wrapping onto as many lines as needed &mdash; no more names cut off or
-          ending in &ldquo;&hellip;&rdquo;.</td>
-      </tr>
-      <tr style="border-bottom:1px solid #eee;background:#faf8fc;">
-        <td style="padding:10px 14px;"><b>Receipt only</b></td>
-        <td style="padding:10px 14px;">Scoped to <i>.pos-receipt</i>, so the
-          on-screen cart keeps its compact single-line layout where space is
-          limited on purpose.</td>
-      </tr>
-      <tr style="border-bottom:1px solid #eee;">
-        <td style="padding:10px 14px;"><b>No overflow</b></td>
-        <td style="padding:10px 14px;">Very long words (SKUs, internal codes) are
-          broken so they never spill past the paper width.</td>
-      </tr>
-      <tr style="border-bottom:1px solid #eee;background:#faf8fc;">
-        <td style="padding:10px 14px;"><b>Preview &amp; print</b></td>
-        <td style="padding:10px 14px;">The receipt is rendered from HTML/CSS, so
-          the full name applies both to the on-screen preview and to the printed
-          ticket.</td>
-      </tr>
-      <tr style="border-bottom:1px solid #eee;">
-        <td style="padding:10px 14px;"><b>Zero config</b></td>
-        <td style="padding:10px 14px;">Pure CSS: no Python, no data, no settings.
-          Install, reopen the POS, done.</td>
-      </tr>
-    </table>
-
-    <h2 style="color:#5B3F73;font-size:22px;">Before &amp; after</h2>
-    <div style="margin-bottom:28px;">
-      <p style="font-size:14px;color:#888;margin:0 0 6px;">Before &mdash; the long product name is cut off with an ellipsis on the receipt.</p>
-      <img src="screenshots/01_before.png" style="max-width:100%;border:1px solid #e0e0e0;border-radius:8px;margin-bottom:18px;"/>
-      <p style="font-size:14px;color:#888;margin:0 0 6px;">After &mdash; the full product name is printed, wrapping onto several lines.</p>
-      <img src="screenshots/02_after.png" style="max-width:100%;border:1px solid #e0e0e0;border-radius:8px;"/>
-    </div>
-
-    <h2 style="color:#5B3F73;font-size:22px;">Compatibility</h2>
-    <ul style="font-size:15px;line-height:1.7;">
-      <li>Odoo <b>18.0</b> Community &amp; Enterprise.</li>
-      <li>Requires the <b>Point of Sale</b> app.</li>
-    </ul>
-
-    <div style="margin-top:34px;border-top:2px solid #eee;padding-top:24px;">
-      <h2 style="color:#5B3F73;font-size:22px;">Espa&#241;ol</h2>
-      <div style="background:#f6f2fa;border-left:5px solid #5B3F73;padding:16px 20px;border-radius:6px;margin-bottom:20px;">
-        <h3 style="margin:0 0 8px;color:#5B3F73;">El problema</h3>
-        <p style="margin:0;font-size:15px;line-height:1.5;">
-          Odoo aplica la clase <b>text-truncate</b> (<i>overflow: hidden</i>) al
-          nombre del producto en cada l&#237;nea. En el <b>ticket impreso</b> esto
-          <b>recorta</b> los nombres largos a una sola l&#237;nea terminada en
-          <b>&hellip;</b>, y ni el cajero ni el cliente pueden leer el nombre
-          completo de lo que se vendi&#243;. Los tickets impresos en una impresora
-          t&#233;rmica <b>Epson / IoT</b> son los m&#225;s afectados, porque el recibo se
-          convierte en imagen y el nombre queda en un solo rengl&#243;n.
-        </p>
-      </div>
-      <p style="font-size:15px;line-height:1.6;margin:0 0 8px;">Con este m&#243;dulo:</p>
-      <ul style="font-size:15px;line-height:1.7;margin-top:0;">
-        <li>El nombre del producto se imprime <b>completo</b>, ajust&#225;ndose en
-          varias l&#237;neas.</li>
-        <li>Arregla el <b>ticket impreso</b> (Epson / IoT) y tambi&#233;n la vista
-          previa en pantalla.</li>
-        <li>Las palabras muy largas (c&#243;digos / SKU sin espacios) tambi&#233;n se
-          parten para que nada se recorte.</li>
-        <li>Acotado al ticket (<i>.pos-receipt</i>): el carrito en pantalla no
-          cambia.</li>
-        <li>Solo CSS: sin Python, sin datos, <b>nada que configurar</b>. Instala,
-          reabre el PdV y listo.</li>
-      </ul>
-    </div>
-
-    <div style="margin-top:30px;padding:18px;background:#5B3F73;border-radius:8px;color:#fff;text-align:center;">
-      <span style="font-size:16px;">Built by <b>XUBAX</b> &middot;
-      <a href="https://www.xubax.com" style="color:#FFC457;">www.xubax.com</a>
-      &middot; soporte@xubax.com</span>
-    </div>
-
-  </div>
+<section style="background:#0D0D0D;background-image:radial-gradient(700px 420px at 85% 30%,#3a1515 0%,#0D0D0D 70%);padding:40px 6% 34px;color:#fff">
+<img src="xubax_logo.png" alt="XUBAX" style="height:30px;margin-bottom:26px"/>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ff5a52;margin-bottom:10px">Punto de venta</div>
+<h1 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:40px;line-height:1.1;font-weight:800;color:#fff;margin:0 0 14px">El nombre completo del producto en el ticket</h1>
+<p style="font-size:18px;line-height:1.5;color:#c9c4be;max-width:760px;margin:0 0 22px">Los nombres largos se imprimen completos, en varias líneas, en lugar de cortarse con «…».</p>
+<div><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Odoo 18.0</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Community y Enterprise</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">App gratis</span><span style="display:inline-block;border:1.5px solid #4a4a4a;color:#e8e8e8;border-radius:30px;padding:6px 14px;margin:0 8px 8px 0;font-size:13px;font-weight:600">Depende de Punto de venta</span></div>
 </section>
+<section style="background:#F6F1E8;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">El problema</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><p style="font-size:17px;line-height:1.6;color:#5f5a55;max-width:900px;margin:0">Odoo recorta el nombre del producto de cada línea del ticket a un solo renglón terminado en «…». Ni la cajera ni el cliente pueden leer el nombre completo de lo que se vendió. Los tickets de impresoras térmicas Epson / IoT son los más afectados, porque el ticket se convierte en imagen y el nombre queda en un solo renglón.</p></section>
+<section style="background:#fff;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Lo que hace</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="display:flex;flex-wrap:wrap"><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Nombre completo siempre</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">El nombre del producto se imprime completo, en tantas líneas como haga falta.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Ticket impreso y vista previa</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Arregla el ticket impreso (Epson / IoT) y también la vista previa en pantalla.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Códigos largos</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Las palabras muy largas (códigos o SKU sin espacios) se parten para que no se salgan del papel.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Solo el ticket</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">El carrito en pantalla no cambia: sigue en una sola línea, como Odoo lo diseñó.</div></div><div style="flex:1 1 280px;max-width:420px;background:#fff;border:1px solid #ebe6df;border-top:4px solid #C62828;border-radius:10px;padding:18px 20px;margin:0 14px 14px 0">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:16px;color:#141414;margin-bottom:6px">Nada que configurar</div><div style="font-size:15px;line-height:1.5;color:#5f5a55">Instálala, vuelve a abrir la caja y listo.</div></div></div></section>
+<section style="background:#fff;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Cómo se ve</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="margin:0 0 34px"><img src="screenshots/01_before.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Antes: el nombre largo se corta con «…».</div></div><div style="margin:0 0 34px"><img src="screenshots/02_after.png" alt="" style="max-width:100%;max-height:620px;border-radius:10px;border:1px solid #e3ded7;box-shadow:0 10px 30px rgba(0,0,0,.08)"/>
+<div style="font-size:15px;color:#5f5a55;margin-top:10px">Después: el nombre completo, en varias líneas.</div></div></section>
+<section style="background:#F6F1E8;padding:44px 6%;"><h2 style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:800;color:#141414;margin:0 0 6px">Cómo empezar</h2><div style="width:56px;height:4px;background:#C62828;margin:0 0 22px"></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">1</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Instala la app.</div></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">2</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Vuelve a abrir el Punto de venta.</div></div><div style="display:flex;align-items:flex-start;margin:0 0 14px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#C62828;color:#fff;font-weight:800;text-align:center;line-height:34px;margin-right:14px">3</div>
+<div style="font-size:16px;line-height:1.5;color:#141414;padding-top:5px">Imprime un ticket: el nombre sale completo.</div></div></section>
+<section style="background:#fff;padding:44px 6%;"><div style="display:flex;flex-wrap:wrap"><div style="flex:1 1 320px;margin:0 24px 10px 0"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">Lo que necesitas</div><ul style="font-size:15px;line-height:1.5;color:#5f5a55;padding-left:20px;margin:0"><li style="margin:0 0 8px">Punto de venta de Odoo.</li></ul></div><div style="flex:1 1 320px;margin:0 24px 10px 0"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">Precio</div><ul style="font-size:15px;line-height:1.5;color:#5f5a55;padding-left:20px;margin:0"><li style="margin:0 0 8px">App gratis (LGPL-3).</li></ul></div><div style="flex:1 1 320px;margin:0 24px 10px 0"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">Lo que no hace</div><ul style="font-size:15px;line-height:1.5;color:#5f5a55;padding-left:20px;margin:0"><li style="margin:0 0 8px">En Odoo 20 no hace falta: el ticket de Odoo 20 ya imprime el nombre completo, por eso no hay versión 20.</li></ul></div></div></section>
+<section style="background:#F6F1E8;padding:44px 6%;"><div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:17px;color:#141414;margin-bottom:8px">In English · POS receipt: full product name</div><p style="font-size:15px;line-height:1.6;color:#5f5a55;max-width:900px;margin:0">Prints the complete product name on Point of Sale receipts: long names wrap onto several lines instead of being cut off with an ellipsis. Works on the printed ticket (Epson / IoT) and on the on-screen preview; very long codes are broken so they never spill past the paper width. The on-screen cart is unchanged. No configuration.</p></section>
+<section style="background:#0D0D0D;padding:40px 6% 30px;color:#fff">
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-size:22px;font-weight:800;margin-bottom:18px">Más apps de XUBAX</div><div style="display:flex;flex-wrap:wrap"><a href="https://apps.odoo.com/apps/modules/18.0/xpago" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Pagos · México</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">XPago</div><div style="font-size:13px;color:#aaa;line-height:1.4">Caja, kiosco, tienda en línea, ligas y facturas con una sola cuenta. Meses sin intereses y SPEI.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_price_checker" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Tienda física</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Verificador de precios</div><div style="font-size:13px;color:#aaa;line-height:1.4">El cliente escanea y ve foto, precio, descuento, existencias y meses sin intereses.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_pos_taecel" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta · México</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Tiempo aire y pago de servicios (TAECEL)</div><div style="font-size:13px;color:#aaa;line-height:1.4">Recargas, paquetes y servicios (CFE, Telmex, SKY…) con TAECEL, en el mismo ticket.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_taecel_network" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Distribuidores TAECEL</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Red de distribuidores TAECEL</div><div style="font-size:13px;color:#aaa;line-height:1.4">Saldo, ventas y margen de cada afiliado, y la referencia con la que deposita.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_sale_order_from_pos" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Cotizaciones, pedidos y apartados desde la caja</div><div style="font-size:13px;color:#aaa;line-height:1.4">Enganche, abonos en tienda o en línea, recordatorios y vencimiento automáticos.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_pos_no_card_change" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Punto de venta</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Sin cambio en pagos con tarjeta</div><div style="font-size:13px;color:#aaa;line-height:1.4">Si tarjeta o transferencia suman más que el total, la caja avisa y no cobra.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_whatsapp_conversations" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">WhatsApp</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Conversaciones de WhatsApp</div><div style="font-size:13px;color:#aaa;line-height:1.4">Una fila por cliente, lo más nuevo arriba y en negritas los que esperan respuesta.</div></a><a href="https://apps.odoo.com/apps/modules/18.0/xb_channel_manager" style="flex:1 1 230px;max-width:280px;text-decoration:none;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px 16px;margin:0 12px 12px 0;display:block">
+<div style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ff5a52;margin-bottom:4px">Hotel y rentas</div>
+<div style="font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:4px">Channel manager para hoteles</div><div style="font-size:13px;color:#aaa;line-height:1.4">Disponibilidad, tarifas y reservaciones sincronizadas en ambos sentidos, sin sobreventa.</div></a></div>
+<div style="border-top:1px solid #333;margin-top:18px;padding-top:18px;font-size:14px;color:#bbb">
+<img src="xubax_logo.png" alt="XUBAX" style="height:20px;vertical-align:middle;margin-right:14px"/>¿Dudas o necesitas ayuda para instalarla? WhatsApp <a href="https://wa.me/524436887346" style="color:#fff">443 688 7346</a> · <a href="mailto:hola@xubax.com" style="color:#fff">hola@xubax.com</a> · <a href="https://www.xubax.com" style="color:#fff">xubax.com</a></div></section>

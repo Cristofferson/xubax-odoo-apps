@@ -40,7 +40,7 @@ Compatibility
 * Note: Odoo 17.0 and 19.0 are not affected by this smart-button limitation;
   on those versions a dedicated build ships only the searchable menu.
 """,
-    "author": "Cristofferson Reyes",
+    "author": "XUBAX",
     "maintainer": "XUBAX",
     "website": "https://www.xubax.com",
     "support": "soporte@xubax.com",

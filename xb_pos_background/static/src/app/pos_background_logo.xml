@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Odoo 18 hardcodes the logo source in the top bar and on the standby
+         screen; when a logo is configured it is shown there instead. -->
+    <t t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//img[hasclass('pos-logo')]" position="attributes">
+            <attribute name="t-att-src">pos.config._xb_logo_url or '/web/static/img/logo.png'</attribute>
+        </xpath>
+    </t>
+    <t t-inherit="point_of_sale.SaverScreen" t-inherit-mode="extension">
+        <xpath expr="//img[@alt='Logo']" position="attributes">
+            <attribute name="t-att-src">pos.config._xb_logo_url or '/web/static/img/odoo_logo.svg'</attribute>
+        </xpath>
+    </t>
+</templates>
