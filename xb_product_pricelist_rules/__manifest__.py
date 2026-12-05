@@ -29,7 +29,7 @@ Compatibility
   Odoo 18 build additionally fixes the smart-button count, which Odoo 18
   wrongly restricts to fixed-price rules.
 """,
-    "author": "Cristofferson Reyes",
+    "author": "XUBAX",
     "maintainer": "XUBAX",
     "website": "https://www.xubax.com",
     "support": "soporte@xubax.com",
