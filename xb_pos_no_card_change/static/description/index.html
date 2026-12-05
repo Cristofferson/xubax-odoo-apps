@@ -1,0 +1,27 @@
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h2 class="oe_slogan" style="color:#1F4E79">Sin cambio en pagos con tarjeta</h2>
+    <h3 class="oe_slogan">Que la caja no dé cambio en efectivo por un error al capturar una tarjeta o una transferencia. Solo el efectivo da cambio.</h3>
+    <img src="banner.png" class="img-fluid" style="max-width:100%;border-radius:12px" alt="Sin cambio en pagos con tarjeta"/>
+  </div>
+</section>
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h3>El problema</h3>
+    <p>En el Punto de venta estándar, si la cajera teclea en tarjeta más que el total, o captura dos veces el mismo pago (por ejemplo débito y crédito), Odoo convierte la diferencia en <b>cambio en efectivo</b> y deja validar. Ese cambio nunca se entrega: al cerrar la caja sobra efectivo en el cajón y el sistema espera dinero en el banco que nunca llegó.</p>
+    <h3>Lo que hace</h3>
+    <ul>
+      <li><b>Tarjeta, transferencia y cualquier pago que no sea efectivo no pueden sumar más que el total.</b> Al tocar «Validar», la caja avisa con los montos y no cobra hasta que se corrijan.</li>
+      <li><b>El efectivo sigue igual:</b> el cliente paga con un billete más grande y recibe su cambio.</li>
+      <li><b>Pagos mixtos:</b> parte con tarjeta y el resto en efectivo, con cambio del efectivo, funciona normal.</li>
+      <li><b>Devoluciones:</b> se aplica la misma regla.</li>
+      <li>Funciona con la pantalla de pago y con los botones de pago rápido.</li>
+    </ul>
+    <h3>Configuración</h3>
+    <p><i>Punto de venta › Configuración › Ajustes › Pago</i>: «Sin cambio en pagos con tarjeta» (encendido al instalar, se puede apagar por caja).<br/>
+    En cada método de pago hay una casilla opcional <b>«Puede dar cambio»</b> para casos especiales, por ejemplo vales que sí dan cambio.</p>
+    <h3>No Change on Card Payments (English)</h3>
+    <p>Card, transfer and other non-cash payments cannot add up to more than the order total, so the Point of Sale never turns a typing mistake into cash change. Cash keeps giving change as usual; mixed payments and refunds follow the same rule. One switch per Point of Sale and an optional "Can give change" flag per payment method.</p>
+    <p>Odoo 20.0 · Community and Enterprise · Depends on Point of Sale · Support: soporte@xubax.com</p>
+  </div>
+</section>
