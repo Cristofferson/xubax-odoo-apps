@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xb_delivery_signature_pos.DeliverySignaturePopup">
+        <div class="popup xb-delivery-signature-popup" style="max-width:720px;width:95%;">
+            <div class="modal-header">
+                <h4 class="modal-title title drag-handle"><t t-esc="props.title"/></h4>
+            </div>
+            <main class="modal-body text-start">
+                <p class="text-muted">
+                    Please sign below to confirm reception of the products.
+                </p>
+                <NameAndSignature t-props="nameAndSignatureProps"/>
+            </main>
+            <footer class="footer modal-footer">
+                <button class="btn btn-lg btn-primary" t-on-click="confirm">Confirm signature</button>
+                <button class="btn btn-lg btn-secondary" t-on-click="cancel">Skip</button>
+            </footer>
+        </div>
+    </t>
+</templates>
