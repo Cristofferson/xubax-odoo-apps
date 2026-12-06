@@ -22,7 +22,7 @@ class ResConfigSettings(models.TransientModel):
     xpago_calculator_charge = fields.Boolean(related='company_id.xpago_calculator_charge', readonly=False)
     # Odoo's own «QR-code link on PDF» of the invoices: the same switch, shown among XPago's functions.
     xpago_invoice_pay_qr = fields.Boolean(
-        related='company_id.link_qr_code', readonly=False, string="Pay link and QR on invoices")
+        related='company_id.link_qr_code', readonly=False, string="Pay button on invoices")
 
     @api.depends('company_id')
     def _compute_xpago_needs_connect(self):
