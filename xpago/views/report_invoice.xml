@@ -1,20 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- The pay link of an invoice not yet paid (Odoo 19 has its own block; 17 and 18 do not): card or transfer,
-         in one line: «Pay this invoice online by card or SPEI [Pay now]», without QR. -->
+    <!-- The pay block of an invoice: what to do to pay it online, after the state of its payment (to pay, part paid,
+         in process, paid, charged automatically to a saved card). A button, without QR. (Odoo 19 has a block of its
+         own; 17 and 18 do not.) -->
     <template id="report_invoice_document_pay_qr" inherit_id="account.report_invoice_document">
         <xpath expr="//div[@id='payment_term']" position="after">
-            <t t-if="o._xpago_show_pay_qr()">
-                <div id="xpago_payment_link_qrcode" class="mt-2 mb-3 avoid-page-break-inside" style="display: block;">
-                    <p class="mb-0">
-                        <strong>Pay this invoice online</strong>
-                        <span t-if="o._xpago_invoice_offers_transfer()">by card or SPEI</span>
-                        <span t-else="">by card</span>
-                        <a id="xpago_pay_link" t-att-href="o._xpago_pay_link()" target="_blank"
-                           style="display: inline-block; padding: 2px 10px; border-radius: 3px; background-color: #212529; color: #ffffff; font-weight: bold; text-decoration: none; font-size: 0.85em;">Pay now</a>
-                    </p>
-                </div>
-            </t>
+            <t t-set="xpago_status" t-value="o._xpago_pay_status()"/>
+            <div t-if="xpago_status" id="xpago_pay_block" t-att-data-xpago-state="xpago_status['state']" class="mt-2 mb-3 avoid-page-break-inside" style="display: block;">
+                <t t-set="xpago_money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                <t t-set="xpago_button" t-value="'display: inline-block; padding: 2px 10px; border-radius: 3px; background-color: #212529; color: #ffffff; font-weight: bold; text-decoration: none; font-size: 0.85em;'"/>
+                <p class="mb-0" t-if="xpago_status['state'] == 'due'">
+                    <strong>Pay this invoice online</strong>
+                    <span t-if="xpago_status['transfer']">by card or SPEI</span>
+                    <span t-else="">by card</span>
+                    <a id="xpago_pay_link" t-att-href="o._xpago_pay_link()" target="_blank" t-att-style="xpago_button">Pay now</a>
+                </p>
+                <p class="mb-0" t-elif="xpago_status['state'] == 'partial'">
+                    <strong>Paid so far <t t-out="xpago_status['paid_amount']" t-options="xpago_money"/> · left to pay <t t-out="xpago_status['residual']" t-options="xpago_money"/></strong>
+                    <a id="xpago_pay_link" t-att-href="o._xpago_pay_link()" target="_blank" t-att-style="xpago_button">Pay now</a>
+                </p>
+                <p class="mb-0" t-elif="xpago_status['state'] == 'pending'">
+                    <strong>Payment in process:</strong> it is confirmed by itself when the money arrives.
+                </p>
+                <p class="mb-0" t-elif="xpago_status['state'] == 'paid'">
+                    <strong style="color: #198754;">
+                        <span t-if="xpago_status['date']">✓ Invoice paid on</span>
+                        <span t-else="">✓ Invoice paid</span>
+                        <t t-if="xpago_status['date']" t-out="xpago_status['date']" t-options="{'widget': 'date'}"/>
+                    </strong>
+                    <t t-if="xpago_status['card']">with the automatic charge to your card</t>
+                    <span t-else="">Thank you!</span>
+                </p>
+                <p class="mb-0" t-elif="xpago_status['state'] == 'auto'">
+                    <strong>Automatic charge:</strong> charged to your card <t t-out="xpago_status['card']"/>
+                    <a t-att-href="o._xpago_subscription_link()" target="_blank" style="font-size: 0.85em;">Change card</a>
+                </p>
+                <p class="mb-0" t-elif="xpago_status['state'] == 'auto_failed'">
+                    <strong t-att-style="'color: #b02a37;'">We could not charge your card</strong> <t t-out="xpago_status['card']"/>
+                    <a id="xpago_pay_link" t-att-href="o._xpago_pay_link()" target="_blank" t-att-style="xpago_button">Pay now</a>
+                </p>
+            </div>
         </xpath>
     </template>
 </odoo>

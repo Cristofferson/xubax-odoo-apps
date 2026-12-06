@@ -31,22 +31,22 @@ class TestInvoicePayQr(AccountPaymentCommon):
     def test_unpaid_invoice_carries_link_without_qr(self):
         move = self.make_invoice()
         html = self.render(move)
-        self.assertIn('xpago_payment_link_qrcode', html)
+        self.assertIn('xpago_pay_block', html)
         self.assertIn('Pay this invoice online', html)
         self.assertIn('/payment/pay?', html, "the link is Odoo's payment link of this invoice")
         self.assertIn('id="xpago_pay_link"', html, 'the pay button')
         self.assertNotIn('xpago_qrcode_image', html, 'no QR')
-        block = html.split('id="xpago_payment_link_qrcode"', 1)[1].split('id="xpago_pay_link"', 1)[0]
+        block = html.split('id="xpago_pay_block"', 1)[1].split('id="xpago_pay_link"', 1)[0]
         self.assertNotIn('<img', block, 'no QR image in the pay block')
         self.assertIn(f'invoice_id={move.id}', html.replace('&amp;', '&'))
 
     def test_turned_off_paid_or_without_xpago(self):
         move = self.make_invoice()
         self.env.company.xpago_invoice_pay_qr = False
-        self.assertNotIn('xpago_payment_link_qrcode', self.render(move))
+        self.assertNotIn('xpago_pay_block', self.render(move))
         self.env.company.xpago_invoice_pay_qr = True
         self.xpago.state = 'disabled'
-        self.assertNotIn('xpago_payment_link_qrcode', self.render(move))
+        self.assertNotIn('xpago_pay_block', self.render(move))
         self.xpago.state = 'test'
         draft = self.env['account.move'].create({
             'move_type': 'out_invoice', 'partner_id': self.partner.id,
