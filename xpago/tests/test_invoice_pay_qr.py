@@ -5,7 +5,7 @@ from odoo.addons.account_payment.tests.common import AccountPaymentCommon
 
 @tagged('post_install', '-at_install')
 class TestInvoicePayQr(AccountPaymentCommon):
-    """The pay link and QR of XPago on the invoice PDF (Odoo 19 has its own; 17 and 18 do not)."""
+    """The pay link of XPago on the invoice PDF, as a button and without QR (Odoo 19 has its own block; 17 and 18 do not)."""
 
     @classmethod
     def setUpClass(cls):
@@ -28,13 +28,16 @@ class TestInvoicePayQr(AccountPaymentCommon):
         html, _type = self.env['ir.actions.report']._render_qweb_html('account.report_invoice', move.ids)
         return html.decode()
 
-    def test_unpaid_invoice_carries_link_and_qr(self):
+    def test_unpaid_invoice_carries_link_without_qr(self):
         move = self.make_invoice()
         html = self.render(move)
         self.assertIn('xpago_payment_link_qrcode', html)
         self.assertIn('PAY THIS INVOICE ONLINE', html)
         self.assertIn('/payment/pay?', html, "the link is Odoo's payment link of this invoice")
-        self.assertIn('data:image/png;base64,', html, 'the QR image')
+        self.assertIn('id="xpago_pay_link"', html, 'the pay button')
+        self.assertNotIn('xpago_qrcode_image', html, 'no QR')
+        block = html.split('id="xpago_payment_link_qrcode"', 1)[1].split('id="xpago_pay_link"', 1)[0]
+        self.assertNotIn('<img', block, 'no QR image in the pay block')
         self.assertIn(f'invoice_id={move.id}', html.replace('&amp;', '&'))
 
     def test_turned_off_paid_or_without_xpago(self):

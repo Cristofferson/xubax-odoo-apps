@@ -1,7 +1,4 @@
-import base64
-
 from odoo import models
-from odoo.tools.image import image_data_uri
 
 
 # Below this amount the processor does not offer SPEI transfer, only card.
@@ -32,8 +29,8 @@ class AccountMove(models.Model):
         ], limit=1))
 
     def _xpago_show_pay_qr(self):
-        """The PDF carries XPago's pay link and QR: turned on in the settings, a customer invoice with something left
-        to pay, and a company that takes online payments with XPago. (Odoo 19 has this QR of its own; 17 and 18 not.)"""
+        """The PDF carries XPago's pay link (a button, no QR): turned on in the settings, a customer invoice with something left
+        to pay, and a company that takes online payments with XPago. (Odoo 19 has a pay block of its own; 17 and 18 not.)"""
         self.ensure_one()
         return bool(self.company_id.xpago_invoice_pay_qr and self.move_type in ('out_invoice', 'out_receipt')
                     and self.state == 'posted' and self.amount_residual and self._xpago_pays_online())
@@ -46,7 +43,3 @@ class AccountMove(models.Model):
                 'amount': self.amount_residual, 'res_model': self._name, 'res_id': self.id})
         return wizard.link
 
-    def _xpago_pay_qr(self, link):
-        barcode = self.env['ir.actions.report'].barcode(barcode_type='QR', value=link, width=128, height=128,
-                                                        quiet=False)
-        return image_data_uri(base64.b64encode(barcode))
