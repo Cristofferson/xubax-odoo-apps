@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Una opción de filtro: botón grande en el panel, «chip» en la barra y en el filtro principal. -->
+    <t t-name="xb_self_order_tag_filters.Option">
+        <t t-set="xbOn" t-value="this.xbSelected(group.id).includes(value.id)"/>
+        <t t-set="xbN" t-value="this.xbCount(group.id, value.id)"/>
+        <button class="xb_tf_option" t-att-class="{'xb_tf_on': xbOn, 'xb_tf_chip': xbChip}" t-att-disabled="!xbOn and xbN === 0" t-att-data-value="value.name" t-on-click="() => this.xbToggle(group, value)">
+            <span class="xb_tf_icon" aria-hidden="true" t-att-style="this.xbSettings.icons === 'color' and value.color ? 'display: block; background: ' + value.color : ''"/>
+            <span t-out="value.name"/>
+            <small t-if="this.xbSettings.show_count" t-out="xbN"/>
+        </button>
+    </t>
+
+    <t t-inherit="pos_self_order.ProductListPage" t-inherit-mode="extension">
+        <!-- Cuántos productos quedan, sobre la lista, solo con filtros puestos. -->
+        <xpath expr="//div[hasclass('product_container')]/section" position="before">
+            <div t-if="this.xbCountActive" class="xb_tf_count d-flex justify-content-between align-items-center pt-3 px-3 px-sm-0" t-att-style="this.xbStyle">
+                <span t-out="this.xbResultLabel"/>
+                <button class="xb_tf_link" t-on-click="this.xbResetFilters">Clear filters</button>
+            </div>
+        </xpath>
+        <!-- Barra, línea de texto o filtro principal: fijos entre las categorías y los productos. -->
+        <xpath expr="//div[@t-ref='this.productListRef']" position="before">
+            <t t-set="xbGroupList" t-value="this.xbGroups"/>
+            <t t-set="xbPanelList" t-value="this.xbLayout === 'dots' ? xbGroupList.slice(1) : xbGroupList"/>
+            <div t-if="xbGroupList.length and this.xbLayout !== 'fab'" class="xb_tf_strip flex-shrink-0" t-att-class="this.xbClass" t-att-style="this.xbStyle">
+                <div class="container o_self_container">
+                    <t t-if="this.xbLayout === 'bar'">
+                        <div t-foreach="xbGroupList" t-as="group" t-key="group.id" class="xb_tf_row">
+                            <span class="xb_tf_title" t-out="group.name"/>
+                            <div class="xb_tf_chips">
+                                <t t-foreach="group.values" t-as="value" t-key="value.id">
+                                    <t t-call="xb_self_order_tag_filters.Option"><t t-set="xbChip" t-value="true"/></t>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                    <button t-elif="this.xbLayout === 'line'" class="xb_tf_line" t-on-click="this.xbOpen">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+                        <span class="xb_tf_line_text">
+                            <t t-foreach="this.xbLineParts" t-as="part" t-key="part.id">
+                                <span t-if="!part_first" class="xb_tf_sep"> · </span>
+                                <span><t t-out="part.title"/>: <b t-att-class="{'xb_tf_line_on': part.on}" t-out="part.value"/></span>
+                            </t>
+                        </span>
+                        <span class="xb_tf_chevron" aria-hidden="true">›</span>
+                    </button>
+                    <div t-elif="this.xbLayout === 'dots'" class="xb_tf_row">
+                        <t t-set="group" t-value="xbGroupList[0]"/>
+                        <span class="xb_tf_title" t-out="group.name"/>
+                        <div class="xb_tf_chips">
+                            <t t-foreach="group.values" t-as="value" t-key="value.id">
+                                <t t-call="xb_self_order_tag_filters.Option"><t t-set="xbChip" t-value="true"/></t>
+                            </t>
+                        </div>
+                        <button t-if="xbPanelList.length" class="xb_tf_more" t-on-click="this.xbOpen">
+                            <span>More filters</span>
+                            <i t-if="this.xbPanelCountActive" t-out="this.xbPanelCountActive"/>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+        <!-- Botón flotante, justo encima del pie, y el panel que abre. -->
+        <xpath expr="//OrderWidget/.." position="before">
+            <div t-if="xbGroupList.length and this.xbLayout === 'fab'" class="xb_tf_anchor position-relative" t-att-style="this.xbStyle">
+                <button class="xb_tf_fab" t-on-click="this.xbOpen">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+                    <span>Filter</span>
+                    <i t-if="this.xbCountActive" t-out="this.xbCountActive"/>
+                </button>
+            </div>
+            <div t-if="this.xbFilters.open and xbPanelList.length and this.xbLayout !== 'bar'" class="xb_tf_overlay" t-att-class="this.xbClass" t-att-style="this.xbStyle">
+                <div class="xb_tf_shade" t-on-click="this.xbClose"/>
+                <div class="xb_tf_sheet">
+                    <div class="xb_tf_head">
+                        <h2>Filter</h2>
+                        <button class="xb_tf_link" t-on-click="this.xbClose">Close</button>
+                    </div>
+                    <div class="xb_tf_body">
+                        <section t-foreach="xbPanelList" t-as="group" t-key="group.id" class="xb_tf_group">
+                            <div class="xb_tf_title" t-out="group.name"/>
+                            <div class="xb_tf_options" t-att-class="{'xb_tf_options_4': group.isSection}">
+                                <t t-foreach="group.values" t-as="value" t-key="value.id">
+                                    <t t-call="xb_self_order_tag_filters.Option"><t t-set="xbChip" t-value="false"/></t>
+                                </t>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="xb_tf_foot">
+                        <button class="xb_tf_clear" t-on-click="this.xbResetFilters">Clear</button>
+                        <button class="xb_tf_go" t-on-click="this.xbClose">
+                            <t t-out="this.xbSeeLabel"/>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

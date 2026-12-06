@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Product list: the price as the kiosk owner chose ("From" + lowest, price, or none). -->
+    <t t-inherit="pos_self_order.ProductCard" t-inherit-mode="extension">
+        <xpath expr="//span[hasclass('o-so-tabular-nums')]" position="replace">
+          <t t-if="!this.props.hidePrice">
+            <t t-set="xbBqConf" t-value="this.selfOrder.config._xb_bq"/>
+            <t t-if="xbBqConf">
+                <t t-if="xbBqConf.price !== 'none'">
+                    <t t-set="xbBqPriceInfo" t-value="this.xbBqPrice(productTmpl)"/>
+                    <span t-if="xbBqPriceInfo.from" class="xb_bq_from" t-out="this.xbBqText('from')"/>
+                    <span t-out="this.selfOrder.formatMonetary(xbBqPriceInfo.amount)" class="o-so-tabular-nums fs-4 fw-bold text-primary"/>
+                </t>
+            </t>
+            <span t-else="" t-out="this.selfOrder.formatMonetary(this.selfOrder.getProductDisplayPrice(product))" class="o-so-tabular-nums fs-4 fw-bold text-primary"/>
+          </t>
+        </xpath>
+    </t>
+
+    <!-- Product page: main photo, carousel or editorial mosaic. -->
+    <t t-inherit="pos_self_order.ProductInterface" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_self_product_image')]" position="attributes">
+            <attribute name="t-if">this.xbBqGallery === 'single'</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_self_product_image')]" position="after">
+            <t t-elif="this.xbBqGallery === 'carousel'">
+                <t t-set="xbBqItems" t-value="this.xbBqSlides"/>
+                <div class="xb_bq_carousel w-100">
+                    <div class="xb_bq_carousel_track" t-on-scroll="this.xbBqOnScroll">
+                        <t t-foreach="xbBqItems" t-as="slide" t-key="slide.key">
+                            <div class="xb_bq_slide" t-on-click="() => this.xbBqOpen(slide_index)">
+                                <video t-if="slide.video" class="xb_bq_video" autoplay="" muted="" loop="" playsinline="" t-att-poster="slide.poster">
+                                    <t t-foreach="slide.video" t-as="source" t-key="source.url">
+                                        <source t-att-src="source.url" t-att-type="source.type"/>
+                                    </t>
+                                </video>
+                                <img t-else="" t-att-src="slide.src" loading="lazy" t-att-alt="product.name"/>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="xbBqItems.length > 1" class="xb_bq_dots">
+                        <t t-foreach="xbBqItems" t-as="slide" t-key="slide.key">
+                            <span t-att-class="{'active': slide_index === this.xbBq.slide}"/>
+                        </t>
+                    </div>
+                </div>
+            </t>
+            <t t-else="">
+                <t t-set="xbBqItems" t-value="this.xbBqSlides"/>
+                <t t-set="xbBqBig" t-value="xbBqItems[0]"/>
+                <t t-set="xbBqRest" t-value="xbBqItems.slice(1)"/>
+                <div class="xb_bq_mosaic w-100">
+                    <div class="xb_bq_mosaic_big" t-on-click="() => this.xbBqOpen(0)">
+                        <video t-if="xbBqBig.video" class="xb_bq_video" autoplay="" muted="" loop="" playsinline="" t-att-poster="xbBqBig.poster">
+                            <t t-foreach="xbBqBig.video" t-as="source" t-key="source.url">
+                                <source t-att-src="source.url" t-att-type="source.type"/>
+                            </t>
+                        </video>
+                        <img t-else="" t-att-src="xbBqBig.src" loading="lazy" t-att-alt="product.name"/>
+                    </div>
+                    <t t-foreach="xbBqRest" t-as="slide" t-key="slide.key">
+                        <div class="xb_bq_mosaic_cell" t-att-class="{'xb_bq_mosaic_wide': slide_last and xbBqRest.length % 2 === 1}" t-on-click="() => this.xbBqOpen(slide_index + 1)">
+                            <video t-if="slide.video" class="xb_bq_video" autoplay="" muted="" loop="" playsinline="" t-att-poster="slide.poster">
+                                <t t-foreach="slide.video" t-as="source" t-key="source.url">
+                                    <source t-att-src="source.url" t-att-type="source.type"/>
+                                </t>
+                            </video>
+                            <img t-else="" t-att-src="slide.src" loading="lazy" t-att-alt="product.name"/>
+                        </div>
+                    </t>
+                </div>
+            </t>
+            <!-- Full screen viewer: swipe between photos, tap a photo to enlarge it. -->
+            <div t-if="this.xbBqGallery !== 'single' and this.xbBq.viewer >= 0" class="xb_bq_viewer">
+                <t t-set="xbBqAll" t-value="this.xbBqSlides"/>
+                <button type="button" class="xb_bq_viewer_close" t-on-click="this.xbBqClose" aria-label="Close">
+                    <i class="fa fa-times"/>
+                </button>
+                <div class="xb_bq_viewer_track" t-ref="this.xbBqViewer" t-on-scroll="this.xbBqOnViewerScroll">
+                    <t t-foreach="xbBqAll" t-as="slide" t-key="slide.key">
+                        <div class="xb_bq_viewer_slide" t-att-class="{'xb_bq_big': this.xbBq.big and slide_index === this.xbBq.view}">
+                            <video t-if="slide.video" class="xb_bq_video" autoplay="" muted="" loop="" playsinline="" t-att-poster="slide.poster">
+                                <t t-foreach="slide.video" t-as="source" t-key="source.url">
+                                    <source t-att-src="source.url" t-att-type="source.type"/>
+                                </t>
+                            </video>
+                            <img t-else="" t-att-src="this.xbBqLarge(slide.src)" t-att-alt="product.name" t-on-click="this.xbBqToggleBig"/>
+                        </div>
+                    </t>
+                </div>
+                <div class="xb_bq_viewer_foot">
+                    <div t-if="xbBqAll.length > 1" class="xb_bq_dots">
+                        <t t-foreach="xbBqAll" t-as="slide" t-key="slide.key">
+                            <span t-att-class="{'active': slide_index === this.xbBq.view}"/>
+                        </t>
+                    </div>
+                    <div class="xb_bq_viewer_hint" t-if="!(xbBqAll[this.xbBq.view] or {}).video">
+                        <t t-if="this.xbBq.big">Tap again to see the whole photo</t>
+                        <t t-else="">Tap the photo to zoom in</t>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Shop words instead of restaurant ones. -->
+    <t t-inherit="pos_self_order.CartPage" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('cart_container')]/h1" position="attributes">
+            <attribute name="t-if">!this.selfOrder.config._xb_bq</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('cart_container')]/h1" position="after">
+            <h1 t-else="" class="ms-3 ms-sm-0 mb-3" t-out="this.xbBqText('cart_title')"/>
+        </xpath>
+    </t>
+    <t t-inherit="pos_self_order.ConfirmationPage" t-inherit-mode="extension">
+        <xpath expr="//h1[hasclass('mb-0')][not(hasclass('o_pos_sched'))]" position="attributes">
+            <attribute name="t-if">!this.selfOrder.config._xb_bq</attribute>
+        </xpath>
+        <xpath expr="//h1[hasclass('mb-0')][not(hasclass('o_pos_sched'))]" position="after">
+            <h1 t-else="" class="mb-0" t-out="this.xbBqText('done')"/>
+        </xpath>
+        <xpath expr="//span[hasclass('o_pos_order_label')]" position="attributes">
+            <attribute name="t-if">!this.selfOrder.config._xb_bq</attribute>
+        </xpath>
+        <xpath expr="//span[hasclass('o_pos_order_label')]" position="after">
+            <span t-else="" class="o_pos_order_label m-0 mt-1 smaller text-uppercase text-400 fw-bold" t-out="this.xbBqText('number')"/>
+        </xpath>
+    </t>
+</templates>
