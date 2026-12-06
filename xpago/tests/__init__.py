@@ -22,3 +22,4 @@ from . import test_invoice_pay_qr
 from . import test_branch_payment
 from . import test_display_terms
 from . import test_invoice_pay_status
+from . import test_invoice_rule_one_xpago

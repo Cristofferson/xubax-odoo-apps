@@ -159,6 +159,24 @@ class PaymentProvider(models.Model):
 
     # === BUSINESS METHODS === #
 
+    @api.model
+    def _get_compatible_providers(self, company_id, *args, **kwargs):
+        """Override of `payment`: a company that has its own XPago pays with it alone. Odoo also offers the providers of
+        the parent companies (a branch may pay through the XPago of its main company), which showed XPago twice."""
+        providers = super()._get_compatible_providers(company_id, *args, **kwargs)
+        xpago = providers.filtered(lambda provider: provider.code == 'xpago')
+        if len(xpago) < 2:
+            return providers
+        company = self.env['res.company'].sudo().browse(company_id)
+        lineage = [int(part) for part in (company.parent_path or '').split('/') if part] or [company.id]
+
+        def nearness(provider):
+            # The company of the payment itself is the nearest; a provider for every company, the farthest.
+            return lineage.index(provider.company_id.id) if provider.company_id.id in lineage else -1
+
+        nearest = max(nearness(provider) for provider in xpago)
+        return providers - xpago.filtered(lambda provider: nearness(provider) < nearest)
+
     def _get_default_payment_method_codes(self):
         """Override of `payment` to return the default payment method codes."""
         self.ensure_one()
