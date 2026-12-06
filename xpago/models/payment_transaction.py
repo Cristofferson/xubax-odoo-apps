@@ -71,15 +71,23 @@ class PaymentTransaction(models.Model):
         return Rule._xpago_plan(tx.company_id, 'online', lines, tx.amount, invoiced=tx._xpago_wants_invoice())[0]
 
     def _xpago_wants_invoice(self):
-        """Whether this sale carries a stamped invoice for the customer: an invoice already stamped (in Mexico, its
-        CFDI sent; elsewhere, posted) is being paid, or the customer asked for an invoice in the order (Mexico: not to
-        the general public). For the payment rules that look at the invoice."""
+        """Whether this payment is for a sale invoiced to the customer, for the payment rules that look at the invoice:
+        an invoice already stamped (in Mexico, its CFDI sent), an invoice still to be stamped that is not to the
+        general public (a subscription charges the saved card on its draft invoice and posts it once paid), or an
+        order where the customer asked for an invoice (Mexico: not to the general public)."""
         tx = self.sudo()
-        invoices = tx.invoice_ids.filtered(lambda move: move.move_type == 'out_invoice') if 'invoice_ids' in tx else []
+        invoices = tx.invoice_ids.filtered(
+            lambda move: move.move_type == 'out_invoice' and move.state != 'cancel') if 'invoice_ids' in tx else []
         if invoices:
-            if 'l10n_mx_edi_cfdi_state' in invoices._fields:
-                return any(invoice.l10n_mx_edi_cfdi_state == 'sent' for invoice in invoices)
-            return any(invoice.state == 'posted' for invoice in invoices)
+            if 'l10n_mx_edi_cfdi_state' not in invoices._fields:
+                return True
+            if any(invoice.l10n_mx_edi_cfdi_state == 'sent' for invoice in invoices):
+                return True
+            # Not stamped yet: it will be, to the customer unless it goes to the general public (or a global invoice).
+            return any(
+                not invoice.l10n_mx_edi_cfdi_to_public and not invoice.l10n_mx_edi_cfdi_state
+                for invoice in invoices
+            )
         orders = tx.sale_order_ids if 'sale_order_ids' in tx else []
         if orders and 'l10n_mx_edi_cfdi_to_public' in orders._fields:
             return any(not order.l10n_mx_edi_cfdi_to_public for order in orders)
