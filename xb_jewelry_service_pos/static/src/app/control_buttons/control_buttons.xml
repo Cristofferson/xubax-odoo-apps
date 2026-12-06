@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+    <!--
+      One entry point only. Gated per register by xb_jewelry_enabled so a shop
+      with several tills can turn it on where pieces are actually received.
+    -->
+    <t t-name="xb_jewelry_service_pos.ControlButtons"
+       t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='this.props.showRemainingButtons']/div/t[@name='o_pricelist_button']" position="before">
+            <t t-call="point_of_sale.controlButton"
+               t-if="this.pos.config.xb_jewelry_enabled"
+               icon="'diamond'"
+               btnText.translate="Jewelry"
+               btnClasses="'o_xb_jewelry_button btn-secondary '"
+               onClick="() => this.xbOpenJewelry()"/>
+        </xpath>
+    </t>
+</templates>

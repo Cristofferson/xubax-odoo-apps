@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_xb_delivery_account_manager,xb.delivery.account manager,xb.delivery.account,point_of_sale.group_pos_manager,crud,
+access_xb_delivery_account_user,xb.delivery.account user,xb.delivery.account,point_of_sale.group_pos_user,r,
+access_xb_delivery_log_manager,xb.delivery.log manager,xb.delivery.log,point_of_sale.group_pos_manager,crud,
+access_xb_delivery_item_status_user,xb.delivery.item.status user,xb.delivery.item.status,point_of_sale.group_pos_user,cru,
+access_xb_delivery_item_status_manager,xb.delivery.item.status manager,xb.delivery.item.status,point_of_sale.group_pos_manager,crud,
+access_xb_delivery_test_order_manager,xb.delivery.test.order manager,xb.delivery.test.order,point_of_sale.group_pos_manager,crud,
+xb_delivery_account_company_rule,Delivery accounts: multi-company,xb.delivery.account,,crud,"[('company_id', 'in', company_ids + [False])]"
+xb_delivery_log_company_rule,Delivery logs: multi-company,xb.delivery.log,,crud,"[('company_id', 'in', company_ids + [False])]"

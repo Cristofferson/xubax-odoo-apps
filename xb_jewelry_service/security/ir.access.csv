@@ -1,0 +1,27 @@
+id,name,model_id,group_id/id,operation,domain
+access_xb_jewelry_piece_counter,xb.jewelry.piece.counter,xb.jewelry.piece,xb_jewelry_service.group_jewelry_counter,cru,
+access_xb_jewelry_piece_manager,xb.jewelry.piece.manager,xb.jewelry.piece,xb_jewelry_service.group_jewelry_manager,crud,
+access_xb_jewelry_photo_counter,xb.jewelry.photo.counter,xb.jewelry.photo,xb_jewelry_service.group_jewelry_counter,cru,
+access_xb_jewelry_photo_workshop,xb.jewelry.photo.workshop,xb.jewelry.photo,xb_jewelry_service.group_jewelry_workshop,crud,
+access_xb_jewelry_photo_kind_all,xb.jewelry.photo.kind.read,xb.jewelry.photo.kind,xb_jewelry_service.group_jewelry_counter,r,
+access_xb_jewelry_photo_kind_manager,xb.jewelry.photo.kind.manager,xb.jewelry.photo.kind,xb_jewelry_service.group_jewelry_manager,crud,
+access_xb_metal_purity_all,xb.metal.purity.read,xb.metal.purity,xb_jewelry_service.group_jewelry_counter,r,
+access_xb_metal_purity_manager,xb.metal.purity.manager,xb.metal.purity,xb_jewelry_service.group_jewelry_manager,crud,
+access_xb_jewelry_dispatch_counter,xb.jewelry.dispatch.counter,xb.jewelry.dispatch,xb_jewelry_service.group_jewelry_counter,r,
+access_xb_jewelry_dispatch_workshop,xb.jewelry.dispatch.workshop,xb.jewelry.dispatch,xb_jewelry_service.group_jewelry_workshop,cru,
+access_xb_jewelry_dispatch_manager,xb.jewelry.dispatch.manager,xb.jewelry.dispatch,xb_jewelry_service.group_jewelry_manager,crud,
+access_xb_jewelry_dispatch_material_counter,xb.jewelry.dispatch.material.counter,xb.jewelry.dispatch.material,xb_jewelry_service.group_jewelry_counter,r,
+access_xb_jewelry_dispatch_material_workshop,xb.jewelry.dispatch.material.workshop,xb.jewelry.dispatch.material,xb_jewelry_service.group_jewelry_workshop,crud,
+access_xb_jeweler_rate_workshop,xb.jeweler.rate.workshop,xb.jeweler.rate,xb_jewelry_service.group_jewelry_workshop,r,
+access_xb_jeweler_rate_manager,xb.jeweler.rate.manager,xb.jeweler.rate,xb_jewelry_service.group_jewelry_manager,crud,
+access_xb_jeweler_settlement_workshop,xb.jeweler.settlement.workshop,xb.jeweler.settlement,xb_jewelry_service.group_jewelry_workshop,r,
+access_xb_jeweler_settlement_manager,xb.jeweler.settlement.manager,xb.jeweler.settlement,xb_jewelry_service.group_jewelry_manager,crud,
+access_xb_jewelry_piece_portal,xb.jewelry.piece.portal,xb.jewelry.piece,base.group_portal,r,
+access_xb_jewelry_photo_portal,xb.jewelry.photo.portal,xb.jewelry.photo,base.group_portal,r,
+access_xb_jewelry_photo_kind_portal,xb.jewelry.photo.kind.portal,xb.jewelry.photo.kind,base.group_portal,r,
+xb_jewelry_piece_portal_rule,Jewelry piece: portal sees own pieces,xb.jewelry.piece,base.group_portal,r,"[('partner_id', 'child_of', user.partner_id.commercial_partner_id.id)]"
+xb_jewelry_photo_portal_rule,Jewelry photo: portal sees own photos,xb.jewelry.photo,base.group_portal,r,"[('piece_id.partner_id', 'child_of', user.partner_id.commercial_partner_id.id)]"
+xb_jewelry_piece_company_rule,Jewelry piece: multi-company,xb.jewelry.piece,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+xb_jewelry_dispatch_company_rule,Workshop dispatch: multi-company,xb.jewelry.dispatch,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+xb_jeweler_settlement_company_rule,Jeweler settlement: multi-company,xb.jeweler.settlement,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+xb_jeweler_rate_company_rule,Jeweler rate: multi-company,xb.jeweler.rate,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

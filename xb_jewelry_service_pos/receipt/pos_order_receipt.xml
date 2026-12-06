@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--
+      XUBAX - Custody block on the receipt (Odoo 20). Odoo 20 draws every
+      receipt from one QWeb template fed by GeneratePrinterData, so the intake
+      summary travels in extra_data['xb_jewelry'] and only shows on the ticket
+      of a cart that took a piece in.
+    -->
+    <template id="pos_order_receipt_xb_jewelry" inherit_id="point_of_sale.pos_order_receipt">
+        <div name="before-footer" position="before">
+            <t t-set="xb_jw" t-value="extra_data.get('xb_jewelry')"/>
+            <div t-if="xb_jw" class="xb-jewelry-custody mt-2">
+                <div style="border-top:1px dashed #000;margin:6px 0 2px 0;"/>
+                <div class="fw-bolder">Piece in custody</div>
+                <div t-if="xb_jw.get('service')" t-out="xb_jw.get('service')"/>
+                <div t-out="xb_jw.get('name')"/>
+                <div t-if="xb_jw.get('piece')" t-out="xb_jw.get('piece')"/>
+                <div t-if="xb_jw.get('piece_type')" t-out="xb_jw.get('piece_type')"/>
+                <div t-if="xb_jw.get('weight')"><span>Weight:</span> <t t-out="xb_jw.get('weight')"/><t t-if="xb_jw.get('metal')"> · <t t-out="xb_jw.get('metal')"/></t></div>
+                <div t-elif="xb_jw.get('metal')" t-out="xb_jw.get('metal')"/>
+                <div t-if="xb_jw.get('spec')"><span>Agreed:</span> <t t-out="xb_jw.get('spec')"/></div>
+                <div t-if="xb_jw.get('terms')" class="xb-jewelry-terms" style="font-size:10px;opacity:.85;margin-top:4px;" t-out="xb_jw.get('terms')"/>
+                <div t-if="xb_jw.get('signed_by')" style="margin-top:4px;"><span>Signed by:</span> <t t-out="xb_jw.get('signed_by')"/></div>
+            </div>
+        </div>
+    </template>
+</odoo>
