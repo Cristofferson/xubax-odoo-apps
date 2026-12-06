@@ -39,6 +39,20 @@
                         The customer's pieces are melted down into another one.
                     </div>
                 </button>
+
+                <!-- Only when the cart is empty and the customer already has
+                     open orders: the cashier raised the order first and that
+                     flow cleared the cart, so without this the piece would be
+                     taken in with no document to charge it on. -->
+                <div t-if="state.openOrders.length">
+                    <label class="form-label">Charge this work to</label>
+                    <select class="form-select o_xb_step_field"
+                            t-model="state.linkOrderId">
+                        <option value="">No order for now</option>
+                        <option t-foreach="state.openOrders" t-as="so" t-key="so.id"
+                                t-att-value="so.id" t-esc="so.label"/>
+                    </select>
+                </div>
             </div>
 
             <!-- 1. What is it -->

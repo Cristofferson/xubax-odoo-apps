@@ -58,6 +58,11 @@ export class JewelryIntakeDialog extends Component {
             photoLink: null,
             savedRepair: null,
             settings: this.props.settings || {},
+            // Órdenes abiertas del cliente, para cuando la cajera ya levantó
+            // el pedido antes de recibir la pieza (ese camino descarta el
+            // carrito, así que aquí ya no queda nada que cobrar).
+            openOrders: [],
+            linkOrderId: false,
         });
 
         onWillStart(async () => {
@@ -76,7 +81,25 @@ export class JewelryIntakeDialog extends Component {
             if (!this.props.settings) {
                 calls.push(this.orm.call("repair.order", "xb_pos_settings", [cfgId]));
             }
-            const [metals, tipos, medidas, settings] = await Promise.all(calls);
+            // Con el carrito vacío no hay nada con qué levantar el pedido: o
+            // la cajera ya lo hizo antes (y su carrito se descartó al
+            // crearlo), o este trabajo se cotiza después. Ofrecerle las
+            // órdenes abiertas del cliente evita dejar la pieza huérfana de
+            // documento comercial.
+            const emptyCart = !this.hasCart && !this.existingSaleOrder;
+            if (emptyCart) {
+                calls.push(
+                    this.orm.call("repair.order", "xb_pos_open_orders", [
+                        this.props.partner.id,
+                        cfgId,
+                    ])
+                );
+            }
+            const [metals, tipos, medidas, ...rest] = await Promise.all(calls);
+            const settings = this.props.settings ? undefined : rest.shift();
+            if (emptyCart) {
+                this.state.openOrders = rest.shift() || [];
+            }
             this.state.metals = metals;
             this.state.tipos = tipos;
             this.state.medidas = medidas;
@@ -267,14 +290,34 @@ export class JewelryIntakeDialog extends Component {
         return this.props.order?.uiState?.xbSaleOrder || null;
     }
 
+    /** Whether there is anything in the cart to raise a document from. */
+    get hasCart() {
+        return Boolean(this.props.order?.getOrderlines?.().length);
+    }
+
+    /**
+     * The order this piece will hang from: the one the cashier already
+     * raised on this cart, or the one she picked from the customer's open
+     * orders. Either way the job is hung off an existing document instead of
+     * a second one.
+     */
+    get linkedSaleOrderId() {
+        return (
+            this.existingSaleOrder?.sale_order_id ||
+            parseInt(this.state.linkOrderId, 10) ||
+            false
+        );
+    }
+
     buildSalePayload() {
         const order = this.props.order;
         if (!order || !order.getOrderlines?.().length) {
             return null;
         }
-        if (this.existingSaleOrder?.sale_order_id) {
-            // Already invoiced through the other button: the piece links to
-            // that order instead of raising a second one.
+        if (this.linkedSaleOrderId) {
+            // Already raised through the other button, or picked from the
+            // customer's open orders: the piece links to that one instead of
+            // raising a second document.
             return null;
         }
         const helper = Object.create(ControlButtons.prototype);
@@ -288,15 +331,23 @@ export class JewelryIntakeDialog extends Component {
         } catch {
             return null;
         }
-        // Honour whatever the shop configured as its default kind of document
-        // rather than asking the cashier a second question they already
-        // answered in the settings.
-        let choice = { type: "quotation", confirm: false, with_down_payment: false };
+        // A piece left behind is not a quotation. The shop is already holding
+        // the customer's gold and the work is agreed, so the document that
+        // matches reality is an ORDER, whatever the register offers first for
+        // an ordinary sale (its default is a quotation, and that is right for
+        // a sale). We ask that module for its own definition of "order" so the
+        // flags stay its business, and only fall back to the register's
+        // default if it stops offering one.
+        let choice = { type: "order", confirm: true, with_down_payment: false };
         try {
             const options = helper.xbGetOrderTypeOptions();
-            const selected = options.find((o) => o.isSelected) || options[0];
-            if (selected) {
-                choice = selected.item;
+            const wanted =
+                options.find((o) => o.id === "order") ||
+                options.find((o) => o.id === "order_layaway") ||
+                options.find((o) => o.isSelected) ||
+                options[0];
+            if (wanted) {
+                choice = wanted.item;
             }
         } catch {
             // keep the conservative default
@@ -339,6 +390,136 @@ export class JewelryIntakeDialog extends Component {
         return photo ? `data:image/jpeg;base64,${photo.image}` : false;
     }
 
+    /**
+     * Give the customer the same paper an order already gives them, with the
+     * custody block on it: what was left, how much it weighed and the terms
+     * they just signed. Then the consumed cart is discarded, exactly as the
+     * commercial bridge does after creating a document — leaving it on screen
+     * invites charging the same work twice, once as the order and once as a
+     * loose sale.
+     *
+     * Never fatal: the piece is already in custody and the order already
+     * exists, so a printer that is down or a receipt that will not render
+     * must not undo any of that.
+     */
+    /**
+     * One copy of the ticket, with a deadline.
+     *
+     * Printing can simply never come back: a till with no printer configured
+     * ends up in the browser's own print dialog, which waits for a human, and
+     * an unplugged thermal printer waits for the paper that is not coming.
+     * Whatever happens there, the piece is already in custody and the order
+     * already exists, so the counter must not be left holding a half-finished
+     * screen. Resolves true when the ticket really went out.
+     */
+    async printCopy(order, copy, copies) {
+        const impresion = this.pos.printReceipt({ order });
+        // Una impresora que no está pregunta a la cajera qué hacer, y su
+        // respuesta -un minuto después- vuelve a tocar el pedido. Cuando eso
+        // ocurra hay que volver a retirar el carrito, o reaparece en pantalla.
+        impresion.finally(() => this.clearCart(order)).catch(() => {});
+        let deadline;
+        const espera = new Promise((resolve) => {
+            deadline = setTimeout(() => {
+                console.warn(
+                    `[xb] jewelry intake receipt copy ${copy}/${copies}: the printer `
+                    + "did not answer in time; the piece is received and the order exists"
+                );
+                resolve(false);
+            }, 15000);
+        });
+        try {
+            return await Promise.race([impresion.then(() => true), espera]);
+        } catch (printErr) {
+            console.warn(
+                `[xb] jewelry intake receipt copy ${copy}/${copies} failed:`,
+                printErr
+            );
+            return false;
+        } finally {
+            clearTimeout(deadline);
+        }
+    }
+
+    plainText(html) {
+        if (!html) {
+            return "";
+        }
+        const div = document.createElement("div");
+        div.innerHTML = String(html);
+        return (div.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    async printAndClearCart(repair) {
+        const order = this.props.order;
+        if (!order || !this.hasCart) {
+            return;
+        }
+        try {
+            order.uiState.xbJewelry = {
+                name: repair.name,
+                piece: repair.piece_description || repair.piece_name || "",
+                pieceType: repair.piece_type || "",
+                weight: repair.weight_g || 0,
+                metal: repair.metal || "",
+                serviceType: this.state.serviceType,
+                spec: this.state.spec || "",
+                signedBy: this.state.signature ? this.state.signedBy : "",
+                // The terms are rich text in the settings; the ticket prints
+                // text, and raw tags on a legal receipt read as garbage.
+                terms: this.plainText(this.state.settings.intake_terms),
+            };
+            // The shop's own rule for how many copies of a created document it
+            // files, read defensively: it belongs to the commercial bridge and
+            // that module may not be installed.
+            const copies = this.pos.config.raw?.xb_duplicate_receipt_on_create ? 2 : 1;
+            const printing = (async () => {
+                for (let copy = 1; copy <= copies; copy++) {
+                    if (!(await this.printCopy(order, copy, copies))) {
+                        // The printer is down or is asking somebody to do
+                        // something about it. Queueing the next copy only piles
+                        // that up.
+                        break;
+                    }
+                }
+            })();
+            // Esperar a que el ticket se dibuje antes de retirar el carrito:
+            // el recibo se pinta de lo que hay en él. La espera está acotada
+            // dentro de printCopy, así que una impresora muda no deja a la
+            // cajera con el carrito puesto.
+            await printing;
+        } catch (error) {
+            console.warn("[xb] jewelry intake receipt failed:", error);
+        }
+        await this.clearCart(order);
+    }
+
+    /**
+     * Drop the cart this piece was taken in on. Idempotent: it runs again when
+     * a slow printer finally answers, and doing it twice must be harmless.
+     */
+    async clearCart(consumed) {
+        try {
+            const abiertos = this.pos.getOpenOrders?.() || [];
+            const vivo = abiertos.some((o) => o.uuid === consumed?.uuid);
+            if (!vivo) {
+                // Ya se retiró: la segunda pasada (la de la impresión tardía)
+                // no tiene nada que hacer, y tocarlo otra vez lo reviviría.
+                return;
+            }
+            if (this.pos.getOrder() === consumed) {
+                this.pos.addNewOrder();
+            }
+            if (consumed) {
+                // Awaited: the removal reaches the browser's own storage, and
+                // until it lands the till still shows the old cart.
+                await this.pos.removeOrder(consumed, false);
+            }
+        } catch (error) {
+            console.warn("[xb] the cart could not be discarded:", error);
+        }
+    }
+
     async save() {
         if (this.missingNow.length && !this.state.usePhone) {
             this.notification.add(_t("Some required photos are missing."), {
@@ -354,6 +535,23 @@ export class JewelryIntakeDialog extends Component {
         }
         this.state.saving = true;
         try {
+            // The order this piece will raise, if any. Since 1.2 the register
+            // asks every order for its delivery date (and prints it); a piece
+            // left at the counter is an order like any other, so it gets the
+            // same question with the same proposed date. Closing the window
+            // cancels, as it does for "Create Order".
+            const salePayload = this.buildSalePayload();
+            if (
+                salePayload &&
+                salePayload.type !== "quotation" &&
+                typeof this.pos.xbAskDeliveryDate === "function"
+            ) {
+                const deliveryDate = await this.pos.xbAskDeliveryDate(salePayload);
+                if (deliveryDate === undefined) {
+                    return;
+                }
+                salePayload.commitment_date = deliveryDate || false;
+            }
             // Un <select> entrega texto; el servidor espera enteros o falso.
             const num = (v) => {
                 const n = parseInt(v, 10);
@@ -379,8 +577,8 @@ export class JewelryIntakeDialog extends Component {
                 // Misma pasada: la custodia y el pedido que se va a cobrar.
                 // Si la cajera ya lo levantó con «Create Order», se reutiliza
                 // ese en vez de crear un segundo por la misma pieza.
-                sale_order_id: this.existingSaleOrder?.sale_order_id || false,
-                sale_payload: this.buildSalePayload(),
+                sale_order_id: this.linkedSaleOrderId,
+                sale_payload: salePayload,
             };
             const repair = await this.orm.call(
                 "repair.order", "xb_pos_receive_piece", [vals]
@@ -398,6 +596,7 @@ export class JewelryIntakeDialog extends Component {
                 _t("Piece received: %s", repair.name),
                 { type: "success" }
             );
+            await this.printAndClearCart(repair);
             if (this.state.usePhone) {
                 // Keep the dialog open on the QR: the counter needs it on
                 // screen while somebody points a phone at it.

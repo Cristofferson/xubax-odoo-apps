@@ -35,13 +35,13 @@ Features
 * Demo order wizard to try the whole flow without API credentials.
 """,
     'category': 'Sales/Point of Sale',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'author': 'XUBAX',
     'website': 'https://xubax.com',
     'license': 'OPL-1',
     'price': 249.00,
     'currency': 'USD',
-    'support': 'cristofferson28@gmail.com',
+    'support': 'soporte@xubax.com',
     'depends': [
         'point_of_sale',
         'pos_restaurant',
@@ -60,11 +60,14 @@ Features
         'wizard/xb_delivery_test_order_views.xml',
     ],
     'assets': {
+        'web.assets_tests': [
+            'xb_pos_delivery/static/tests/tours/**/*',
+        ],
         'point_of_sale._assets_pos': [
             'xb_pos_delivery/static/src/app/**/*',
         ],
     },
-    'images': ['static/description/banner.png'],
+    "images": ["static/description/banner.png"],
     'application': True,
     'installable': True,
 }

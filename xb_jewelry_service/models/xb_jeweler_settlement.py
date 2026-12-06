@@ -39,7 +39,7 @@ class XbJewelerSettlement(models.Model):
         tracking=True,
     )
     repair_ids = fields.One2many("repair.order", "settlement_id", string="Jobs")
-    job_count = fields.Integer(compute="_compute_amount_total")
+    job_count = fields.Integer(compute="_compute_job_count")
     amount_total = fields.Monetary(
         compute="_compute_amount_total", store=True, currency_field="currency_id"
     )
@@ -56,6 +56,10 @@ class XbJewelerSettlement(models.Model):
     def _compute_amount_total(self):
         for settlement in self:
             settlement.amount_total = sum(settlement.repair_ids.mapped("jeweler_cost"))
+
+    @api.depends("repair_ids")
+    def _compute_job_count(self):
+        for settlement in self:
             settlement.job_count = len(settlement.repair_ids)
 
     @api.model_create_multi

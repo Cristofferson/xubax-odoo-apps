@@ -16,7 +16,7 @@ class TestMenuBuilder(XbDeliveryCommon):
         # list_price is tax included: menu price must stay 100.00
         self.assertAlmostEqual(taco['price'], 100.0, places=2)
         self.assertTrue(taco['modifier_group_refs'])
-        group = snapshot['modifier_groups'][0]
+        group = next(g for g in snapshot['modifier_groups'] if g['name'] == 'Salsa')
         self.assertEqual(group['name'], 'Salsa')
         self.assertEqual(len(group['options']), 2)
         self.assertEqual(group['min_permitted'], 1)

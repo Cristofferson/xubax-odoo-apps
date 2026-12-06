@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.misc import formatLang
@@ -294,7 +296,10 @@ class RepairOrder(models.Model):
             )
             return False
         try:
-            result = SaleOrder.xb_create_order_from_pos(payload)
+            # Savepoint: a database error inside the commercial bridge must not
+            # poison the transaction that is holding the custody record.
+            with self.env.cr.savepoint():
+                result = SaleOrder.xb_create_order_from_pos(payload)
         except Exception as error:  # noqa: BLE001
             # Never lose the custody record over a commercial failure: the gold
             # is already behind the counter.
@@ -380,8 +385,17 @@ class RepairOrder(models.Model):
         return shells
 
     @api.model
-    def xb_pos_deliver(self, repair_id, signature=None, signed_by=None):
+    def xb_pos_deliver(self, repair_id, signature=None, signed_by=None,
+                       settling=False):
+        """Hand the piece back.
+
+        `settling` says the register is closing the order in this same act, so
+        a shop that blocks delivery on an unpaid balance is not blocking this
+        one: the money is being taken right now.
+        """
         repair = self.browse(repair_id)
+        if settling:
+            repair = repair.with_context(xb_balance_being_settled=True)
         company = repair.company_id or self.env.company
         if not signature and company.xb_require_delivery_signature:
             raise UserError(
@@ -398,6 +412,72 @@ class RepairOrder(models.Model):
             )
         repair.action_deliver()
         return repair._xb_pos_read()[0]
+
+    @api.model
+    def xb_pos_for_sale_order(self, sale_order_id):
+        """The piece still held against this order, if there is one.
+
+        Asked by the register right before closing an order, because closing
+        one hands the goods over: if the piece is still at the workshop that
+        is the wrong thing to do, and if it is ready the customer has to sign
+        for it like they would at any other counter.
+        """
+        if not sale_order_id:
+            return False
+        repairs = self.search(
+            [
+                ("sale_order_id", "=", sale_order_id),
+                ("state", "not in", ("delivered", "cancel")),
+            ],
+            order="id",
+        )
+        # Only pieces: a repair order with no piece on it is the empty shell
+        # Odoo raises on its own and holds nothing.
+        repairs = repairs.filtered(lambda r: r.jewelry_piece_id)
+        if not repairs:
+            return False
+        payload = repairs[0]._xb_pos_read()[0]
+        payload["pending_count"] = len(repairs)
+        payload["ready"] = repairs[0].state == "done"
+        return payload
+
+    @api.model
+    def xb_pos_open_orders(self, partner_id, pos_config_id=None, limit=8):
+        """Orders this customer already has open, to hang the piece off one.
+
+        The counter has two ways in: raise the order first with the commercial
+        bridge, or receive the piece and let this app raise it. The first one
+        clears the cart as soon as it creates the document, so by the time the
+        cashier presses "Receive a piece" there is nothing left to build an
+        order from and the piece would be taken in with no document to charge
+        it on. Rather than guess, we show her what the customer already has.
+        """
+        if not partner_id:
+            return []
+        company = self._xb_pos_company(pos_config_id)
+        orders = self.env["sale.order"].search(
+            [
+                ("partner_id", "child_of", partner_id),
+                ("company_id", "=", company.id),
+                ("state", "in", ("draft", "sent", "sale")),
+                ("create_date", ">=", fields.Datetime.now() - timedelta(days=30)),
+            ],
+            order="id desc",
+            limit=limit,
+        )
+        return [
+            {
+                "id": order.id,
+                "name": order.name,
+                "label": "%s · %s · %s" % (
+                    order.name,
+                    formatLang(self.env, order.amount_total,
+                               currency_obj=order.currency_id),
+                    fields.Date.to_string(order.date_order.date()),
+                ),
+            }
+            for order in orders
+        ]
 
     @api.model
     def xb_pos_piece_types(self):

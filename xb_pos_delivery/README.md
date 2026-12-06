@@ -48,5 +48,5 @@ no monthly per-order fees**.
 
 ## Support
 
-cristofferson28@gmail.com — XUBAX / Cristofferson Reyes Rodriguez.
+XUBAX — hola@xubax.com · WhatsApp 443 688 7346 · https://www.xubax.com
 License: OPL-1.

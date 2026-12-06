@@ -432,7 +432,14 @@ class RepairOrder(models.Model):
                         ref=repair.name,
                     )
                 )
-            if company.xb_delivery_balance_policy == "block":
+            if (
+                company.xb_delivery_balance_policy == "block"
+                and not self.env.context.get("xb_balance_being_settled")
+            ):
+                # The one moment a blocking shop lets a piece out with a
+                # balance is while that balance is being charged: the register
+                # is closing the order in the same act, and refusing here would
+                # leave the counter unable to either charge or deliver.
                 due = repair._xb_balance_due()
                 currency = repair._xb_balance_currency()
                 if currency.compare_amounts(due, 0.0) > 0:

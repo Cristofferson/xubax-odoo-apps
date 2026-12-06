@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import _, fields, models
 
 
 class ResCompany(models.Model):
@@ -110,7 +110,10 @@ class ResCompany(models.Model):
     )
 
     def _default_intake_terms(self):
-        return (
+        # Translated: it is printed on the receipt the customer signs, so a
+        # shop that works in Spanish should not have to rewrite its own legal
+        # wording before it can take in the first piece.
+        return _(
             "<p>The customer leaves the piece described above for service, and "
             "agrees that its condition, weight and photographs recorded at this "
             "moment are the reference for its return. Review and adapt this text "
@@ -118,10 +121,36 @@ class ResCompany(models.Model):
         )
 
     def _default_delivery_terms(self):
-        return (
+        return _(
             "<p>The customer receives the piece and confirms it matches the "
             "agreed work. Review and adapt this text with your legal advisor.</p>"
         )
+
+    def _xb_fill_default_terms_translations(self):
+        """Give the default terms the wording of every installed language.
+
+        A translated default is evaluated once, in the language of whoever
+        installs the module (usually nobody, so English), and stored only in
+        that language: a Spanish shop then printed English legal text on its
+        receipts. Only companies still carrying the untouched default are
+        filled in; terms somebody already wrote are left alone.
+        """
+        langs = self.env["res.lang"].search([]).mapped("code")
+        for fname, getter in (
+            ("xb_intake_terms", "_default_intake_terms"),
+            ("xb_delivery_terms", "_default_delivery_terms"),
+        ):
+            english = getattr(self.with_context(lang="en_US"), getter)()
+            for company in self:
+                current = company.with_context(lang="en_US")[fname] or ""
+                if str(current).strip() != english.strip():
+                    continue
+                for lang in langs:
+                    if lang == "en_US":
+                        continue
+                    localized = getattr(company.with_context(lang=lang), getter)()
+                    if localized != english:
+                        company.with_context(lang=lang)[fname] = localized
 
     xb_jeweler_service_product_id = fields.Many2one(
         "product.product",
