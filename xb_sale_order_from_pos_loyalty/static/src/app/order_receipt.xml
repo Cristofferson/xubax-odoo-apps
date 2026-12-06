@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- XUBAX - On the ticket of a document just created at the POS, swap pos_loyalty's
+         "Won" line for the sentence computed in pos_order.js. -->
+    <t t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='_loyaltyStat.points.won']" position="before">
+            <t t-set="xbPending" t-value="props.data.xbLoyaltyPending and props.data.xbLoyaltyPending[_loyaltyStat.couponId]"/>
+            <div t-if="xbPending" class="xb-loyalty-pending" style="font-size: 75%;">
+                <t t-esc="xbPending"/>
+            </div>
+        </xpath>
+        <xpath expr="//t[@t-if='_loyaltyStat.points.won']" position="attributes">
+            <attribute name="t-if">_loyaltyStat.points.won and !xbPending</attribute>
+        </xpath>
+    </t>
+</templates>

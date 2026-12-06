@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!--
+      XUBAX - Custody block, printed under the order summary. It renders only
+      when the cart took a piece in (uiState.xbJewelry), so every other ticket
+      the shop prints is untouched. Translated to es_MX in i18n/es_MX.po.
+    -->
+
+    <t t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('receipt-change')]" position="after">
+            <t t-if="xbJewelry">
+                <div style="border-top:1px dashed #000;margin:6px 0 2px 0;"/>
+                <div class="fw-bolder">Piece in custody</div>
+                <div t-if="xbJewelryServiceLabel" class="xb-jewelry-service" style="font-size:12px;"><t t-esc="xbJewelryServiceLabel"/></div>
+                <div class="xb-jewelry-custody" style="font-size:12px;">
+                    <div><t t-esc="xbJewelry.name"/></div>
+                    <div t-if="xbJewelry.piece"><t t-esc="xbJewelry.piece"/></div>
+                    <div t-if="xbJewelry.pieceType"><t t-esc="xbJewelry.pieceType"/></div>
+                    <div t-if="xbJewelryWeight">
+                        Weight: <t t-esc="xbJewelryWeight"/>
+                        <t t-if="xbJewelry.metal"> · <t t-esc="xbJewelry.metal"/></t>
+                    </div>
+                    <div t-elif="xbJewelry.metal"><t t-esc="xbJewelry.metal"/></div>
+                    <div t-if="xbJewelry.spec">Agreed: <t t-esc="xbJewelry.spec"/></div>
+                </div>
+                <!-- The terms the customer signed on screen, on the paper they
+                     take with them: a custody receipt nobody can read later is
+                     not a receipt. -->
+                <div t-if="xbJewelry.terms" class="xb-jewelry-terms"
+                     style="font-size:10px;opacity:.85;margin-top:4px;">
+                    <t t-esc="xbJewelry.terms"/>
+                </div>
+                <div t-if="xbJewelry.signedBy" style="font-size:11px;margin-top:4px;">
+                    Signed by: <t t-esc="xbJewelry.signedBy"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>
