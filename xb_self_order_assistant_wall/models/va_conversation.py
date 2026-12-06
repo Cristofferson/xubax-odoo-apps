@@ -106,8 +106,18 @@ class XbVaConversation(models.Model):
             self.sudo().write({"presence": "wall", "wall_screen_id": config._xb_showroom_kiosk_screen().id})
             ui["actions"].append({"type": "voice_away", "on": True})
             return ("%s Tú también te pasaste a la pantalla grande: ahora el cliente te ve y te oye desde ahí. "
-                    "Dile que voltee a verte en la pantalla grande." % (result.get("message") or ""))
-        return "%s Dile al cliente que voltee a la pantalla grande." % (result.get("message") or "")
+                    "Dile que voltee a verte en la pantalla grande, %s." % (result.get("message") or "", self._xb_va_wall_where()))
+        return "%s Dile al cliente que voltee a la pantalla grande, %s." % (
+            result.get("message") or "", self._xb_va_wall_where())
+
+    def _xb_va_wall_where(self):
+        """Where the customer has to look, from where they stand in front of the kiosk."""
+        return {
+            "left": "que está a su izquierda",
+            "right": "que está a su derecha",
+            "front": "que está detrás de él (a su espalda)",
+            "behind": "que está detrás del kiosco, enfrente de él",
+        }.get(self.config_id.sudo().xb_va_wall_side or "right")
 
     def _xb_va_tool_regresar_al_kiosco(self, args, ui):
         self.sudo().presence = "kiosk"

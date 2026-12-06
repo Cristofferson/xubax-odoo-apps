@@ -289,7 +289,7 @@ Everything the agent needs, resolved server-side:
              "role": "door_counter", "hardware": "depth_cam",
              "config": {"line": [[0, 540], [1920, 540]], "camera": 0}},
   "door":   {"id": 7, "name": "North Entrance", "counts_visitors": true},
-  "store":  {"id": 3, "name": "Anello Morelia", "tz": "America/Mexico_City",
+  "store":  {"id": 3, "name": "Boutique Centro", "tz": "America/Mexico_City",
              "capture_enabled": true, "exclude_staff": true,
              "staff_match_threshold": 0.55, "heartbeat_interval_s": 60}
 }

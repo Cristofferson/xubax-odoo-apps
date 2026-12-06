@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Showroom Wall',
-    'version': '19.0.1.29.1',
+    'version': '19.0.1.29.2',
     'category': 'Website/eCommerce',
     'summary': 'Send any product from your own web catalog to the showroom '
                'videowall from a tablet, in one tap.',
@@ -49,7 +49,7 @@ Highlights
     'author': 'XUBAX',
     'website': 'https://www.xubax.com',
     'license': 'OPL-1',
-    'images': ['static/description/banner.png'],
+    "images": ["static/description/banner.png"],
     'price': 149.0,
     'currency': 'USD',
     'depends': ['website_sale'],

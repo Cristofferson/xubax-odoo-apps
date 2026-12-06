@@ -1,6 +1,30 @@
 Changelog
 =========
 
+19.0.1.5.2 (2026-09)
+--------------------
+The post counters on a plan did nothing.
+
+* The Posts, Approved and Pushed counters at the top of a plan were drawn as
+  disabled buttons, so a click went nowhere and the generated posts could
+  only be found in the Posts tab. They now open the plan's posts as a list:
+  all of them, only the approved ones, or only the pushed / posted ones.
+
+19.0.1.5.1 (2026-08)
+--------------------
+The reviewer was never told the plan was ready.
+
+* A plan made by hand now takes its reviewer from the brand. Only the
+  autopilot used to carry it over, so every plan created by hand was born
+  without one and the "your plan is ready" activity was silently never
+  scheduled. The reviewer is still editable plan by plan.
+* The brand's reviewer is no longer hidden behind the autopilot switch — with
+  the autopilot off there was no way to name one at all. It has its own
+  Review section now.
+* The month in that activity is written in the reader's language. It came
+  from ``strftime``, which names it in the server's locale, so a Spanish
+  sentence announced the plan for "September 2026".
+
 19.0.1.5.0 (2026-08)
 --------------------
 Usability release. The features were all there; finding and following them was
@@ -16,6 +40,14 @@ the problem.
   the plan's accounts and campaign, it can be approved straight from draft,
   and regenerating the month no longer deletes it — only what the AI itself
   wrote is cleared.
+* **Fixed a bug that could be paid for over and over.** The generation cron
+  called ``registry.in_test_mode()``, which no longer exists in Odoo 19 — and
+  because the AttributeError fired *after* the AI had answered, every tick
+  bought a response, threw it away with the rollback, left the job queued, and
+  bought it again two minutes later. Jobs are now claimed durably before
+  anything is spent, so a crash leaves the work visibly abandoned instead of
+  replaying it; *Retry Failed* picks those up, and the plan says so rather
+  than sitting on *Generating* for good.
 * Two fields nobody could interpret now say what they are: *Inferred Trends*
   is *Angle the AI Leaned On*, and *Split Per Network* is *Different Text Per
   Network*, both with help explaining when they matter.

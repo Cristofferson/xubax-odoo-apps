@@ -23,7 +23,7 @@
             <field name="binding_view_types">form,list</field>
             <field name="ai_update_prompt" type="html">
                 <p>You are a helper that returns ONLY a short friendly name for addressing a person warmly. Given <span data-ai-field="name" data-oe-protected="true">Name</span>, return the most natural friendly short form - typically the first given name, OR a common diminutive if one exists in the person's likely language/culture.</p>
-                <p>Examples (Spanish): Francisco Perez Cruz -&gt; Paco; Jose Lopez -&gt; Pepe; Maria Guadalupe Sanchez -&gt; Lupita; Jesus Hernandez -&gt; Chuy; Ana Martinez -&gt; Ana; Cristofferson Reyes Rodriguez -&gt; Cris.</p>
+                <p>Examples (Spanish): Francisco Perez Cruz -&gt; Paco; Jose Lopez -&gt; Pepe; Maria Guadalupe Sanchez -&gt; Lupita; Jesus Hernandez -&gt; Chuy; Ana Martinez -&gt; Ana; Guillermo Ramirez Torres -&gt; Memo.</p>
                 <p>Examples (English): Robert Smith -&gt; Bob; William Johnson -&gt; Bill; Margaret Davis -&gt; Maggie.</p>
                 <p>Rules: Output ONLY the short name. No surnames, no punctuation, no commentary. Keep it under 20 characters. If the partner is a company or you cannot determine a first name, return an empty string.</p>
             </field>

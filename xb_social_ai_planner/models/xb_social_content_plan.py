@@ -7,6 +7,7 @@ import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 
 class XbSocialContentPlan(models.Model):
@@ -54,7 +55,9 @@ class XbSocialContentPlan(models.Model):
     created_by_autopilot = fields.Boolean(readonly=True, copy=False)
     review_user_id = fields.Many2one(
         "res.users", string="Reviewer", copy=False,
-        help="Gets an activity to review the plan once the AI is done.",
+        compute="_compute_review_user_id", store=True, readonly=False,
+        help="Gets an activity to review the plan once the AI is done. "
+             "Taken from the brand, and editable per plan.",
     )
     target_post_count = fields.Integer(
         string="Target Posts", compute="_compute_target_post_count",
@@ -91,6 +94,10 @@ class XbSocialContentPlan(models.Model):
         string="Queued Jobs", compute="_compute_progress")
     jobs_failed = fields.Integer(
         string="Failed Jobs", compute="_compute_progress")
+    jobs_stale = fields.Integer(
+        string="Abandoned Jobs", compute="_compute_progress",
+        help="Jobs left mid-flight by a worker that died. Without this the "
+             "plan would sit on 'Generating' for good.")
     copy_done_count = fields.Integer(
         string="Texts Written", compute="_compute_progress")
     image_done_count = fields.Integer(
@@ -116,6 +123,17 @@ class XbSocialContentPlan(models.Model):
     def _compute_target_post_count(self):
         for plan in self:
             plan.target_post_count = max(1, (plan.posts_per_week or 3)) * 4
+
+    @api.depends("brand_profile_id")
+    def _compute_review_user_id(self):
+        """Carry the brand's reviewer over to the plan.
+
+        Only the autopilot used to do it, so every plan made by hand was born
+        without a reviewer and nobody was ever told it was ready. Falls back to
+        whoever is already set, so picking a reviewer by hand survives."""
+        for plan in self:
+            plan.review_user_id = (
+                plan.brand_profile_id.autopilot_user_id or plan.review_user_id)
 
     @api.depends("brand_profile_id", "use_performance_feedback")
     def _compute_performance_preview(self):
@@ -169,6 +187,11 @@ class XbSocialContentPlan(models.Model):
             plan.jobs_pending = len(jobs.filtered(
                 lambda j: j.state in ("queued", "running")))
             plan.jobs_failed = len(jobs.filtered(lambda j: j.state == "failed"))
+            cutoff = fields.Datetime.now() - timedelta(
+                minutes=self._STALE_RUNNING_MINUTES)
+            plan.jobs_stale = len(jobs.filtered(
+                lambda j: j.state == "running" and j.started_at
+                and j.started_at < cutoff))
             plan.copy_done_count = len(items.filtered(lambda i: i.message))
             plan.image_done_count = len(
                 items.filtered(lambda i: i.generated_image_ids))
@@ -456,11 +479,22 @@ class XbSocialContentPlan(models.Model):
         if not self.review_user_id or self.activity_ids.filtered(
                 lambda a: a.user_id == self.review_user_id):
             return
+        # The reviewer reads this, not whoever triggered the generation — and
+        # the cron triggers most of them as OdooBot anyway.
+        self.with_context(
+            lang=self.review_user_id.lang or self.env.lang
+        )._schedule_review_activity()
+
+    def _schedule_review_activity(self):
+        self.ensure_one()
         failed = len(self.generation_job_ids.filtered(
             lambda j: j.state == "failed"))
         note = _(
             "The AI plan for %(month)s is ready: %(count)s posts to review "
-            "and approve.", month=self.plan_date.strftime("%B %Y"),
+            "and approve.",
+            # strftime would name the month in the server's locale — English —
+            # inside an otherwise translated sentence.
+            month=format_date(self.env, self.plan_date, date_format="MMMM y"),
             count=len(self.item_ids))
         if failed:
             note += " " + _("%s generation job(s) failed.") % failed
@@ -516,10 +550,18 @@ class XbSocialContentPlan(models.Model):
         )
         return self._notify(message, "info" if left else "success")
 
+    # A job still 'running' after this long was abandoned by a worker that
+    # died mid-flight; nothing here takes minutes.
+    _STALE_RUNNING_MINUTES = 30
+
     def action_retry_failed(self):
-        """Put every failed job back in the queue and unstick its post."""
+        """Put every failed — or abandoned — job back in the queue."""
         self.ensure_one()
-        failed = self.generation_job_ids.filtered(lambda j: j.state == "failed")
+        cutoff = fields.Datetime.now() - timedelta(
+            minutes=self._STALE_RUNNING_MINUTES)
+        failed = self.generation_job_ids.filtered(
+            lambda j: j.state == "failed" or (
+                j.state == "running" and j.started_at and j.started_at < cutoff))
         if not failed:
             raise UserError(_("No failed job to retry."))
         failed.action_requeue()
@@ -558,6 +600,27 @@ class XbSocialContentPlan(models.Model):
             "initial_date": fields.Datetime.to_string(
                 datetime.combine(self.plan_date, datetime.min.time())),
         }
+        return action
+
+    def action_view_items(self):
+        """Open this plan's posts as a list, from the Posts / Approved / Pushed
+        stat buttons. The button passes ``xb_item_states`` in its context to
+        narrow the list to those states; without it every post is shown."""
+        self.ensure_one()
+        states = self.env.context.get("xb_item_states")
+        domain = [("plan_id", "=", self.id)]
+        if states:
+            domain.append(("state", "in", states))
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "xb_social_ai_planner.action_xb_social_plan_item")
+        action.update({
+            "name": _("Posts — %s") % self.display_name,
+            "domain": domain,
+            "view_mode": "list,kanban,form,calendar",
+            "views": [(False, "list"), (False, "kanban"), (False, "form"),
+                      (False, "calendar")],
+            "context": {"default_plan_id": self.id},
+        })
         return action
 
     def action_open_native_calendar(self):

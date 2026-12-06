@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Xibo Connector — POS Videowall Showcase',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.1.2',
     'category': 'Marketing/Digital Signage',
     'summary': 'Idle videowall content: rotating online-catalog gallery + QR to the web store, driven from the POS.',
     'description': """
@@ -33,6 +33,7 @@ the eCommerce (Website Sale) app.
         'views/res_config_settings_views.xml',
     ],
     'pre_init_hook': 'pre_init_showcase_schema',
+    "images": ["static/description/banner.png"],
     'installable': True,
     'application': False,
     'auto_install': False,

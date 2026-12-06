@@ -1,21 +1,42 @@
-/* XUBAX - the kiosk's virtual seller, small on the videowall. */
+/* XUBAX - the kiosk's virtual seller, small on the videowall. Sizes go by the wall's HEIGHT (one
+   screen tall), not its width: on a wall of three screens the width is three screens. */
 #xbva-pip {
-    position: fixed; right: 3vw; bottom: 4vh; z-index: 9999; width: 21vw; max-width: 460px;
-    border-radius: 18px; overflow: hidden; background: #111; color: #fff;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(20px);
+    position: fixed; left: 70vw; top: 7vh; z-index: 9999; width: 42vh;
+    border-radius: 2.2vh; overflow: hidden; background: #fbf8f3; color: #1f1f1e;
+    box-shadow: 0 1.2vh 4vh rgba(0, 0, 0, .28); opacity: 0; transform: translateY(2vh);
     transition: opacity .5s, transform .5s; font-family: system-ui, "Segoe UI", Roboto, sans-serif;
 }
 #xbva-pip.on { opacity: 1; transform: none; }
-#xbva-pip .xbva-media { position: relative; width: 100%; padding-top: 125%; background: #222; }
+#xbva-pip .xbva-media { position: relative; width: 100%; padding-top: 112%; background: #e9e1d4; overflow: hidden; }
 #xbva-pip .xbva-media img, #xbva-pip .xbva-media video {
-    position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%;
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%;
+    /* closer: from the head to the waist, as at the counter */
+    -webkit-transform: scale(1.45); transform: scale(1.45); -webkit-transform-origin: 50% 28%; transform-origin: 50% 28%;
 }
 #xbva-pip .xbva-talk { opacity: 0; transition: opacity .25s; }
 #xbva-pip.talking .xbva-talk { opacity: 1; }
 #xbva-pip.talking .xbva-still { animation: xbva-glow .6s ease-in-out infinite alternate; }
 @keyframes xbva-glow { from { filter: brightness(1); } to { filter: brightness(1.07); } }
-#xbva-pip .xbva-name { position: absolute; left: 12px; top: 10px; font-weight: 700; font-size: 1.15vw;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
-#xbva-pip .xbva-sub { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 12px;
-    font-size: 1.05vw; line-height: 1.35; max-height: 45%; overflow: hidden;
-    background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .75) 40%); }
+#xbva-pip .xbva-name { position: absolute; left: 1.4vh; top: 1.2vh; font-weight: 600; font-size: 2.4vh; color: #fff;
+    text-shadow: 0 .1vh .8vh rgba(0, 0, 0, .7); }
+/* Subtitles under her, not over her face: dark letters on cream, up to five lines. */
+#xbva-pip .xbva-sub { padding: 1.6vh 2vh 1.8vh; font-size: 3vh; line-height: 1.3; height: 21vh; overflow: hidden;
+    box-sizing: border-box; }
+/* Walking in from the kiosk's side: a bigger figure that crosses to her corner, step by step. */
+.xbva-walker { position: fixed; bottom: 2vh; z-index: 9998; height: 62vh; display: none; pointer-events: none;
+    -webkit-filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .4)); filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .4));
+    border-radius: 18px; }
+.xbva-walker.from-left, .xbva-walker.from-right { display: block; }
+.xbva-walker.from-left { left: -40vw; }
+.xbva-walker.from-right { right: -40vw; }
+.xbva-walker.mirror { -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+.xbva-walker.go { -webkit-animation: xbva-bob .75s ease-in-out infinite; animation: xbva-bob .75s ease-in-out infinite; }
+.xbva-walker.from-left.go { -webkit-transition: left 6s linear, opacity .5s 5.6s; transition: left 6s linear, opacity .5s 5.6s;
+    opacity: 0; }
+.xbva-walker.from-right.go { -webkit-transition: right 6s linear, opacity .5s 5.6s; transition: right 6s linear, opacity .5s 5.6s;
+    opacity: 0; }
+@-webkit-keyframes xbva-bob { 50% { margin-bottom: 1vh; } }
+@keyframes xbva-bob { 50% { margin-bottom: 1vh; } }
+.xbva-walker.from-below { display: block; bottom: -70vh; }
+.xbva-walker.from-below.go { -webkit-transition: bottom 6s ease-out, opacity .5s 5.6s; transition: bottom 6s ease-out, opacity .5s 5.6s;
+    opacity: 0; }

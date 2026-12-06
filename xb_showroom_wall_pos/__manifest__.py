@@ -35,6 +35,7 @@ piece in large on the showroom wall straight from the register:
             'xb_showroom_wall_pos/static/src/pos/*',
         ],
     },
+    "images": ["static/description/banner.png"],
     'installable': True,
     'auto_install': True,
     'application': False,

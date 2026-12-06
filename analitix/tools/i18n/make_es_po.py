@@ -138,7 +138,7 @@ TRANSLATIONS = {
     "Why it is paused…": "Por qué está pausada…",
     "Anything the next implementer should know about this site…":
         "Lo que el siguiente implementador deba saber de este sitio…",
-    "e.g. Anello Morelia Centro": "p. ej. Anello Morelia Centro",
+    "e.g. Boutique Centro": "p. ej. Boutique Centro",
     "e.g. MOR-01": "p. ej. MOR-01",
 
     # ---- door ------------------------------------------------------

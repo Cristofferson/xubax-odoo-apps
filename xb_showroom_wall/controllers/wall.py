@@ -246,9 +246,6 @@ def _grade_facts(env, name):
         facts.append((labels['clarity'], clarity.group(1)))
     if cut and cut[0].upper() in _CUTS:
         facts.append((labels['cut'], _CUTS[cut[0].upper()]))
-    if facts:
-        # Every diamond the shop sets comes with its ICERT certificate.
-        facts.append((labels['certificate'], 'ICERT'))
     return facts
 
 

@@ -35,3 +35,11 @@ class TestSellerWall(SelfOrderCommonTest):
         self.assertEqual(sent["template_id"], product.id)
         self.assertEqual(sent["mode"], "compare")
         self.assertEqual(sent["access_token"], self.pos_config.access_token)
+
+    def test_wall_side_tells_where_to_look(self):
+        """The seller tells the customer which way the wall is, as seen from the kiosk."""
+        conv = self.env["xb.va.conversation"].create({"config_id": self.pos_config.id})
+        self.pos_config.xb_va_wall_side = "left"
+        self.assertIn("izquierda", conv._xb_va_wall_where())
+        self.pos_config.xb_va_wall_side = "behind"
+        self.assertIn("detrás del kiosco", conv._xb_va_wall_where())

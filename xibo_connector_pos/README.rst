@@ -245,5 +245,5 @@ Support
 Credits
 =======
 
-* Author: Cristofferson Reyes Rodriguez (XUBAX)
+* Author: XUBAX
 * License: OPL-1

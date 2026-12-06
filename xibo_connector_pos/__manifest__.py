@@ -285,7 +285,7 @@ Changelog
             'xibo_connector_pos/static/src/**/*',
         ],
     },
-    'images': ['static/description/banner.png'],
+    "images": ["static/description/banner.png"],
     'installable': True,
     'application': False,
     'auto_install': False,

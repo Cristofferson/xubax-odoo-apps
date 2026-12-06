@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-12 23:36+0000\n"
-"PO-Revision-Date: 2026-08-12 23:36+0000\n"
+"POT-Creation-Date: 2026-08-13 16:36+0000\n"
+"PO-Revision-Date: 2026-08-13 16:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -185,7 +185,7 @@ msgstr ""
 #. module: xb_social_ai_planner
 #: model_terms:ir.ui.view,arch_db:xb_social_ai_planner.xb_social_content_plan_view_form
 msgid ""
-"<b>Some AI jobs failed.</b>\n"
+"<b>Some AI jobs failed or were left mid-flight.</b>\n"
 "                        Use <b>Retry Failed</b> above, or open the AI Activity\n"
 "                        tab to read the error."
 msgstr ""
@@ -436,6 +436,11 @@ msgstr ""
 #: model:ir.model.fields,help:xb_social_ai_planner.field_res_company__xb_social_ai_image_api_key
 #: model:ir.model.fields,help:xb_social_ai_planner.field_res_config_settings__xb_social_ai_image_api_key
 msgid "API key for the image-generation provider (optional)."
+msgstr ""
+
+#. module: xb_social_ai_planner
+#: model:ir.model.fields,field_description:xb_social_ai_planner.field_xb_social_content_plan__jobs_stale
+msgid "Abandoned Jobs"
 msgstr ""
 
 #. module: xb_social_ai_planner
@@ -1260,8 +1265,8 @@ msgstr ""
 msgid ""
 "From that day of the month onwards, next month's plan is\n"
 "                                generated automatically using the default accounts, and\n"
-"                                the person above gets an activity to review and approve\n"
-"                                it. Nothing is published without approval."
+"                                the reviewer named above gets an activity to review and\n"
+"                                approve it. Nothing is published without approval."
 msgstr ""
 
 #. module: xb_social_ai_planner
@@ -1359,7 +1364,9 @@ msgstr ""
 
 #. module: xb_social_ai_planner
 #: model:ir.model.fields,help:xb_social_ai_planner.field_xb_social_content_plan__review_user_id
-msgid "Gets an activity to review the plan once the AI is done."
+msgid ""
+"Gets an activity to review the plan once the AI is done. Taken from the "
+"brand, and editable per plan."
 msgstr ""
 
 #. module: xb_social_ai_planner
@@ -1704,6 +1711,13 @@ msgstr ""
 #. module: xb_social_ai_planner
 #: model:ir.model.fields,field_description:xb_social_ai_planner.field_xb_social_generation_job__job_type
 msgid "Job Type"
+msgstr ""
+
+#. module: xb_social_ai_planner
+#: model:ir.model.fields,help:xb_social_ai_planner.field_xb_social_content_plan__jobs_stale
+msgid ""
+"Jobs left mid-flight by a worker that died. Without this the plan would sit "
+"on 'Generating' for good."
 msgstr ""
 
 #. module: xb_social_ai_planner
@@ -2118,11 +2132,6 @@ msgstr ""
 #. module: xb_social_ai_planner
 #: model_terms:ir.actions.act_window,help:xb_social_ai_planner.action_xb_social_plan_item
 msgid "Nothing scheduled yet"
-msgstr ""
-
-#. module: xb_social_ai_planner
-#: model:ir.model.fields,field_description:xb_social_ai_planner.field_xb_social_brand_profile__autopilot_user_id
-msgid "Notify"
 msgstr ""
 
 #. module: xb_social_ai_planner
@@ -2696,12 +2705,18 @@ msgid "Retry Failed"
 msgstr ""
 
 #. module: xb_social_ai_planner
+#: model_terms:ir.ui.view,arch_db:xb_social_ai_planner.xb_social_brand_profile_view_form
+msgid "Review"
+msgstr ""
+
+#. module: xb_social_ai_planner
 #. odoo-python
 #: code:addons/xb_social_ai_planner/models/xb_social_content_plan.py:0
 msgid "Review the AI content plan"
 msgstr ""
 
 #. module: xb_social_ai_planner
+#: model:ir.model.fields,field_description:xb_social_ai_planner.field_xb_social_brand_profile__autopilot_user_id
 #: model:ir.model.fields,field_description:xb_social_ai_planner.field_xb_social_content_plan__review_user_id
 msgid "Reviewer"
 msgstr ""
@@ -3434,7 +3449,17 @@ msgstr ""
 
 #. module: xb_social_ai_planner
 #: model:ir.model.fields,help:xb_social_ai_planner.field_xb_social_brand_profile__autopilot_user_id
-msgid "Who gets the review activity once the plan is generated."
+msgid ""
+"Who gets the review activity once a plan of this brand is generated — the "
+"ones you create by hand too, not just the autopilot's."
+msgstr ""
+
+#. module: xb_social_ai_planner
+#: model_terms:ir.ui.view,arch_db:xb_social_ai_planner.xb_social_brand_profile_view_form
+msgid ""
+"Whoever is named here gets an activity to\n"
+"                                        review and approve every plan of this brand,\n"
+"                                        whether the autopilot made it or you did."
 msgstr ""
 
 #. module: xb_social_ai_planner
@@ -3563,4 +3588,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/xb_social_ai_planner/models/xb_social_brand_profile.py:0
 msgid "the user's language"
+msgstr ""
+
+#. module: xb_social_ai_planner
+#. odoo-python
+#: code:addons/xb_social_ai_planner/models/xb_social_content_plan.py:0
+msgid "Posts — %s"
 msgstr ""

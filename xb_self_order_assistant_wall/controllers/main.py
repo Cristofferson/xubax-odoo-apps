@@ -6,7 +6,14 @@ from odoo.http import request
 
 import hmac
 
+from odoo.addons.xb_showroom_wall.controllers import wall as _wall
 from odoo.addons.xb_showroom_wall.controllers.wall import ShowroomWall, _screen, _tap_token, _tap_write
+
+# A change to the seller's files changes the wall's version, so the players reload by themselves.
+for _name in ("xb_self_order_assistant_wall/static/src/wall/seller.css",
+              "xb_self_order_assistant_wall/static/src/wall/seller.js"):
+    if _name not in _wall.STAMP_FILES:
+        _wall.STAMP_FILES.append(_name)
 
 # The seller stays on the wall while the conversation goes on; it leaves after this much silence.
 STAY_MINUTES = 3
@@ -59,6 +66,11 @@ class XbVaShowroomWall(ShowroomWall):
             "full": avatar.image_full and "/xb-va/w/%s/avatar/image_full?unique=%s" % (token, stamp) or False,
             "idle": avatar.video_idle and "/xb-va/w/%s/avatar/video_idle?unique=%s" % (token, stamp) or False,
             "talk": avatar.video_talk and "/xb-va/w/%s/avatar/video_talk?unique=%s" % (token, stamp) or False,
+            # WebM first: the wall player may have no MP4 decoder
+            "idle_webm": avatar.xb_wall_video_idle and "/xb-va/w/%s/avatar/xb_wall_video_idle?unique=%s" % (token, stamp) or False,
+            "talk_webm": avatar.xb_wall_video_talk and "/xb-va/w/%s/avatar/xb_wall_video_talk?unique=%s" % (token, stamp) or False,
+            "walk": avatar.image_walk and "/xb-va/w/%s/avatar/image_walk?unique=%s" % (token, stamp) or False,
+            "side": config.xb_va_wall_side or "right",
             "text": conv.wall_text or "",
             "seq": conv.wall_seq,
             "audio": conv.wall_audio_id and "/xb-va/w/%s/voice/%s.mp3" % (token, conv.wall_audio_id.id) or False,
@@ -68,11 +80,14 @@ class XbVaShowroomWall(ShowroomWall):
     def xb_va_wall_avatar(self, token, field, **kw):
         screen, conv = self._xb_va_wall_conv(token)
         avatar = conv.config_id.xb_va_avatar_id.sudo() if conv else False
-        if not avatar or field not in ("image", "image_full", "video_idle", "video_talk") or not avatar[field]:
+        if not avatar or field not in ("image", "image_full", "image_walk", "video_idle", "video_talk",
+                                             "xb_wall_video_idle", "xb_wall_video_talk") or not avatar[field]:
             raise request.not_found()
         stream = request.env["ir.binary"]._get_stream_from(avatar, field)
         if field.startswith("video"):
             stream.mimetype = "video/mp4"
+        elif field.startswith("xb_wall_video"):
+            stream.mimetype = "video/webm"
         return stream.get_response(max_age=86400)
 
     @http.route("/xb-va/w/<string:token>/voice/<int:att_id>.mp3", type="http", auth="public", methods=["GET"])

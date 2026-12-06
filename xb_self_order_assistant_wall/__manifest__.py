@@ -14,10 +14,11 @@ Installs by itself when both apps are present.
     "website": "https://www.xubax.com",
     "support": "soporte@xubax.com",
     "category": "Point of Sale",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.2.2",
     "license": "OPL-1",
     "depends": ["xb_self_order_assistant", "xb_showroom_wall_self_order"],
     "data": ["views/res_config_settings_views.xml"],
+    "images": ["static/description/banner.png"],
     "installable": True,
     "auto_install": True,
 }

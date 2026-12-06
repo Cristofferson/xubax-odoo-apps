@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 13:57+0000\n"
-"PO-Revision-Date: 2026-10-19 13:57+0000\n"
+"POT-Creation-Date: 2026-10-19 21:02+0000\n"
+"PO-Revision-Date: 2026-10-19 21:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -17,6 +17,23 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: xb_self_order_assistant_wall
+#: model:ir.model.fields,help:xb_self_order_assistant_wall.field_pos_config__xb_va_wall_side
+#: model:ir.model.fields,help:xb_self_order_assistant_wall.field_res_config_settings__pos_xb_va_wall_side
+msgid ""
+"As the customer standing in front of the kiosk sees it: the seller walks off"
+" the kiosk screen that way, comes into the wall from that side and tells the"
+" customer where to look."
+msgstr ""
+"Como lo ve el cliente parado frente al kiosco: la vendedora sale caminando "
+"de la pantalla del kiosco hacia ese lado, entra al muro por ahí y le dice al"
+" cliente hacia dónde voltear."
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields.selection,name:xb_self_order_assistant_wall.selection__pos_config__xb_va_wall_side__behind
+msgid "Behind the kiosk"
+msgstr "Detrás del kiosco"
+
+#. module: xb_self_order_assistant_wall
 #: model:ir.model,name:xb_self_order_assistant_wall.model_res_config_settings
 msgid "Config Settings"
 msgstr "Ajustes de configuración"
@@ -24,6 +41,7 @@ msgstr "Ajustes de configuración"
 #. module: xb_self_order_assistant_wall
 #: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_pos_config__display_name
 #: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_xb_va_avatar__display_name
 #: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_xb_va_conversation__display_name
 msgid "Display Name"
 msgstr "Nombre mostrado"
@@ -36,9 +54,15 @@ msgstr "Se pasa al muro"
 #. module: xb_self_order_assistant_wall
 #: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_pos_config__id
 #: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_res_config_settings__id
+#: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_xb_va_avatar__id
 #: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_xb_va_conversation__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields.selection,name:xb_self_order_assistant_wall.selection__pos_config__xb_va_wall_side__front
+msgid "In front of the kiosk (behind the customer)"
+msgstr "Delante del kiosco (a espaldas del cliente)"
 
 #. module: xb_self_order_assistant_wall
 #: model:ir.model,name:xb_self_order_assistant_wall.model_pos_config
@@ -61,6 +85,16 @@ msgstr "La muestra en el muro sola"
 #: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_res_config_settings__pos_xb_va_follow_wall
 msgid "The seller goes to the wall"
 msgstr "El vendedor se pasa al muro"
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields.selection,name:xb_self_order_assistant_wall.selection__pos_config__xb_va_wall_side__left
+msgid "To the left of the kiosk"
+msgstr "A la izquierda del kiosco"
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields.selection,name:xb_self_order_assistant_wall.selection__pos_config__xb_va_wall_side__right
+msgid "To the right of the kiosk"
+msgstr "A la derecha del kiosco"
 
 #. module: xb_self_order_assistant_wall
 #: model_terms:ir.ui.view,arch_db:xb_self_order_assistant_wall.res_config_settings_view_form_xb_va_wall
@@ -115,3 +149,43 @@ msgstr ""
 "Cuando el vendedor manda una pieza al muro, él también aparece en pequeño en"
 " el muro, con sus subtítulos, y su voz sale por las bocinas del muro (el "
 "kiosco se queda callado)."
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_pos_config__xb_va_wall_side
+#: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_res_config_settings__pos_xb_va_wall_side
+#: model_terms:ir.ui.view,arch_db:xb_self_order_assistant_wall.res_config_settings_view_form_xb_va_wall
+msgid "Where the wall is"
+msgstr "Dónde está el muro"
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model,name:xb_self_order_assistant_wall.model_xb_va_avatar
+msgid "Virtual seller avatar"
+msgstr "Avatar del vendedor virtual"
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_xb_va_avatar__xb_wall_video_idle
+msgid "Wall video: listening"
+msgstr "Video del muro: escuchando"
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields,field_description:xb_self_order_assistant_wall.field_xb_va_avatar__xb_wall_video_talk
+msgid "Wall video: talking"
+msgstr "Video del muro: hablando"
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields,help:xb_self_order_assistant_wall.field_xb_va_avatar__xb_wall_video_idle
+msgid ""
+"WebM copy of the listening video, for wall players without MP4. Made by "
+"itself when the video changes."
+msgstr ""
+"Copia WebM del video escuchando, para reproductores del muro que no abren "
+"MP4. Se hace sola cuando cambia el video."
+
+#. module: xb_self_order_assistant_wall
+#: model:ir.model.fields,help:xb_self_order_assistant_wall.field_xb_va_avatar__xb_wall_video_talk
+msgid ""
+"WebM copy of the talking video, for wall players without MP4. Made by itself"
+" when the video changes."
+msgstr ""
+"Copia WebM del video hablando, para reproductores del muro que no abren MP4."
+" Se hace sola cuando cambia el video."

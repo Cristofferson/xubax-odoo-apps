@@ -76,7 +76,7 @@ AI video (v2) plugs in through the same pluggable media layer.
     "website": "https://www.xubax.com",
     "support": "soporte@xubax.com",
     "category": "Marketing/Social Marketing",
-    "version": "19.0.1.5.0",
+    "version": "19.0.1.5.2",
     "license": "OPL-1",
     "depends": [
         "social",
@@ -111,10 +111,7 @@ AI video (v2) plugs in through the same pluggable media layer.
             "xb_social_ai_planner/static/src/xml/plan_autorefresh.xml",
         ],
     },
-    "images": [
-        "static/description/banner.png",
-        "static/description/icon.png",
-    ],
+    "images": ["static/description/banner.png"],
     "application": False,
     "installable": True,
     "auto_install": False,

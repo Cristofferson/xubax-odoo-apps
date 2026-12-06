@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Xibo Connector',
-    'version': '19.0.1.6.6',
+    'version': '19.0.1.6.7',
     'category': 'Marketing/Digital Signage',
     'summary': 'Manage Xibo CMS digital signage from Odoo: displays, media, datasets, layouts, broadcasts.',
 
@@ -143,9 +143,7 @@ Changelog
         'wizards/xibo_media_upload_wizard_views.xml',
         'wizards/xibo_quick_display_wizard_views.xml',
     ],
-    'images': [
-        'static/description/banner.png',
-    ],
+    "images": ["static/description/banner.png"],
     'installable': True,
     'application': True,
     'auto_install': False,

@@ -23,4 +23,5 @@ apps are present.
     },
     "installable": True,
     "auto_install": True,
+    "images": ["static/description/banner.png"],
 }

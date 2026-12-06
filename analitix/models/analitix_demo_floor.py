@@ -150,7 +150,7 @@ class AnalitixStore(models.Model):
         # Displays, with real products on them where the demo database has any.
         # Without the products the attention figures cannot be crossed against
         # sales, which is the whole point of the feature.
-        products = self.env["product.product"].sudo().search(
+        products = self.env["product.template"].sudo().search(
             [("available_in_pos", "=", True)], limit=6)
         showcases = [
             ("Window Showcase", zones[0], 8),

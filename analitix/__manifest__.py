@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Analitix — Physical Store Intelligence",
-    "version": "19.0.13.0.1",
+    "version": "19.0.13.0.2",
     "category": "Point of Sale",
     "summary": "Store intelligence on Odoo: visitor counting across any number "
                "of doors, POS conversion (ATV, UPT, revenue per visitor, "
@@ -284,9 +284,7 @@ receives JSON.
     "demo": [
         "demo/analitix_demo.xml",
     ],
-    "images": [
-        "static/description/banner.png",
-    ],
+    "images": ["static/description/banner.png"],
     # One-time module licence on apps.odoo.com. Positioned at the top of the
     # Point of Sale category — the largest suites there sit at 300-500 USD and
     # none of them does this — while staying under the 500 line where a
