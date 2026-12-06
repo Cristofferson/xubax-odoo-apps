@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Odoo's «pay online» block of the invoice, in XPago's words: card or transfer, and only the pay link
-         (no QR): a button the customer clicks in the PDF. -->
     <template id="report_invoice_document_pay_qr" inherit_id="account.report_invoice_document">
-        <xpath expr="//div[@id='payment_link_qrcode']/div[@id='qrcode_image']" position="attributes">
-            <attribute name="t-if">not o._xpago_pays_online()</attribute>
+        <!-- XPago pays this invoice online: hide Odoo's QR block and show only the pay link, in one line next to the
+             totals: «Pay this invoice online by card or SPEI [Pay now]». -->
+        <xpath expr="//div[@id='payment_link_qrcode']" position="attributes">
+            <attribute name="t-if">show_link_qr and not o._xpago_pays_online()</attribute>
         </xpath>
-        <xpath expr="//div[@id='payment_link_qrcode']/div[@id='qrcode_info']" position="attributes">
-            <attribute name="t-if">portal_qr_code and not o._xpago_pays_online()</attribute>
-        </xpath>
-        <xpath expr="//div[@id='payment_link_qrcode']/div[@id='qrcode_info']" position="after">
-            <div class="d-inline lh-sm" id="xpago_qrcode_info" t-if="portal_qr_code and o._xpago_pays_online()">
-                <p class="fw-bold mb-1">PAY THIS INVOICE ONLINE</p>
-                <p class="mb-2" t-if="o._xpago_invoice_offers_transfer()">By card, or by SPEI transfer from any bank.</p>
-                <p class="mb-2" t-else="">By credit or debit card.</p>
-                <a id="xpago_pay_link" t-att-href="o._get_portal_payment_link()" target="_blank"
-                   style="display: inline-block; padding: 5px 14px; border-radius: 4px; background-color: #212529; color: #ffffff; font-weight: bold; text-decoration: none;">Pay now</a>
+        <xpath expr="//div[@id='payment_link_qrcode']" position="after">
+            <t t-set="xpago_link" t-value="show_link_qr and o._xpago_pays_online() and o._get_portal_payment_link()"/>
+            <div t-if="xpago_link" id="xpago_pay_block" class="mb-3 avoid-page-break-inside" style="display: block;">
+                <p class="mb-0">
+                    <strong>Pay this invoice online</strong>
+                    <span t-if="o._xpago_invoice_offers_transfer()">by card or SPEI</span>
+                    <span t-else="">by card</span>
+                    <a id="xpago_pay_link" t-att-href="xpago_link" target="_blank"
+                       style="display: inline-block; padding: 2px 10px; border-radius: 3px; background-color: #212529; color: #ffffff; font-weight: bold; text-decoration: none; font-size: 0.85em;">Pay now</a>
+                </p>
             </div>
         </xpath>
     </template>

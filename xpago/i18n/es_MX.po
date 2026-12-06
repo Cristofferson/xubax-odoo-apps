@@ -401,16 +401,6 @@ msgstr ""
 "terminal."
 
 #. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "By card, or by SPEI transfer from any bank."
-msgstr "Con tarjeta, o por transferencia SPEI desde cualquier banco."
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "By credit or debit card."
-msgstr "Con tarjeta de crédito o débito."
-
-#. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_domiciliation__schedule__manual
 msgid "By hand"
 msgstr "A mano"
@@ -2064,11 +2054,6 @@ msgid "PAID BY TRANSFER (SPEI)"
 msgstr "PAGADO POR TRANSFERENCIA (SPEI)"
 
 #. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "PAY THIS INVOICE ONLINE"
-msgstr "PAGA ESTA FACTURA EN LÍNEA"
-
-#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.pos_clabe_receipt
 msgid "PAYMENT BY TRANSFER (SPEI)"
 msgstr "PAGO POR TRANSFERENCIA (SPEI)"
@@ -2719,11 +2704,11 @@ msgstr ""
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
 msgid ""
-"The PDF of an invoice not yet paid carries a QR and a link to pay it online,"
+"The PDF of an invoice not yet paid carries a button to pay it online,"
 " by card or by SPEI transfer to a CLABE made for that payment. The invoice "
 "is marked paid by itself when the money arrives."
 msgstr ""
-"El PDF de una factura sin pagar lleva un QR y una liga para pagarla en "
+"El PDF de una factura sin pagar lleva un botón para pagarla en "
 "línea, con tarjeta o por transferencia SPEI a una CLABE hecha solo para ese "
 "pago. La factura se marca pagada sola cuando llega el dinero."
 
@@ -4972,3 +4957,18 @@ msgstr "/mes"
 #: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
 msgid "Lowest payment"
 msgstr "Pago más bajo"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "<strong>Pay this invoice online</strong>"
+msgstr "<strong>Paga esta factura en línea</strong>"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "by card or SPEI"
+msgstr "con tarjeta o SPEI"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "by card"
+msgstr "con tarjeta"
