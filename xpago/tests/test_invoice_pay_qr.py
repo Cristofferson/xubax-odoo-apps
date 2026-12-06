@@ -32,7 +32,7 @@ class TestInvoicePayQr(AccountPaymentCommon):
         move = self.make_invoice()
         html = self.render(move)
         self.assertIn('xpago_payment_link_qrcode', html)
-        self.assertIn('PAY THIS INVOICE ONLINE', html)
+        self.assertIn('Pay this invoice online', html)
         self.assertIn('/payment/pay?', html, "the link is Odoo's payment link of this invoice")
         self.assertIn('id="xpago_pay_link"', html, 'the pay button')
         self.assertNotIn('xpago_qrcode_image', html, 'no QR')

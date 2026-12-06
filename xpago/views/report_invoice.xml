@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- The pay link of an invoice not yet paid (Odoo 19 has its own block; 17 and 18 do not): card or transfer,
-         as a button the customer clicks in the PDF, without QR. -->
+         in one line: «Pay this invoice online by card or SPEI [Pay now]», without QR. -->
     <template id="report_invoice_document_pay_qr" inherit_id="account.report_invoice_document">
         <xpath expr="//div[@id='payment_term']" position="after">
             <t t-if="o._xpago_show_pay_qr()">
-                <div id="xpago_payment_link_qrcode" class="mt-3 mb-3 avoid-page-break-inside">
-                    <div class="d-inline lh-sm" id="xpago_qrcode_info">
-                        <p class="fw-bold mb-1">PAY THIS INVOICE ONLINE</p>
-                        <p class="mb-2" t-if="o._xpago_invoice_offers_transfer()">By card, or by SPEI transfer from any bank.</p>
-                        <p class="mb-2" t-else="">By credit or debit card.</p>
+                <div id="xpago_payment_link_qrcode" class="mt-2 mb-3 avoid-page-break-inside" style="display: block;">
+                    <p class="mb-0">
+                        <strong>Pay this invoice online</strong>
+                        <span t-if="o._xpago_invoice_offers_transfer()">by card or SPEI</span>
+                        <span t-else="">by card</span>
                         <a id="xpago_pay_link" t-att-href="o._xpago_pay_link()" target="_blank"
-                           style="display: inline-block; padding: 5px 14px; border-radius: 4px; background-color: #212529; color: #ffffff; font-weight: bold; text-decoration: none;">Pay now</a>
-                    </div>
+                           style="display: inline-block; padding: 2px 10px; border-radius: 3px; background-color: #212529; color: #ffffff; font-weight: bold; text-decoration: none; font-size: 0.85em;">Pay now</a>
+                    </p>
                 </div>
             </t>
         </xpath>
