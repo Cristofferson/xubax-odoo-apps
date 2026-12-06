@@ -16,8 +16,6 @@ access_xb_jeweler_rate_workshop,xb.jeweler.rate.workshop,xb.jeweler.rate,xb_jewe
 access_xb_jeweler_rate_manager,xb.jeweler.rate.manager,xb.jeweler.rate,xb_jewelry_service.group_jewelry_manager,crud,
 access_xb_jeweler_settlement_workshop,xb.jeweler.settlement.workshop,xb.jeweler.settlement,xb_jewelry_service.group_jewelry_workshop,r,
 access_xb_jeweler_settlement_manager,xb.jeweler.settlement.manager,xb.jeweler.settlement,xb_jewelry_service.group_jewelry_manager,crud,
-access_xb_jewelry_piece_portal,xb.jewelry.piece.portal,xb.jewelry.piece,base.group_portal,r,
-access_xb_jewelry_photo_portal,xb.jewelry.photo.portal,xb.jewelry.photo,base.group_portal,r,
 access_xb_jewelry_photo_kind_portal,xb.jewelry.photo.kind.portal,xb.jewelry.photo.kind,base.group_portal,r,
 xb_jewelry_piece_portal_rule,Jewelry piece: portal sees own pieces,xb.jewelry.piece,base.group_portal,r,"[('partner_id', 'child_of', user.partner_id.commercial_partner_id.id)]"
 xb_jewelry_photo_portal_rule,Jewelry photo: portal sees own photos,xb.jewelry.photo,base.group_portal,r,"[('piece_id.partner_id', 'child_of', user.partner_id.commercial_partner_id.id)]"

@@ -1,6 +1,6 @@
 {
     "name": "Jewelry Repairs & Workshop",
-    "version": "20.0.1.4.3",
+    "version": "20.0.1.4.4",
     "post_init_hook": "post_init_hook",
     "category": "Inventory/Repair",
     "summary": "Customer piece custody, typed intake photos, signatures, jeweler dispatch, scrap control and QC on top of Odoo Repairs",
