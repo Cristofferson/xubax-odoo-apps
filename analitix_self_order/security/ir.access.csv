@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_kiosk_session_user,analitix.kiosk.session user,analitix.kiosk.session,analitix.group_user,r,
+access_kiosk_session_manager,analitix.kiosk.session manager,analitix.kiosk.session,analitix.group_manager,rud,
+rule_kiosk_session_scope,Analitix Kiosk Session: company and store scope,analitix.kiosk.session,,crud,"['&', ('company_id', 'in', company_ids), '|', ('store_id', 'in', user.analitix_scope_store_ids.ids), ((0, '=', 1) if user.analitix_scoped else (1, '=', 1))]"
