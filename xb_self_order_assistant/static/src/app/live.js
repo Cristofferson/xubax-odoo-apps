@@ -5,6 +5,24 @@
  */
 const CALLS_URL = "https://api.openai.com/v1/realtime/calls";
 
+// While she talks, her own voice comes back through the microphone (speaker -> mic) and the live
+// model takes it as the customer interrupting her. So while she talks the microphone is held, and
+// it opens only when it hears clearly more than her echo: a person talking over her.
+const GATE_EVERY_MS = 50;
+const GATE_OVER_ECHO = 2; // the person must sound this many times louder than her echo
+const GATE_MIN_LEVEL = 0.015; // and at least this loud (quiet room noise never opens it)
+const GATE_SAMPLES = 4; // for this many samples in a row (200 ms)
+const GATE_TAIL_MS = 400; // her voice still sounds a moment after she stops
+
+function level(analyser, buf) {
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (const x of buf) {
+        sum += x * x;
+    }
+    return Math.sqrt(sum / buf.length);
+}
+
 export class XbLiveVoice {
     /**
      * @param {Object} hooks
@@ -21,6 +39,7 @@ export class XbLiveVoice {
         this.stream = null;
         this.audio = null;
         this.muted = false;
+        this.gate = null;
     }
 
     get active() {
@@ -35,7 +54,10 @@ export class XbLiveVoice {
         this.pc = pc;
         this.audio = new Audio();
         this.audio.autoplay = true;
-        pc.ontrack = (ev) => (this.audio.srcObject = ev.streams[0]);
+        pc.ontrack = (ev) => {
+            this.audio.srcObject = ev.streams[0];
+            this.gateSetup(ev.streams[0]);
+        };
         pc.onconnectionstatechange = () => {
             if (["failed", "closed", "disconnected"].includes(pc.connectionState)) {
                 this.stop();
@@ -73,6 +95,19 @@ export class XbLiveVoice {
     }
 
     /** A typed message, as if the customer had said it. */
+    /**
+     * True when what the transcription "heard" is only an echo of the shop's word list
+     * (it happens on silence or noise): it is not shown nor saved.
+     */
+    static isEcho(text, vocab) {
+        const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+        const said = norm(text);
+        if (!said || !vocab) {
+            return false;
+        }
+        return norm(vocab).includes(said) && (said.length > 25 || (said.match(/,/g) || []).length >= 2);
+    }
+
     say(text) {
         this.send({
             type: "conversation.item.create",
@@ -84,10 +119,84 @@ export class XbLiveVoice {
     /** Pauses the microphone (the seller keeps talking). */
     mute(muted) {
         this.muted = muted;
-        for (const track of this.stream ? this.stream.getAudioTracks() : []) {
-            track.enabled = !muted;
-        }
+        this.sendMic(!muted && !(this.gate && this.gate.held));
         this.hooks.onListening(!muted);
+    }
+
+    sendMic(on) {
+        for (const track of this.stream ? this.stream.getAudioTracks() : []) {
+            track.enabled = on;
+        }
+    }
+
+    /** Listens to the microphone and to her voice, apart from what goes to the model. */
+    gateSetup(voice) {
+        if (this.textMode || this.gate || !this.stream) {
+            return;
+        }
+        try {
+            const ctx = new AudioContext();
+            const tap = (stream) => {
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 1024;
+                ctx.createMediaStreamSource(stream).connect(analyser);
+                return analyser;
+            };
+            this.gate = {
+                ctx,
+                mic: tap(this.stream.clone()),
+                voice: tap(voice),
+                buf: new Float32Array(1024),
+                held: false,
+                timer: null,
+                tail: null,
+            };
+            ctx.resume();
+        } catch {
+            this.gate = null; // without it she listens as before
+        }
+    }
+
+    /** She starts talking: hold the microphone; open it if someone talks over her. */
+    gateHold() {
+        const g = this.gate;
+        if (!g || g.ctx.state !== "running") {
+            return;
+        }
+        clearTimeout(g.tail);
+        if (g.held) {
+            return;
+        }
+        g.held = true;
+        this.sendMic(false);
+        let echo = 1; // mic level per voice level: starts high and learns the real echo
+        let voiceEnv = 0;
+        let over = 0;
+        g.timer = setInterval(() => {
+            const mic = level(g.mic, g.buf);
+            voiceEnv = Math.max(level(g.voice, g.buf), voiceEnv * 0.85);
+            if (mic > Math.max(GATE_MIN_LEVEL, voiceEnv * echo * GATE_OVER_ECHO)) {
+                if (++over >= GATE_SAMPLES) {
+                    this.gateOpen(); // a person: let it through, the model stops her
+                }
+                return;
+            }
+            over = 0;
+            if (voiceEnv > 0.01) {
+                echo = Math.max(mic / voiceEnv, echo * 0.97);
+            }
+        }, GATE_EVERY_MS);
+    }
+
+    gateOpen() {
+        const g = this.gate;
+        if (!g || !g.held) {
+            return;
+        }
+        clearInterval(g.timer);
+        clearTimeout(g.tail);
+        g.held = false;
+        this.sendMic(!this.muted);
     }
 
     async onEvent(ev) {
@@ -100,10 +209,15 @@ export class XbLiveVoice {
                 }
                 break;
             case "output_audio_buffer.started":
+                this.gateHold();
                 h.onSpeaking(true);
                 break;
             case "output_audio_buffer.stopped":
             case "output_audio_buffer.cleared":
+                if (this.gate) {
+                    clearTimeout(this.gate.tail);
+                    this.gate.tail = setTimeout(() => this.gateOpen(), GATE_TAIL_MS);
+                }
                 h.onSpeaking(false);
                 break;
             case "conversation.item.input_audio_transcription.completed":
@@ -173,6 +287,12 @@ export class XbLiveVoice {
 
     stop() {
         const wasActive = this.active;
+        if (this.gate) {
+            clearInterval(this.gate.timer);
+            clearTimeout(this.gate.tail);
+            this.gate.ctx.close();
+            this.gate = null;
+        }
         if (this.dc) {
             this.dc.close();
         }

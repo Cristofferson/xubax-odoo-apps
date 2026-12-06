@@ -11,9 +11,12 @@ import { selfOrderIndex } from "@pos_self_order/app/self_order_index";
 import { XbLiveVoice } from "@xb_self_order_assistant/app/live";
 import { XbVaScanner } from "@xb_self_order_assistant/app/scan";
 import { XbVaPresence } from "@xb_self_order_assistant/app/presence";
+import { XbVaFace } from "@xb_self_order_assistant/app/face";
 
 const MAX_RECORD_MS = 15000;
 const SILENCE_MS = 1400;
+// A sentence whose voice takes longer than this is skipped (it is still written).
+const VOICE_WAIT_MS = 18000;
 // Hands-free: if nobody speaks this long after the seller listens again, the microphone closes.
 const WAIT_SPEECH_MS = 8000;
 const HIDDEN_ON = ["payment", "confirmation"];
@@ -26,6 +29,7 @@ export const xbVaActions = {};
 
 export class XbVirtualSeller extends Component {
     static template = "xb_self_order_assistant.VirtualSeller";
+    static components = { XbVaFace };
     static props = {};
 
     setup() {
@@ -46,11 +50,18 @@ export class XbVirtualSeller extends Component {
             // full = the avatar fills the screen, chat = conversation panel, mini = docked bar
             mode: "chat",
             lastCustomer: "",
+            // the sentence the voice is saying right now (the subtitle follows the voice)
+            saying: "",
             // number keypad to send the selection by WhatsApp
             pad: { open: false, digits: "", sending: false, error: "" },
             waving: false,
             // QR to take the conversation to the customer's phone
             qr: { open: false, src: "", gone: false },
+            // full screen gestures: give (hand out to the phone spot), phone (gone into it),
+            // walkout / away / walkin (to and from the wall)
+            gesture: "",
+            // the kiosk has no microphone: the customer writes, the seller still speaks
+            noMic: Boolean(this.va && this.va.no_mic),
         });
         this.prevMode = "chat";
         this.token = null;
@@ -62,9 +73,23 @@ export class XbVirtualSeller extends Component {
         // Calls to Odoo one after the other: in parallel they collide saving the same conversation.
         this.queue = Promise.resolve();
         onMounted(() => {
+            if (!this.state.noMic && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+                navigator.mediaDevices.enumerateDevices()
+                    .then((devices) => (this.state.noMic = !devices.some((d) => d.kind === "audioinput")))
+                    .catch(() => {});
+            }
             if (this.va && this.va.scan) {
                 this.scanner = new XbVaScanner((code) => this.onScan(code));
                 this.scanner.start();
+                // The seller looks up every code (reference, certificate, card...): Odoo's own
+                // "Product not found", which only knows barcodes, would contradict it.
+                this.selfOrder.xbVaHandlesScan = () => this.visible;
+                const notification = this.selfOrder.notification;
+                const notFound = String(_t("Product not found"));
+                this.selfOrder.notification = Object.assign(Object.create(notification), {
+                    add: (message, options) =>
+                        this.visible && String(message) === notFound ? () => {} : notification.add(message, options),
+                });
             }
             if (this.va && this.va.greet && this.va.greet !== "off") {
                 this.presence = new XbVaPresence((present) => this.onPresence(present));
@@ -116,7 +141,7 @@ export class XbVirtualSeller extends Component {
 
     /** Instant conversation: live voice instead of listen-think-answer. */
     get isLive() {
-        return this.va.engine === "realtime" && !!(window.RTCPeerConnection && navigator.mediaDevices);
+        return this.va.engine === "realtime" && !this.state.noMic && !!(window.RTCPeerConnection && navigator.mediaDevices);
     }
 
     // ------------------------------------------------------------ live voice
@@ -135,6 +160,9 @@ export class XbVirtualSeller extends Component {
                 },
                 onListening: (on) => (this.state.recording = on),
                 onCustomer: (text) => {
+                    if (XbLiveVoice.isEcho(text, res.vocab)) {
+                        return;
+                    }
                     this.touch();
                     this.push("customer", text);
                     this.state.lastCustomer = text;
@@ -170,10 +198,11 @@ export class XbVirtualSeller extends Component {
         if (this.away || !this.va.speak) {
             return;
         }
-        const audio = this.fetchVoice(text);
         this.voiceQueue = this.voiceQueue || [];
-        this.voiceQueue.push(audio);
+        this.voiceQueue.push({ text, audio: this.fetchVoice(text) });
         if (!this.playingQueue) {
+            // until the first sentence sounds, the subtitle waits too
+            this.state.saying = this.state.saying || "…";
             this.playQueue();
         }
     }
@@ -183,27 +212,35 @@ export class XbVirtualSeller extends Component {
         form.append("access_token", this.selfOrder.access_token);
         form.append("token", this.token || "");
         form.append("text", text);
+        // A voice that takes too long is skipped: the conversation must not wait for it.
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), VOICE_WAIT_MS);
         try {
-            const resp = await fetch(`${this.url}/speak`, { method: "POST", body: form });
+            const resp = await fetch(`${this.url}/speak`, { method: "POST", body: form, signal: abort.signal });
             const blob = await resp.blob();
             return resp.ok && blob.size ? URL.createObjectURL(blob) : null;
         } catch {
             return null;
+        } finally {
+            clearTimeout(timer);
         }
     }
 
     async playQueue() {
         this.playingQueue = true;
         const wasMuted = this.live ? this.live.muted : false;
-        if (this.live) {
-            this.live.mute(true);
-        }
-        this.state.speaking = true;
         while (this.voiceQueue && this.voiceQueue.length && this.state.open) {
-            const url = await this.voiceQueue.shift();
+            // while the voice downloads the customer can still talk; it pauses only while she speaks
+            const sentence = this.voiceQueue.shift();
+            const url = await sentence.audio;
             if (!url) {
                 continue;
             }
+            this.state.saying = sentence.text;
+            if (this.live && !this.live.muted) {
+                this.live.mute(true);
+            }
+            this.state.speaking = true;
             await new Promise((resolve) => {
                 const audio = new Audio(url);
                 this.audio = audio;
@@ -214,6 +251,7 @@ export class XbVirtualSeller extends Component {
         }
         this.audio = null;
         this.state.speaking = false;
+        this.state.saying = "";
         this.playingQueue = false;
         if (this.live && !wasMuted) {
             this.live.mute(false);
@@ -222,6 +260,7 @@ export class XbVirtualSeller extends Component {
 
     stopLive() {
         this.voiceQueue = [];
+        this.state.saying = "";
         if (this.live) {
             this.live.stop();
             this.live = null;
@@ -330,6 +369,9 @@ export class XbVirtualSeller extends Component {
 
     /** The seller's voice is somewhere else (the wall): the kiosk stays quiet. */
     setAway(on) {
+        if (this.state.mode === "full" && on !== Boolean(this.away)) {
+            this.gesture(on ? "walkout" : "walkin", on ? "away" : "", on ? 2600 : 2200);
+        }
         this.away = on;
         if (this.live && this.live.audio) {
             this.live.audio.muted = on;
@@ -339,8 +381,45 @@ export class XbVirtualSeller extends Component {
         }
     }
 
+    /** A gesture of the full screen seller; ``then`` follows after ``ms``. */
+    gesture(name, then = null, ms = 0) {
+        clearTimeout(this.gestureTimer);
+        this.state.gesture = name;
+        if (then !== null) {
+            this.gestureTimer = setTimeout(() => (this.state.gesture = then), ms);
+        }
+    }
+
+    /** The NFC sticker is on the screen: the seller marks the spot and reaches out to it. */
+    get tapSpot() {
+        return this.state.mode === "full" && this.va.tap_spot && this.va.tap_spot !== "none" ? this.va.tap_spot : false;
+    }
+
+    /** Where the wall is, as the customer in front of the kiosk sees it: left, right, front, behind. */
+    get wallSide() {
+        return this.va.wall_side || "right";
+    }
+
+    /** Walking sideways shows the walking picture; towards the customer or away, the usual one. */
+    get walkerUrl() {
+        return (["left", "right"].includes(this.wallSide) && this.avatarUrl("walk")) || this.avatarUrl("full");
+    }
+
+    get stageClass() {
+        const g = this.state.gesture;
+        return {
+            [`xb-va-g-${g}`]: Boolean(g),
+            "xb-va-has-give": Boolean(this.avatarUrl("give")),
+            [`xb-va-wall-${this.wallSide}`]: true,
+            [`xb-va-at-${this.tapSpot}`]: Boolean(this.tapSpot),
+        };
+    }
+
     async openQr() {
         this.touch();
+        if (this.tapSpot) {
+            this.gesture("give", "", 20000);
+        }
         if (!this.token) {
             const res = await rpc(`${this.url}/start`, { access_token: this.selfOrder.access_token });
             this.token = res.token;
@@ -352,6 +431,9 @@ export class XbVirtualSeller extends Component {
     }
 
     closeQr() {
+        if (this.state.gesture === "give") {
+            this.gesture("");
+        }
         clearInterval(this.qrTimer);
         this.state.qr.open = false;
     }
@@ -366,7 +448,13 @@ export class XbVirtualSeller extends Component {
         if (res.presence === "phone" && !this.state.qr.gone) {
             clearInterval(this.qrTimer);
             clearInterval(this.presenceTimer);
-            this.state.qr.open = true;
+            // Full screen: she hands herself over into the phone; otherwise a card says so.
+            if (this.state.mode === "full") {
+                this.state.qr.open = false;
+                this.gesture("give", "phone", 900);
+            } else {
+                this.state.qr.open = true;
+            }
             this.stopLive();
             this.stopVoice();
             this.state.qr.gone = true;
@@ -472,7 +560,7 @@ export class XbVirtualSeller extends Component {
     }
 
     get canListen() {
-        return this.va.listen && !!(navigator.mediaDevices && window.MediaRecorder);
+        return this.va.listen && !this.state.noMic && !!(navigator.mediaDevices && window.MediaRecorder);
     }
 
     imageUrl(product) {
@@ -492,7 +580,8 @@ export class XbVirtualSeller extends Component {
                 this.startLive();
             }
         } else if (!this.state.messages.length) {
-            this.say(this.va.greeting);
+            const hint = _t("Write to me here, or bring your phone close and we talk by voice there.");
+            this.say(this.state.noMic ? `${this.va.greeting} ${hint}` : this.va.greeting);
         }
     }
 
@@ -519,6 +608,7 @@ export class XbVirtualSeller extends Component {
     }
 
     reset() {
+        this.gesture("");
         this.state.qr.gone = false;
         if (this.token) {
             rpc(`${this.url}/end`, { access_token: this.selfOrder.access_token, token: this.token }).catch(() => {});
@@ -536,6 +626,9 @@ export class XbVirtualSeller extends Component {
     }
 
     get lastSellerText() {
+        if (this.state.saying) {
+            return this.state.saying;
+        }
         const last = [...this.state.messages].reverse().find((m) => m.who === "seller");
         return last ? last.text : "";
     }
@@ -612,6 +705,7 @@ export class XbVirtualSeller extends Component {
                 access_token: this.selfOrder.access_token,
                 token: this.token,
                 text,
+                no_mic: this.state.noMic,
             });
             this.token = res.token || this.token;
             if (res.handoff) {

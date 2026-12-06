@@ -3,7 +3,7 @@
  * - USB / Bluetooth readers that "type" the code and press Enter (barcodes, many NFC readers).
  * - The tablet's own NFC (Web NFC, Chrome on Android): the card's link or its serial number.
  */
-const KEY_GAP_MS = 60; // readers type much faster than people
+const KEY_GAP_MS = 100; // readers type much faster than people
 const MIN_LENGTH = 4;
 
 export class XbVaScanner {
@@ -34,7 +34,10 @@ export class XbVaScanner {
 
     onKey(ev) {
         const target = ev.target;
-        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        // On Android tablets Odoo keeps focus on its hidden barcode field (.o-barcode-input):
+        // what lands there comes from the reader, not from someone typing.
+        const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+        if (typing && !target.classList.contains("o-barcode-input")) {
             return;
         }
         const now = Date.now();

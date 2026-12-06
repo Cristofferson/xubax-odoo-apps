@@ -96,6 +96,20 @@ class PosConfig(models.Model):
         "Link for the kiosk's NFC sticker", compute="_compute_xb_va_tap_url",
         help="Write it on an NFC sticker on the kiosk (e.g. with the free app NFC Tools): when the customer "
              "brings their phone close, the seller moves to their phone with the whole conversation.")
+    xb_va_mic = fields.Selection([
+        ("auto", "Detect it"),
+        ("none", "No microphone: customers write"),
+    ], string="Kiosk microphone", default="auto", required=True,
+        help="Some kiosks report an audio input that has no microphone connected: choose «No microphone» "
+             "so the seller asks customers to write (or to bring their phone close to talk by voice).")
+    xb_va_tap_spot = fields.Selection([
+        ("none", "Not on the screen"),
+        ("left", "Bottom left of the screen"),
+        ("center", "Bottom center of the screen"),
+        ("right", "Bottom right of the screen"),
+    ], string="Where the NFC sticker is", default="none", required=True,
+        help="If the sticker is stuck on the screen glass, the full screen seller marks that spot "
+             "(«Bring your phone close here») and stretches her hand toward it when she invites the customer.")
     xb_va_greet = fields.Selection([
         ("off", "Does not greet"),
         ("voice", "Greets out loud and waves"),
@@ -166,6 +180,8 @@ class PosConfig(models.Model):
                 "Hi! I'm %s. Can I help you find something special?") % (self.xb_va_name or "Sofía"),
             "share": self.env["xb.va.conversation"]._xb_va_share_channels(self),
             "position": self.xb_va_position or "right",
+            "tap_spot": self.xb_va_tap_spot or "none",
+            "no_mic": self.xb_va_mic == "none",
             "continuous": self.xb_va_continuous and self.xb_va_listen,
             "available": not self._xb_va_over_budget(),
         }

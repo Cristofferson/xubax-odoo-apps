@@ -1,8 +1,10 @@
 /**
  * XUBAX - Virtual seller on the customer's phone: the kiosk conversation continues here,
- * by voice (live) or by writing. Plain module, no framework.
+ * by voice (live, or listen-think-answer) or by writing, with the seller big and alive on top.
+ * Plain module, no framework.
  */
 import { XbLiveVoice } from "/xb_self_order_assistant/static/src/app/live.js";
+import { XbTalkingFace } from "/xb_self_order_assistant/static/src/app/talk.js";
 
 const boot = JSON.parse(document.getElementById("m-boot").textContent);
 const T = boot.texts;
@@ -11,6 +13,8 @@ const base = `/xb-va/${boot.config_id}`;
 let token = boot.token;
 let live = null;
 let busy = false;
+let face = null;
+let recorder = null;
 
 async function call(route, params = {}) {
     const resp = await fetch(`${base}/${route}`, {
@@ -44,6 +48,26 @@ function push(who, text) {
 function status(text, cls = "") {
     $("m-status").textContent = text;
     $("m-face").className = `m-face ${cls}`;
+    if (face) {
+        face.setSpeaking(cls === "talking");
+    }
+}
+
+function subtitle(text) {
+    $("m-sub").textContent = text || "";
+}
+
+/** Plays one answer; the lips move meanwhile. */
+function play(url) {
+    return new Promise((resolve) => {
+        const audio = new Audio(url);
+        audio.onplay = () => status(T.speaking, "talking");
+        audio.onended = audio.onerror = audio.onpause = () => {
+            status(live ? T.listening : T.talk, live && !live.muted ? "listening" : "");
+            resolve();
+        };
+        audio.play().catch(resolve);
+    });
 }
 
 async function showCards(ids) {
@@ -93,11 +117,15 @@ async function startLive() {
                 status(on ? T.listening : T.talk, on ? "listening" : "");
             },
             onCustomer: (text) => {
+                if (XbLiveVoice.isEcho(text, res.vocab)) {
+                    return;
+                }
                 push("customer", text);
                 serial(() => call("live_log", { who: "customer", text }));
             },
             onSeller: (text) => {
                 push("seller", text);
+                subtitle(text);
                 serial(() => call("live_log", { who: "seller", text }));
             },
             onTool: async (name, args) => {
@@ -120,7 +148,8 @@ async function startLive() {
         await live.start(res);
     } catch {
         live = null;
-        push("seller", T.error);
+        push("seller", T.no_mic);
+        openTyping();
         status(T.talk);
     }
 }
@@ -133,12 +162,17 @@ async function voiceUrl(text) {
     form.append("m", boot.m);
     form.append("token", token);
     form.append("text", text);
+    // A voice that takes too long is skipped: the conversation must not wait for it.
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 18000);
     try {
-        const resp = await fetch(`${base}/speak`, { method: "POST", body: form });
+        const resp = await fetch(`${base}/speak`, { method: "POST", body: form, signal: abort.signal });
         const blob = await resp.blob();
         return resp.ok && blob.size ? URL.createObjectURL(blob) : null;
     } catch {
         return null;
+    } finally {
+        clearTimeout(timer);
     }
 }
 function sayLater(text) {
@@ -153,18 +187,14 @@ function sayLater(text) {
 async function playQueue() {
     playing = true;
     const wasMuted = live ? live.muted : false;
-    if (live) {
-        live.mute(true);
-    }
-    status(T.speaking, "talking");
     while (voiceQueue.length) {
+        // while the voice downloads the customer can still talk; it pauses only while she speaks
         const url = await voiceQueue.shift();
         if (url) {
-            await new Promise((resolve) => {
-                const audio = new Audio(url);
-                audio.onended = audio.onerror = resolve;
-                audio.play().catch(resolve);
-            });
+            if (live && !live.muted) {
+                live.mute(true);
+            }
+            await play(url);
         }
     }
     playing = false;
@@ -182,11 +212,68 @@ async function speak(text) {
     form.append("m", boot.m);
     form.append("token", token);
     form.append("text", text);
-    const resp = await fetch(`${base}/speak`, { method: "POST", body: form });
-    const blob = await resp.blob();
-    if (blob.size) {
-        new Audio(URL.createObjectURL(blob)).play().catch(() => {});
+    try {
+        const resp = await fetch(`${base}/speak`, { method: "POST", body: form });
+        const blob = await resp.blob();
+        if (resp.ok && blob.size) {
+            await play(URL.createObjectURL(blob));
+        }
+    } catch {
+        // the answer is written anyway
     }
+}
+
+// Listen-think-answer: the customer taps, talks, taps again.
+async function toggleRecording() {
+    if (recorder) {
+        recorder.stop();
+        return;
+    }
+    let stream;
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+        push("seller", T.no_mic);
+        openTyping();
+        return;
+    }
+    const chunks = [];
+    const started = Date.now();
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
+    recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const type = recorder.mimeType || "audio/webm";
+        recorder = null;
+        $("m-mic").classList.remove("on");
+        status(T.thinking);
+        const form = new FormData();
+        form.append("m", boot.m);
+        form.append("token", token);
+        form.append("seconds", String((Date.now() - started) / 1000));
+        form.append("audio", new Blob(chunks, { type }), type.includes("mp4") ? "voice.mp4" : "voice.webm");
+        let text = "";
+        try {
+            const resp = await fetch(`${base}/listen`, { method: "POST", body: form });
+            const data = await resp.json();
+            token = data.token || token;
+            text = data.text || "";
+        } catch {
+            text = "";
+        }
+        status(T.talk);
+        if (text) {
+            send(text);
+        }
+    };
+    recorder.start();
+    $("m-mic").classList.add("on");
+    status(T.listening, "listening");
+}
+
+function openTyping() {
+    $("m-type").classList.add("open");
+    $("m-input").focus();
 }
 
 async function send(text) {
@@ -207,25 +294,53 @@ async function send(text) {
         const res = await serial(() => call("chat", { text }));
         token = res.token || token;
         push("seller", res.reply);
+        subtitle(res.reply);
         if (res.products && res.products.length) {
             renderCards(await (await serial(() => call("cards", { ids: res.products.map((p) => p.id) }))).cards);
         }
-        speak(res.reply);
+        busy = false;
+        status(T.talk);
+        await speak(res.reply);
     } catch {
         push("seller", T.error);
     } finally {
         busy = false;
-        status(T.talk);
     }
 }
 
 // ------------------------------------------------------------ start
+const canTalk = () => boot.listen && navigator.mediaDevices && (boot.engine === "realtime" ? window.RTCPeerConnection : window.MediaRecorder);
+
+/** The first tap (phones only let a page use the microphone and the speaker after one). */
+async function begin() {
+    $("m-start").classList.add("gone");
+    if (!canTalk()) {
+        openTyping();
+        speak(T.welcome);
+        return;
+    }
+    if (boot.engine === "realtime") {
+        startLive();
+    } else {
+        subtitle(T.welcome);
+        await speak(T.welcome);
+        toggleRecording();
+    }
+}
+
 async function init() {
     $("m-name").textContent = boot.name;
     $("m-input").placeholder = T.placeholder;
     $("m-send").textContent = T.send;
+    $("m-start-text").textContent = canTalk() ? T.start : T.write;
     if (boot.avatar && boot.avatar.face) {
         $("m-face").src = `${base}/avatar/face?m=${boot.m}&unique=${encodeURIComponent(boot.avatar.stamp)}`;
+    }
+    if (boot.avatar && (boot.avatar.full || boot.avatar.face)) {
+        const kind = boot.avatar.full ? "full" : "face";
+        face = new XbTalkingFace($("m-canvas"), { mouth: kind === "full" && boot.avatar.mouth, posY: 0.15 });
+        face.start();
+        face.load(`${base}/avatar/${kind}?m=${boot.m}&unique=${encodeURIComponent(boot.avatar.stamp)}`);
     }
     status(T.talk);
     try {
@@ -238,14 +353,19 @@ async function init() {
         // a new conversation
     }
     push("system", T.welcome);
+    $("m-start").addEventListener("click", begin);
     $("m-send").addEventListener("click", () => send($("m-input").value));
     $("m-input").addEventListener("keydown", (ev) => ev.key === "Enter" && send($("m-input").value));
+    $("m-kbd").addEventListener("click", () => ($("m-type").classList.contains("open")
+        ? $("m-type").classList.remove("open") : openTyping()));
     $("m-mic").addEventListener("click", () => {
-        if (boot.engine !== "realtime") {
-            $("m-input").focus();
-            return;
-        }
-        if (live) {
+        if (!$("m-start").classList.contains("gone")) {
+            begin();
+        } else if (!canTalk()) {
+            openTyping();
+        } else if (boot.engine !== "realtime") {
+            toggleRecording();
+        } else if (live) {
             live.mute(!live.muted);
         } else {
             startLive();

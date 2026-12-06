@@ -5,9 +5,11 @@ import json
 import logging
 import re
 import unicodedata
+import time
 import uuid
 from datetime import timedelta
 
+import psycopg2
 import requests
 
 from odoo import _, api, fields, models
@@ -73,7 +75,8 @@ XB_TOOLS = [
     },
     {
         "name": "abrir_producto",
-        "description": "Abre en el kiosco la página de un producto para que el cliente elija opciones y lo agregue.",
+        "description": "Abre en el kiosco la ficha de un producto (fotos, opciones, precio) para que el cliente la vea, "
+                       "elija opciones y lo agregue. Úsala en cuanto el cliente escoja una pieza, sin esperar a que lo pida.",
         "input_schema": {
             "type": "object",
             "properties": {"producto_id": {"type": "integer"}},
@@ -118,6 +121,27 @@ XB_TOOLS = [
 def _plain(text):
     text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
     return text.lower()
+
+
+# Words that say nothing about the product («busco unas argollas PARA mi boda»).
+_STOP = {"para", "con", "los", "las", "del", "una", "uno", "unos", "unas", "que", "mis", "sus", "por", "como",
+         "quiero", "busco", "buscando", "tienen", "tiene", "hay", "algo", "este", "esta", "esos", "esas", "mas",
+         "the", "and", "for", "with", "want", "looking", "some", "any", "have"}
+
+
+def _stem(word):
+    """Singular-ish root, so «argollas» finds «ARGOLLA» and «anillos» finds «anillo»."""
+    word = _plain(word)
+    if len(word) > 5 and word.endswith("es") and word[-3] not in "aeiou":
+        return word[:-2]
+    if len(word) > 4 and word.endswith("s"):
+        return word[:-1]
+    return word
+
+
+def _starts_word(stem, text):
+    """The stem begins a word of the text: «arra» finds «Arras» but not «garras» nor «barras»."""
+    return re.search(r"(?<![a-z0-9])" + re.escape(stem), text) is not None
 
 
 class XbVaConversation(models.Model):
@@ -263,12 +287,33 @@ class XbVaConversation(models.Model):
                 a_in, a_out, t_in, t_out, c_in = XB_RT_PRICES[conv.model_name]
                 llm = (conv.rt_audio_in * a_in + conv.rt_audio_out * a_out + conv.input_tokens * t_in
                        + conv.output_tokens * t_out + conv.rt_cached_in * c_in) / 1_000_000
-                conv.cost_usd = llm + conv.listen_seconds * XB_STT_USD_PER_SECOND
+                # in "adjustable accent" mode every sentence is also spoken with the text to speech voice
+                conv.cost_usd = (llm + conv.listen_seconds * XB_STT_USD_PER_SECOND
+                                 + conv.voice_chars * XB_TTS_USD_PER_CHAR)
                 continue
             p_in, p_out, p_cr, p_cw = XB_PRICES.get(conv.model_name, XB_PRICES["claude-sonnet-5-5"])
             llm = (conv.input_tokens * p_in + conv.output_tokens * p_out
                    + conv.cache_read_tokens * p_cr + conv.cache_write_tokens * p_cw) / 1_000_000
             conv.cost_usd = llm + conv.voice_chars * XB_TTS_USD_PER_CHAR + conv.listen_seconds * XB_STT_USD_PER_SECOND
+
+    def _xb_va_add_voice_chars(self, chars):
+        """Counts spoken characters in a short transaction of its own.
+
+        Several sentences are turned into voice at the same time: written in the request's own
+        transaction they collide, and Odoo then repeats the whole request, voice included, up to
+        a minute later while the kiosk waits with its microphone paused."""
+        self.ensure_one()
+        for attempt in range(4):
+            try:
+                with self.env.registry.cursor() as cr:
+                    conv = self.with_env(self.env(cr=cr)).sudo()
+                    conv.voice_chars += chars
+                    conv._xb_va_recompute_cost()
+                return
+            except (psycopg2.errors.SerializationFailure, psycopg2.errors.LockNotAvailable,
+                    psycopg2.errors.DeadlockDetected):
+                time.sleep(0.1 * (attempt + 1))
+        _logger.info("xb_va: spoken characters of conversation %s not counted (busy)", self.id)
 
     def _xb_va_add_usage(self, usage):
         self.write({
@@ -291,18 +336,19 @@ class XbVaConversation(models.Model):
     def _xb_va_price(self, tmpl):
         """Lowest price of the product in this kiosk ("from"), taxes as the kiosk shows them."""
         config = self.config_id
-        desde = self._xb_va_from_price(tmpl)
-        if desde is not None:
-            return desde
-        price = config.pricelist_id._get_product_price(tmpl, 1.0) if config.pricelist_id else tmpl.list_price
-        # The same price the kiosk shows: with the boutique theme's "From" the cheapest
-        # option of each line is added, as the theme does on the product card.
-        if config._fields.get("xb_bq_price") and config.xb_bq_enabled and config.xb_bq_price == "from":
-            for line in tmpl.attribute_line_ids:
-                extras = line.product_template_value_ids.filtered("ptav_active").mapped("price_extra")
-                price += min(extras) if extras else 0.0
+        # the "from" kept for priced-by-metal jewels is before taxes, like the list price;
+        # a branch also uses its parent company's taxes, as the kiosk does
+        price = self._xb_va_from_price(tmpl)
+        if price is None:
+            price = config.pricelist_id._get_product_price(tmpl, 1.0) if config.pricelist_id else tmpl.list_price
+            # The same price the kiosk shows: with the boutique theme's "From" the cheapest
+            # option of each line is added, as the theme does on the product card.
+            if config._fields.get("xb_bq_price") and config.xb_bq_enabled and config.xb_bq_price == "from":
+                for line in tmpl.attribute_line_ids:
+                    extras = line.product_template_value_ids.filtered("ptav_active").mapped("price_extra")
+                    price += min(extras) if extras else 0.0
         if config.iface_tax_included == "total" and tmpl.taxes_id:
-            taxes = tmpl.taxes_id.filtered(lambda t: t.company_id == config.company_id)
+            taxes = tmpl.taxes_id.filtered(lambda t: t.company_id in config.company_id.parent_ids)
             price = taxes.compute_all(price, config.currency_id, 1.0, product=tmpl.product_variant_id)["total_included"]
         return config.currency_id.round(price)
 
@@ -317,7 +363,11 @@ class XbVaConversation(models.Model):
         return "%s%s" % (self.config_id.currency_id.symbol or "$", "{:,.2f}".format(amount))
 
     def _xb_va_price_label(self, tmpl):
-        money = self._xb_va_money(self._xb_va_price(tmpl))
+        price = self._xb_va_price(tmpl)
+        if price <= 0:
+            # no price captured: never «$0.00»
+            return _("Price at the counter")
+        money = self._xb_va_money(price)
         return (_("From %s") % money) if tmpl.attribute_line_ids else money
 
     def _xb_va_brief(self, tmpl):
@@ -335,7 +385,7 @@ class XbVaConversation(models.Model):
 
     def _xb_va_search(self, texto="", precio_max=None, precio_min=None, limite=8):
         Tmpl = self.env["product.template"].sudo().with_company(self.config_id.company_id)
-        words = [w for w in re.split(r"\W+", texto or "") if len(w) > 2][:8]
+        words = [_stem(w) for w in re.split(r"\W+", texto or "") if len(w) > 2 and _plain(w) not in _STOP][:8]
         domain = self._xb_va_domain()
         if words:
             word_domains = []
@@ -346,18 +396,23 @@ class XbVaConversation(models.Model):
             any_word = ["|"] * (len(word_domains) - 1) + [leaf for d in word_domains for leaf in d]
             domain = domain + any_word
         candidates = Tmpl.search(domain, limit=300)
-        plain_words = [_plain(w) for w in words]
         scored = []
         for tmpl in candidates:
             price = self._xb_va_price(tmpl)
+            if (precio_max or precio_min) and price <= 0:
+                continue  # without a price it cannot be said to fit a budget
             if precio_max and price > precio_max:
                 continue
             if precio_min and price < precio_min:
                 continue
-            hay = _plain(" ".join([tmpl.name or "", tmpl.description_sale or "",
-                                   " ".join(tmpl.pos_categ_ids.mapped("name")),
-                                   " ".join(tmpl.attribute_line_ids.value_ids.mapped("name"))]))
-            score = sum(1 for w in plain_words if w in hay) + sum(2 for w in plain_words if w in _plain(tmpl.name))
+            # whole words only; the name weighs most, then the category, then options and description
+            name = _plain(tmpl.name)
+            categ = _plain(" ".join(tmpl.pos_categ_ids.mapped("name")))
+            rest = _plain(" ".join([tmpl.description_sale or "",
+                                    " ".join(tmpl.attribute_line_ids.value_ids.mapped("name"))]))
+            score = sum(3 * _starts_word(w, name) + 2 * _starts_word(w, categ) + _starts_word(w, rest) for w in words)
+            if words and not score:
+                continue
             scored.append((score, -price, tmpl))
         scored.sort(key=lambda s: (s[0], s[1]), reverse=True)
         limite = max(1, min(int(limite or 8), 12))
@@ -383,7 +438,7 @@ class XbVaConversation(models.Model):
         if not pricelist:
             price += sum(ptavs.mapped("price_extra"))
         if config.iface_tax_included == "total" and tmpl.taxes_id:
-            taxes = tmpl.taxes_id.filtered(lambda t: t.company_id == config.company_id)
+            taxes = tmpl.taxes_id.filtered(lambda t: t.company_id in config.company_id.parent_ids)
             price = taxes.compute_all(price, config.currency_id, 1.0, product=product)["total_included"]
         return config.currency_id.round(price)
 
@@ -440,10 +495,15 @@ class XbVaConversation(models.Model):
             "- Usa buscar_productos antes de recomendar y mostrar_productos para enseñar en pantalla lo que "
             "recomiendas (máximo 3 a la vez). Nunca inventes productos, precios, existencias ni tiempos de entrega.\n"
             "- Usa ver_producto para dudas de opciones, medidas o materiales.\n"
-            "- Si el cliente quiere ver o comprar uno, usa abrir_producto.\n"
+            "- En cuanto el cliente escoja o se interese en UNA pieza (la nombra, elige una de las que le "
+            "mostraste, pregunta su precio, sus opciones o dice que le gusta), ábrela con abrir_producto en ese "
+            "mismo turno, sin preguntarle, para que vea su ficha mientras le hablas de ella. Si ya está abierta, "
+            "no la vuelvas a abrir.\n"
             "- Haz una pregunta a la vez para entender qué busca (para quién, ocasión, presupuesto, estilo).\n"
             "- Siempre di el precio: el «desde» al recomendar, y el precio exacto cuando el cliente elige "
-            "opciones (usa ver_producto con sus opciones) o al agregar al carrito.\n"
+            "opciones (usa ver_producto con sus opciones) o al agregar al carrito. Si el precio dice «Precio en "
+            "mostrador» (o «Price at the counter»), no digas ninguna cifra ni repitas esa etiqueta: di con "
+            "naturalidad que ese precio te lo da una persona de la tienda y ofrece llamarla.\n"
             "- Si piden algo que no está en el catálogo o en la información de la tienda, dilo con sinceridad y "
             "ofrece llamar a una persona. Si piden una persona, descuentos o algo que no puedes resolver, usa "
             "llamar_persona.\n"
@@ -479,6 +539,10 @@ class XbVaConversation(models.Model):
             parts.append("Ahora el cliente sigue la plática en SU CELULAR (ya no está frente al kiosco, quizá ni "
                          "en la tienda). Muestra productos con mostrar_productos (le salen como tarjetas con liga a "
                          "la tienda en línea) y propón una cita, mandar algo por WhatsApp o visitar la tienda.")
+        if self.env.context.get("xb_va_no_mic"):
+            parts.append("Este kiosco NO tiene micrófono: el cliente te ESCRIBE (tú sí hablas en voz alta). No le "
+                         "pidas que te hable. Si prefiere platicar por voz, invítalo a acercar su celular a la "
+                         "pantalla (o escanear el QR) para seguir en su celular, donde sí te puede hablar.")
         if categories:
             parts.append("Categorías del kiosco: %s." % ", ".join(categories[:60]))
         knowledge = config._xb_va_knowledge_text()
@@ -706,9 +770,15 @@ class XbVaConversation(models.Model):
         """{text, products} for a code; other apps recognize their own (certificates, cards...)."""
         if not code:
             return False
+        # A version's reference ("373206/BCO10/3.0/ZR000") starts with its model's number
+        # ("373206" or "373206/BCO").
+        model = code.split("/")[0].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         tmpl = self.env["product.template"].sudo().with_company(self.config_id.company_id).search(
-            self._xb_va_domain() + ["|", "|", ("barcode", "=", code), ("default_code", "=", code),
-                                    ("product_variant_ids.barcode", "=", code)], limit=1)
+            self._xb_va_domain() + ["|", "|", "|", "|", "|", ("barcode", "=", code), ("default_code", "=", code),
+                                    ("product_variant_ids.barcode", "=", code),
+                                    ("product_variant_ids.default_code", "=", code),
+                                    ("default_code", "=like", model),
+                                    ("default_code", "=like", model + "/%")], limit=1)
         if not tmpl:
             return False
         return {"text": "El cliente escaneó este producto; cuéntale de él y pregúntale si lo quiere: %s"
@@ -728,6 +798,17 @@ class XbVaConversation(models.Model):
         voice = XB_RT_VOICE.get(voice, voice)
         lang = (config.company_id.partner_id.lang or "es_MX")[:2]
         greeting = config._xb_va_settings()["greeting"]
+        start = "Al empezar, saluda exactamente así: «%s»" % greeting
+        history = (self.transcript or "").strip()
+        if self.presence == "phone" or history:
+            # The same customer goes on (on their phone, or back from the wall): no new greeting.
+            start = ("Esta plática YA EMPEZÓ; esto es lo que se ha dicho hasta ahora:\n%s\n\n"
+                     "Al empezar, NO te presentes de nuevo: di en una frase corta algo como «¡Aquí estoy, en tu "
+                     "celular! Seguimos con…» y retoma justo donde se quedaron." % history[-5000:]
+                     if self.presence == "phone" else
+                     "Esta plática YA EMPEZÓ; esto es lo que se ha dicho hasta ahora:\n%s\n\n"
+                     "Al empezar, no te presentes de nuevo: retoma donde se quedaron, en una frase corta."
+                     % history[-5000:])
         instructions = "\n\n".join([
             self._xb_va_system(),
             "Idioma y acento: habla SIEMPRE en español de México, con acento mexicano natural de la Ciudad de "
@@ -735,8 +816,8 @@ class XbVaConversation(models.Model):
             "palabras en inglés. Di las cantidades y precios en español («dos mil setecientos pesos»). Los "
             "nombres italianos de los modelos pronúncialos en italiano.",
             "Conversación en vivo: lo que escribas se dice en voz alta; frases cortas y naturales, sin "
-            "listas ni símbolos, y deja hablar al cliente. "
-            "Al empezar, saluda exactamente así: «%s»" % greeting,
+            "listas ni símbolos, y deja hablar al cliente.",
+            start,
             "Forma de hablar: %s" % (config.xb_va_voice_style or ""),
         ])
         tools = [{"type": "function", "name": t["name"], "description": t["description"],
@@ -767,25 +848,30 @@ class XbVaConversation(models.Model):
         resp.raise_for_status()
         data = resp.json()
         self.model_name = model
-        return {"key": data["value"], "model": model, "expires_at": data.get("expires_at")}
+        return {"key": data["value"], "model": model, "expires_at": data.get("expires_at"),
+                "vocab": self._xb_va_vocabulary()}
 
     def _xb_va_vocabulary(self):
         """Words of this shop for the transcription (it hears the audio without the conversation):
-        shop, seller, categories, options and product names."""
+        shop, seller, categories and short model names.
+
+        Kept short and without option lists: on silence or noise the transcription sometimes
+        returns this text as if the customer had said it (the kiosk drops such echoes)."""
         config = self.config_id
         Tmpl = self.env["product.template"].sudo().with_company(config.company_id)
         tmpls = Tmpl.search(self._xb_va_domain(), limit=120)
         words = [config.company_id.name, config.xb_va_name or ""]
         words += self.env["pos.category"].sudo().search(
-            [("id", "in", config.iface_available_categ_ids.ids)] if config.limit_categories else [], limit=30).mapped("name")
-        words += tmpls.attribute_line_ids.value_ids.mapped("name")[:60]
-        words += [n.split("·")[0].strip() for n in tmpls.mapped("name")]
+            [("id", "in", config.iface_available_categ_ids.ids)] if config.limit_categories else [], limit=20).mapped("name")
+        # model names (Bormio, Lerici...), not long descriptive names
+        words += [n.split("·")[0].strip().title() for n in tmpls.mapped("name") if len(n.split("·")[0].split()) <= 2][:40]
         seen, out = set(), []
         for w in words:
             if w and w.lower() not in seen:
                 seen.add(w.lower())
                 out.append(w)
-        return ("Cliente en una tienda hablando con la vendedora: " + ", ".join(out))[:900]
+        # only words: a sentence here makes it invent customer phrases out of noise
+        return ", ".join(out)[:600]
 
     def _xb_va_live_log(self, who, text):
         self.ensure_one()
@@ -854,12 +940,20 @@ class XbVaConversation(models.Model):
         key = self._xb_va_key("openai")
         if not key:
             raise ValueError("Missing the OpenAI API key in Point of Sale settings")
-        resp = requests.post(
-            XB_OPENAI + "/audio/speech",
-            headers={"Authorization": "Bearer %s" % key, "Content-Type": "application/json"},
-            data=json.dumps({"model": "gpt-4o-mini-tts", "voice": voice, "input": text[:1500],
-                             "instructions": style, "response_format": "mp3"}),
-            timeout=60)
+        payload = json.dumps({"model": "gpt-4o-mini-tts", "voice": voice, "input": text[:1500],
+                              "instructions": style, "response_format": "mp3"})
+        # A sentence normally takes 1-3 s; now and then the service hangs: a short wait and one
+        # more try instead of keeping the customer waiting a minute.
+        for attempt in range(2):
+            try:
+                resp = requests.post(
+                    XB_OPENAI + "/audio/speech",
+                    headers={"Authorization": "Bearer %s" % key, "Content-Type": "application/json"},
+                    data=payload, timeout=(5, 8))
+                break
+            except requests.exceptions.RequestException:
+                if attempt:
+                    raise
         resp.raise_for_status()
         # Now and then the service cuts the audio short: keep only audio long enough to be whole
         # (about 300 bytes per character), so a cut sentence is not repeated forever.

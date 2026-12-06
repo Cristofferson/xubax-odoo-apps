@@ -9,14 +9,32 @@
                 <span t-else="" class="xb-va-orb"/>
                 <span class="xb-va-fab-label" t-esc="va.button"/>
             </button>
-            <div t-elif="state.mode === 'full'" class="xb-va-stage" t-on-click="touch">
-                <t t-if="avatarUrl('idle')">
-                    <video class="xb-va-stage-media" t-att-src="avatarUrl('idle')" autoplay="1" loop="1" muted="1" playsinline="1"/>
-                    <video t-if="avatarUrl('talk')" class="xb-va-stage-media xb-va-stage-talk" t-att-class="{'xb-va-on': state.speaking}"
-                           t-att-src="avatarUrl('talk')" autoplay="1" loop="1" muted="1" playsinline="1"/>
-                </t>
-                <img t-else="" class="xb-va-stage-media xb-va-alive" t-att-class="{'xb-va-talking-img': state.speaking}"
-                     t-att-src="avatarUrl('full')" t-att-alt="va.name"/>
+            <div t-elif="state.mode === 'full'" class="xb-va-stage" t-att-class="stageClass" t-on-click="touch">
+                <div class="xb-va-body">
+                    <t t-if="avatarUrl('idle')">
+                        <video class="xb-va-stage-media" t-att-src="avatarUrl('idle')" autoplay="1" loop="1" muted="1" playsinline="1"/>
+                        <video t-if="avatarUrl('talk')" class="xb-va-stage-media xb-va-stage-talk" t-att-class="{'xb-va-on': state.speaking}"
+                               t-att-src="avatarUrl('talk')" autoplay="1" loop="1" muted="1" playsinline="1"/>
+                    </t>
+                    <XbVaFace t-elif="avatarUrl('full')" src="avatarUrl('full')" mouth="va.avatar.mouth" speaking="state.speaking"/>
+                    <img t-if="avatarUrl('give')" class="xb-va-stage-media xb-va-give" t-att-src="avatarUrl('give')" alt=""/>
+                </div>
+                <div class="xb-va-walker"><img class="xb-va-stage-media" t-att-src="walkerUrl" alt=""/></div>
+                <div t-if="state.gesture === 'away'" class="xb-va-away-note">
+                    <img t-if="avatarUrl()" class="xb-va-orb xb-va-avatar" t-att-src="avatarUrl()" alt=""/>
+                    <div t-if="wallSide === 'front'">Turn around: I'm on the big screen behind you</div>
+                    <div t-elif="wallSide === 'behind'">I'm on the big screen behind me</div>
+                    <div t-else="">I'm on the big screen</div>
+                    <span class="xb-va-away-arrow" t-esc="{left: '←', right: '→', front: '↓', behind: '↑'}[wallSide]"/>
+                </div>
+                <div t-if="state.gesture === 'phone'" class="xb-va-away-note xb-va-phone-note">
+                    <div>I'm on your phone now</div>
+                    <small>See you there!</small>
+                </div>
+                <div t-if="tapSpot" t-att-class="'xb-va-spot xb-va-spot-' + tapSpot">
+                    <svg viewBox="0 0 24 24" width="38" height="38"><rect x="6" y="2" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>Bring your phone close here</span>
+                </div>
                 <div class="xb-va-stage-top">
                     <div class="xb-va-stage-name">
                         <span t-esc="va.name"/>
@@ -32,6 +50,11 @@
                 <div class="xb-va-stage-bottom">
                     <div t-if="state.lastCustomer" class="xb-va-stage-said" t-esc="state.lastCustomer"/>
                     <div class="xb-va-stage-sub" t-esc="state.busy ? '…' : lastSellerText"/>
+                    <div t-if="!canListen" class="xb-va-stage-type">
+                        <input class="xb-va-input" type="text" t-model="state.typed" t-on-keydown="onKey"
+                               t-att-disabled="state.busy" placeholder="Write your question…"/>
+                        <button class="xb-va-send" t-att-disabled="state.busy or !state.typed.trim()" t-on-click="() => this.send(state.typed)">Send</button>
+                    </div>
                     <div class="xb-va-stage-controls">
                         <button class="xb-va-stage-btn" t-on-click="() => this.setMode('chat')" aria-label="Write">
                             <svg viewBox="0 0 24 24" width="26" height="26"><rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10" stroke="currentColor" stroke-width="2"/></svg>
@@ -131,11 +154,12 @@
                 </div>
             </div>
 
-            <div t-if="state.open and state.qr.open" class="xb-va-pad-backdrop" t-on-click.self="closeQr">
+            <div t-if="state.open and state.qr.open" class="xb-va-pad-backdrop" t-att-class="{'xb-va-qr-side': tapSpot}" t-on-click.self="closeQr">
                 <div class="xb-va-pad xb-va-qr">
                     <t t-if="!state.qr.gone">
                         <div class="xb-va-pad-title">Take me on your phone</div>
                         <div class="xb-va-pad-sub">Scan it with your phone's camera and we keep talking there.</div>
+                        <div t-if="tapSpot" class="xb-va-pad-sub"><b>Or bring your phone close to the spot I'm pointing at.</b></div>
                         <img class="xb-va-qr-img" t-att-src="state.qr.src" alt="QR"/>
                         <button class="xb-va-pad-cancel" t-on-click="closeQr">Close</button>
                     </t>
@@ -147,6 +171,10 @@
                 </div>
             </div>
         </t>
+    </t>
+
+    <t t-name="xb_self_order_assistant.Face">
+        <canvas class="xb-va-stage-media xb-va-face" t-ref="canvas"/>
     </t>
 
     <t t-name="xb_self_order_assistant.selfOrderIndex" t-inherit="pos_self_order.selfOrderIndex" t-inherit-mode="extension">

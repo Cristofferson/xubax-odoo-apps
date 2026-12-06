@@ -38,6 +38,8 @@ class ResConfigSettings(models.TransientModel):
     pos_xb_va_ho_user_ids = fields.Many2many(related="pos_config_id.xb_va_ho_user_ids", readonly=False)
     pos_xb_va_ho_pos_ids = fields.Many2many(related="pos_config_id.xb_va_ho_pos_ids", readonly=False)
     pos_xb_va_tap_url = fields.Char(related="pos_config_id.xb_va_tap_url")
+    pos_xb_va_tap_spot = fields.Selection(related="pos_config_id.xb_va_tap_spot", readonly=False)
+    pos_xb_va_mic = fields.Selection(related="pos_config_id.xb_va_mic", readonly=False)
     pos_xb_va_greet = fields.Selection(related="pos_config_id.xb_va_greet", readonly=False)
     pos_xb_va_greet_text = fields.Char(related="pos_config_id.xb_va_greet_text", readonly=False)
     pos_xb_va_weekly_report = fields.Boolean(related="pos_config_id.xb_va_weekly_report", readonly=False)

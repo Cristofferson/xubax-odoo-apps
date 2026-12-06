@@ -56,7 +56,7 @@ class XbVirtualSeller(PosSelfKiosk):
         return conv
 
     @http.route("/xb-va/<int:config_id>/chat", type="jsonrpc", auth="public", methods=["POST"])
-    def xb_va_chat(self, config_id, access_token=None, m=None, token=None, text=None):
+    def xb_va_chat(self, config_id, access_token=None, m=None, token=None, text=None, no_mic=False):
         """The customer said or typed something: the seller answers and tells the screen what to show."""
         config = self._xb_va_config(config_id, access_token, m)
         text = (text or "").strip()[:XB_MAX_TEXT]
@@ -67,7 +67,7 @@ class XbVirtualSeller(PosSelfKiosk):
                     "unavailable": True, "products": []}
         conv = self._xb_va_conversation(config, token)
         try:
-            result = conv._xb_va_answer(text)
+            result = conv.with_context(xb_va_no_mic=bool(no_mic))._xb_va_answer(text)
         except Exception:
             _logger.exception("xb_va chat failed (kiosk %s)", config.id)
             return {"token": conv.token, "reply": _("Sorry, I had a problem. Can you repeat it?"),
@@ -118,8 +118,7 @@ class XbVirtualSeller(PosSelfKiosk):
         if new and token:
             conv = self._xb_va_conversation(config, token, create=False)
             if conv:
-                conv.voice_chars += len(text)
-                conv._xb_va_recompute_cost()
+                conv._xb_va_add_voice_chars(len(text))
         return request.make_response(audio, headers=[("Content-Type", "audio/mpeg"),
                                                      ("Cache-Control", "private, max-age=86400")])
 
@@ -152,7 +151,7 @@ class XbVirtualSeller(PosSelfKiosk):
     def xb_va_avatar(self, config_id, kind, access_token=None, m=None, **kw):
         """The seller's face, full screen picture or videos, for the kiosk."""
         config = self._xb_va_config(config_id, access_token, m)
-        field = {"face": "image", "full": "image_full", "idle": "video_idle", "talk": "video_talk"}.get(kind)
+        field = {"face": "image", "full": "image_full", "give": "image_give", "walk": "image_walk", "idle": "video_idle", "talk": "video_talk"}.get(kind)
         avatar = config.xb_va_avatar_id.sudo()
         if not field or not avatar or not avatar[field]:
             raise request.not_found()
@@ -347,7 +346,7 @@ class XbVirtualSeller(PosSelfKiosk):
             "boot": Markup(json.dumps({
                 "config_id": config.id, "m": mobile_token, "token": conv.token,
                 "name": settings["name"], "engine": settings["engine"], "speak": settings["speak"],
-                "rt_voice": settings["rt_voice"],
+                "rt_voice": settings["rt_voice"], "listen": settings["listen"],
                 "avatar": settings["avatar"], "share": settings["share"],
                 "texts": {
                     "placeholder": config.env._("Write your question…"),
@@ -356,6 +355,9 @@ class XbVirtualSeller(PosSelfKiosk):
                     "welcome": config.env._("Here I am, on your phone. We can keep talking."),
                     "error": config.env._("Sorry, I can't talk right now. You can write your question."),
                     "send": config.env._("Send"), "see": config.env._("See it"),
+                    "start": config.env._("Tap to keep talking"),
+                    "write": config.env._("Write instead"), "chat": config.env._("Conversation"),
+                    "no_mic": config.env._("I can't use your microphone. You can write to me."),
                 },
             }).replace("</", "<\\/")),
         })

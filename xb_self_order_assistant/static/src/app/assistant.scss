@@ -438,3 +438,175 @@ $xb-va-accent: var(--xb-bq-primary, #1B2580);
     &.xb-va-fab-high { bottom: 18rem; }
 }
 @keyframes xb-va-pop { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: none; } }
+
+// Full screen gestures: the person (picture, lips, videos), the walker and the NFC spot.
+.xb-va-body, .xb-va-walker { position: absolute; inset: 0; }
+.xb-va-body { transition: opacity 0.35s; }
+.xb-va-give { opacity: 0; transition: opacity 0.5s; }
+.xb-va-g-give .xb-va-give, .xb-va-g-phone .xb-va-give { opacity: 1; }
+.xb-va-walker { opacity: 0; pointer-events: none; }
+.xb-va-wall-right .xb-va-walker img { transform: scaleX(-1); }
+.xb-va-g-walkout, .xb-va-g-away, .xb-va-g-walkin {
+    .xb-va-body { opacity: 0; }
+}
+.xb-va-g-walkout .xb-va-walker { opacity: 1; animation: xb-va-walk-left 2.6s linear forwards; }
+.xb-va-g-walkout.xb-va-wall-right .xb-va-walker { animation-name: xb-va-walk-right; }
+.xb-va-g-walkout.xb-va-wall-front .xb-va-walker { animation-name: xb-va-walk-front; }
+.xb-va-g-walkout.xb-va-wall-behind .xb-va-walker { animation-name: xb-va-walk-behind; }
+.xb-va-g-walkin .xb-va-walker { opacity: 1; animation: xb-va-walk-left 2.2s linear reverse forwards; }
+.xb-va-g-walkin.xb-va-wall-right .xb-va-walker { animation-name: xb-va-walk-right; }
+.xb-va-g-walkin.xb-va-wall-front .xb-va-walker { animation-name: xb-va-walk-front; }
+.xb-va-g-walkin.xb-va-wall-behind .xb-va-walker { animation-name: xb-va-walk-behind; }
+.xb-va-wall-front .xb-va-walker, .xb-va-wall-behind .xb-va-walker { transform-origin: 50% 35%; }
+@keyframes xb-va-walk-left {
+    0% { transform: translate(0.0%, 0.0%); }
+    10% { transform: translate(-10.5%, -0.8%); }
+    20% { transform: translate(-21.0%, 0.0%); }
+    30% { transform: translate(-31.5%, -0.8%); }
+    40% { transform: translate(-42.0%, 0.0%); }
+    50% { transform: translate(-52.5%, -0.8%); }
+    60% { transform: translate(-63.0%, 0.0%); }
+    70% { transform: translate(-73.5%, -0.8%); }
+    80% { transform: translate(-84.0%, 0.0%); }
+    90% { transform: translate(-94.5%, -0.8%); }
+    100% { transform: translate(-105.0%, 0.0%); }
+}
+@keyframes xb-va-walk-right {
+    0% { transform: translate(0.0%, 0.0%); }
+    10% { transform: translate(10.5%, -0.8%); }
+    20% { transform: translate(21.0%, 0.0%); }
+    30% { transform: translate(31.5%, -0.8%); }
+    40% { transform: translate(42.0%, 0.0%); }
+    50% { transform: translate(52.5%, -0.8%); }
+    60% { transform: translate(63.0%, 0.0%); }
+    70% { transform: translate(73.5%, -0.8%); }
+    80% { transform: translate(84.0%, 0.0%); }
+    90% { transform: translate(94.5%, -0.8%); }
+    100% { transform: translate(105.0%, 0.0%); }
+}
+// Into the phone: she hands over and shrinks into the spot where the phone is.
+.xb-va-g-phone .xb-va-body { animation: xb-va-into-phone 1.1s ease-in 0.2s forwards; transform-origin: 50% 96%; }
+.xb-va-at-left.xb-va-g-phone .xb-va-body { transform-origin: 9% 96%; }
+.xb-va-at-right.xb-va-g-phone .xb-va-body { transform-origin: 91% 96%; }
+@keyframes xb-va-into-phone { to { transform: scale(0.04); opacity: 0; } }
+.xb-va-away-note {
+    position: absolute;
+    top: 38%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    color: $xb-va-ink;
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    animation: xb-va-pop 0.5s ease-out;
+    > div { max-width: 30rem; padding: 0.8rem 1.4rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.9); }
+    .xb-va-orb { width: 7rem; height: 7rem; }
+    small { font-size: 1.2rem; font-weight: 500; }
+}
+.xb-va-away-arrow { font-size: 4rem; line-height: 1; animation: xb-va-nudge 1.2s ease-in-out infinite; }
+@keyframes xb-va-nudge { 50% { transform: translateX(0.6rem); } }
+.xb-va-spot {
+    position: absolute;
+    z-index: 3;
+    bottom: 1.2rem;
+    width: 10rem;
+    height: 10rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 1rem;
+    border: 3px dashed rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.28);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    pointer-events: none;
+    animation: xb-va-spot 2.4s ease-in-out infinite;
+}
+.xb-va-spot-left { left: 1.2rem; }
+.xb-va-spot-right { right: 1.2rem; }
+.xb-va-spot-center { left: 50%; margin-left: -5rem; }
+.xb-va-g-give .xb-va-spot, .xb-va-g-phone .xb-va-spot {
+    border-color: #c9a45c;
+    border-style: solid;
+    background: rgba(201, 164, 92, 0.35);
+    animation-duration: 0.9s;
+}
+@keyframes xb-va-spot {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(201, 164, 92, 0.6); }
+    50% { transform: scale(1.06); box-shadow: 0 0 0 1.2rem rgba(201, 164, 92, 0); }
+}
+// the controls stay above the spot, so a hand bringing the phone does not press them
+.xb-va-at-left, .xb-va-at-center, .xb-va-at-right {
+    .xb-va-stage-bottom { padding-bottom: 12.5rem; }
+}
+// QR next to her (not over her) when she points at the spot.
+.xb-va-qr-side {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 6.5rem 1.5rem;
+    background: transparent;
+    pointer-events: none;
+    .xb-va-pad { pointer-events: auto; max-width: 22rem; }
+    .xb-va-qr-img { width: 12rem; height: 12rem; }
+}
+// No microphone: write right there, on the full screen.
+.xb-va-stage-type {
+    display: flex;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 40rem;
+    .xb-va-input { flex: 1; }
+}
+
+// Towards the customer (the wall behind them) or away (the wall behind the kiosk).
+@keyframes xb-va-walk-front {
+    0% { transform: translateY(0.0%) scale(1.000); opacity: 1.00; }
+    10% { transform: translateY(0.0%) scale(1.080); opacity: 1.00; }
+    20% { transform: translateY(1.2%) scale(1.160); opacity: 1.00; }
+    30% { transform: translateY(1.2%) scale(1.240); opacity: 1.00; }
+    40% { transform: translateY(2.4%) scale(1.320); opacity: 1.00; }
+    50% { transform: translateY(2.4%) scale(1.400); opacity: 1.00; }
+    60% { transform: translateY(3.6%) scale(1.480); opacity: 1.00; }
+    70% { transform: translateY(3.6%) scale(1.560); opacity: 0.75; }
+    80% { transform: translateY(4.8%) scale(1.640); opacity: 0.50; }
+    90% { transform: translateY(4.8%) scale(1.720); opacity: 0.25; }
+    100% { transform: translateY(6.0%) scale(1.800); opacity: 0.00; }
+}
+@keyframes xb-va-walk-behind {
+    0% { transform: translateY(0.0%) scale(1.000); opacity: 1.00; }
+    10% { transform: translateY(-1.4%) scale(0.935); opacity: 1.00; }
+    20% { transform: translateY(-1.6%) scale(0.870); opacity: 1.00; }
+    30% { transform: translateY(-3.0%) scale(0.805); opacity: 1.00; }
+    40% { transform: translateY(-3.2%) scale(0.740); opacity: 1.00; }
+    50% { transform: translateY(-4.6%) scale(0.675); opacity: 1.00; }
+    60% { transform: translateY(-4.8%) scale(0.610); opacity: 1.00; }
+    70% { transform: translateY(-6.2%) scale(0.545); opacity: 0.75; }
+    80% { transform: translateY(-6.4%) scale(0.480); opacity: 0.50; }
+    90% { transform: translateY(-7.8%) scale(0.415); opacity: 0.25; }
+    100% { transform: translateY(-8.0%) scale(0.350); opacity: 0.00; }
+}
+
+// While the seller is docked at the bottom, the catalogue's "Filter" button goes above it.
+body:has(.xb-va-dock) .xb_tf_fab {
+    bottom: 7.5rem;
+}
+
+// On a product page the docked seller sits just above the footer buttons (wall, compare, add).
+body:has(.o_self_product_page .o_self_footer) .xb-va-dock {
+    bottom: 10.2rem;
+}
+// In the cart the bottom holds the items, total and quote buttons; the top is free.
+body:has(.o_self_cart_page) .xb-va-dock {
+    top: 1.5rem;
+    bottom: auto;
+}

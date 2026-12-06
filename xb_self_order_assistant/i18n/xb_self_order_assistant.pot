@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 13:57+0000\n"
-"PO-Revision-Date: 2026-10-19 13:57+0000\n"
+"POT-Creation-Date: 2026-10-19 21:02+0000\n"
+"PO-Revision-Date: 2026-10-19 21:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -188,8 +188,23 @@ msgid "Booked an appointment"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_tap_spot__center
+msgid "Bottom center of the screen"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_position__left
 msgid "Bottom left"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_tap_spot__left
+msgid "Bottom left of the screen"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,help:xb_self_order_assistant.field_xb_va_avatar__chin_y
+msgid "Bottom of the chin, from the top edge of the full screen picture."
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -198,8 +213,19 @@ msgid "Bottom right"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_tap_spot__right
+msgid "Bottom right of the screen"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model:xb.va.voice,description:xb_self_order_assistant.voice_coral
 msgid "Bright and cheerful"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#. odoo-javascript
+#: code:addons/xb_self_order_assistant/static/src/app/assistant.xml:0
+msgid "Bring your phone close here"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -283,6 +309,11 @@ msgid "Cedar"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields,help:xb_self_order_assistant.field_xb_va_avatar__mouth_x
+msgid "Center of the mouth, from the left edge of the full screen picture."
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_conversation__voice_chars
 msgid "Characters spoken"
 msgstr ""
@@ -298,6 +329,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/xb_self_order_assistant/controllers/main.py:0
 msgid "Check the number and try again."
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_avatar__chin_y
+msgid "Chin: down (%)"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -334,6 +370,8 @@ msgid "Consultative: advises, never pushes"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#. odoo-python
+#: code:addons/xb_self_order_assistant/controllers/main.py:0
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_pos_config__xb_va_engine
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_res_config_settings__pos_xb_va_engine
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_search__conversation_id
@@ -446,6 +484,11 @@ msgstr ""
 #. module: xb_self_order_assistant
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_voice__description
 msgid "Description"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_mic__auto
+msgid "Detect it"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -606,6 +649,11 @@ msgid "Gender"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.xb_va_avatar_view_form
+msgid "Gestures (optional)"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_pos_config__xb_va_greeting
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_res_config_settings__pos_xb_va_greeting
 #: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.res_config_settings_view_form_xb_va
@@ -702,6 +750,12 @@ msgid "I can't use the microphone. You can type your question."
 msgstr ""
 
 #. module: xb_self_order_assistant
+#. odoo-python
+#: code:addons/xb_self_order_assistant/controllers/main.py:0
+msgid "I can't use your microphone. You can write to me."
+msgstr ""
+
+#. module: xb_self_order_assistant
 #. odoo-javascript
 #: code:addons/xb_self_order_assistant/static/src/app/assistant.js:0
 msgid "I didn't hear you well. Can you say it again?"
@@ -711,6 +765,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/xb_self_order_assistant/static/src/app/assistant.xml:0
 msgid "I'm listening, go ahead"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#. odoo-javascript
+#: code:addons/xb_self_order_assistant/static/src/app/assistant.xml:0
+msgid "I'm on the big screen"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#. odoo-javascript
+#: code:addons/xb_self_order_assistant/static/src/app/assistant.xml:0
+msgid "I'm on the big screen behind me"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -741,6 +807,15 @@ msgstr ""
 #: model:ir.model.fields,help:xb_self_order_assistant.field_xb_va_conversation__message_has_error
 #: model:ir.model.fields,help:xb_self_order_assistant.field_xb_va_conversation__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,help:xb_self_order_assistant.field_pos_config__xb_va_tap_spot
+#: model:ir.model.fields,help:xb_self_order_assistant.field_res_config_settings__pos_xb_va_tap_spot
+msgid ""
+"If the sticker is stuck on the screen glass, the full screen seller marks "
+"that spot («Bring your phone close here») and stretches her hand toward it "
+"when she invites the customer."
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -807,6 +882,13 @@ msgid "Kiosk customer %s"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_pos_config__xb_va_mic
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_res_config_settings__pos_xb_va_mic
+#: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.res_config_settings_view_form_xb_va
+msgid "Kiosk microphone"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.xb_va_search_view_search
 msgid "Last 30 days"
 msgstr ""
@@ -851,9 +933,19 @@ msgid "Limits"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields,help:xb_self_order_assistant.field_xb_va_avatar__mouth_y
+msgid "Line between the lips, from the top edge of the full screen picture."
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_pos_config__xb_va_tap_url
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_res_config_settings__pos_xb_va_tap_url
 msgid "Link for the kiosk's NFC sticker"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.xb_va_avatar_view_form
+msgid "Lips that move with the voice"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -966,6 +1058,21 @@ msgid "Most shown products"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_avatar__mouth_x
+msgid "Mouth: across (%)"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_avatar__mouth_y
+msgid "Mouth: down (%)"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_avatar__mouth_w
+msgid "Mouth: width (%)"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.xb_va_avatar_view_form
 msgid "Movement (optional)"
 msgstr ""
@@ -1000,6 +1107,11 @@ msgid "No conversations yet"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_mic__none
+msgid "No microphone: customers write"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #. odoo-python
 #: code:addons/xb_self_order_assistant/models/pos_config.py:0
 msgid "No summary."
@@ -1008,6 +1120,11 @@ msgstr ""
 #. module: xb_self_order_assistant
 #: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.xb_va_search_view_search
 msgid "Not found (what the shop lacks)"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_tap_spot__none
+msgid "Not on the screen"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -1075,6 +1192,12 @@ msgid "Opens full screen and starts talking"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#. odoo-javascript
+#: code:addons/xb_self_order_assistant/static/src/app/assistant.xml:0
+msgid "Or bring your phone close to the spot I'm pointing at."
+msgstr ""
+
+#. module: xb_self_order_assistant
 #. odoo-python
 #: code:addons/xb_self_order_assistant/controllers/main.py:0
 msgid "Our conversation"
@@ -1097,6 +1220,16 @@ msgid "Phone"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_avatar__image_give
+msgid "Picture: handing over"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_avatar__image_walk
+msgid "Picture: walking"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #. odoo-javascript
 #: code:addons/xb_self_order_assistant/static/src/app/assistant.js:0
 msgid "Please go to the counter, they will help you there."
@@ -1110,6 +1243,12 @@ msgstr ""
 #. module: xb_self_order_assistant
 #: model:ir.model,name:xb_self_order_assistant.model_pos_order
 msgid "Point of Sale Orders"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#. odoo-python
+#: code:addons/xb_self_order_assistant/models/va_conversation.py:0
+msgid "Price at the counter"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -1223,6 +1362,20 @@ msgstr ""
 #. module: xb_self_order_assistant
 #: model:ir.model.fields.selection,name:xb_self_order_assistant.selection__pos_config__xb_va_sales_style__assertive
 msgid "Sales-driven: shows, highlights and closes"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,help:xb_self_order_assistant.field_xb_va_avatar__image_walk
+msgid ""
+"Same person walking, facing LEFT: shown when the seller walks to the wall. "
+"Optional."
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model:ir.model.fields,help:xb_self_order_assistant.field_xb_va_avatar__image_give
+msgid ""
+"Same picture with the hand stretched out toward the customer: shown when the"
+" seller invites them to bring their phone close to the screen. Optional."
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -1366,6 +1519,15 @@ msgid "Sofía"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields,help:xb_self_order_assistant.field_pos_config__xb_va_mic
+#: model:ir.model.fields,help:xb_self_order_assistant.field_res_config_settings__pos_xb_va_mic
+msgid ""
+"Some kiosks report an audio input that has no microphone connected: choose "
+"«No microphone» so the seller asks customers to write (or to bring their "
+"phone close to talk by voice)."
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.res_config_settings_view_form_xb_va
 msgid "Someone comes close"
 msgstr ""
@@ -1437,6 +1599,11 @@ msgstr ""
 
 #. module: xb_self_order_assistant
 #: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.res_config_settings_view_form_xb_va
+msgid "Sticker on the screen"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#: model_terms:ir.ui.view,arch_db:xb_self_order_assistant.res_config_settings_view_form_xb_va
 msgid "Take it to the phone"
 msgstr ""
 
@@ -1456,6 +1623,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/xb_self_order_assistant/static/src/app/assistant.xml:0
 msgid "Tap the microphone and talk"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#. odoo-python
+#: code:addons/xb_self_order_assistant/controllers/main.py:0
+msgid "Tap to keep talking"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -1536,6 +1709,12 @@ msgstr ""
 #. module: xb_self_order_assistant
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_conversation__transcript
 msgid "Transcript"
+msgstr ""
+
+#. module: xb_self_order_assistant
+#. odoo-javascript
+#: code:addons/xb_self_order_assistant/static/src/app/assistant.xml:0
+msgid "Turn around: I'm on the big screen behind you"
 msgstr ""
 
 #. module: xb_self_order_assistant
@@ -1789,6 +1968,12 @@ msgid ""
 msgstr ""
 
 #. module: xb_self_order_assistant
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_pos_config__xb_va_tap_spot
+#: model:ir.model.fields,field_description:xb_self_order_assistant.field_res_config_settings__pos_xb_va_tap_spot
+msgid "Where the NFC sticker is"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model:ir.model.fields,field_description:xb_self_order_assistant.field_xb_va_conversation__presence
 msgid "Where the seller is"
 msgstr ""
@@ -1827,6 +2012,12 @@ msgid "Write"
 msgstr ""
 
 #. module: xb_self_order_assistant
+#. odoo-python
+#: code:addons/xb_self_order_assistant/controllers/main.py:0
+msgid "Write instead"
+msgstr ""
+
+#. module: xb_self_order_assistant
 #: model:ir.model.fields,help:xb_self_order_assistant.field_pos_config__xb_va_tap_url
 #: model:ir.model.fields,help:xb_self_order_assistant.field_res_config_settings__pos_xb_va_tap_url
 msgid ""
@@ -1840,6 +2031,13 @@ msgstr ""
 msgid ""
 "Write it on an NFC sticker on the kiosk: bringing the phone close takes the "
 "seller there."
+msgstr ""
+
+#. module: xb_self_order_assistant
+#. odoo-javascript
+#: code:addons/xb_self_order_assistant/static/src/app/assistant.js:0
+msgid ""
+"Write to me here, or bring your phone close and we talk by voice there."
 msgstr ""
 
 #. module: xb_self_order_assistant
