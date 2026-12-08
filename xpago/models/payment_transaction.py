@@ -7,6 +7,8 @@ from odoo.exceptions import ValidationError
 
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.xpago import const
+from odoo.addons.xpago.models.payment_notice import _customer, _join, _sale_summary
+from odoo.tools import format_amount
 
 _logger = get_payment_logger(__name__)
 
@@ -436,14 +438,30 @@ class PaymentTransaction(models.Model):
             # Without the invoicing apps there is no invoice nor order to point to.
             record = tx.invoice_ids[:1] if 'invoice_ids' in tx else None
             record = record or (tx.sale_order_ids[:1] if 'sale_order_ids' in tx else None)
-            lines = [
-                _("Online") if not tx.token_id else _("Saved card"),
-                tx.partner_name,
-                record.display_name if record else tx.reference,
-                tx.xpago_terms > 1 and _("%s months without interest", tx.xpago_terms),
-            ]
-            tx.provider_id._xpago_notify(_("Payment received: %s", tx.currency_id.format(tx.amount)), lines, record or None)
+            tx.provider_id._xpago_send_notice(lambda env, t=tx, r=record: t.with_env(env)._xpago_notice(r),
+                                              record=record or None)
         return txs
+
+    def _xpago_notice(self, record):
+        env = self.env
+        record = record.with_env(env) if record else record
+        method = env._("Saved card") if self.token_id else (self.payment_method_id.name or env._("Online"))
+        try:
+            account_id = self._xpago_deposit_account()
+            account = account_id and env['payment.xpago.bank.account'].search(
+                [('provider_id', '=', self.provider_id.id), ('xpago_id', '=', account_id)], limit=1)
+        except Exception:  # Only for the message: an account it cannot tell is left out.
+            account = None
+        rows = [
+            (env._("How it was paid"), _join(
+                env._("Online with XPago"), method, self.token_id.payment_details and f'•••• {self.token_id.payment_details}',
+                self.xpago_terms > 1 and env._("%s months without interest", self.xpago_terms))),
+            (env._("Customer"), _customer(env, self.partner_id, self.partner_name)),
+            (env._("Deposited in"), account and account.name),
+            (env._("Reference"), self.reference),
+        ]
+        title = env._("Payment received: %s", format_amount(env, self.amount, self.currency_id))
+        return title, rows, [_sale_summary(env, record)], None
 
 
 def _xpago_error_body(error):

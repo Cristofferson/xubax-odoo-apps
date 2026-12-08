@@ -6,6 +6,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_amount
 
 from odoo.addons.payment.logging import get_payment_logger
+from odoo.addons.xpago.models.payment_notice import CHARGE_WAITS_FOR_ITS_SALE, _join
 from odoo.addons.xpago.models.pos_xpago_charge import ORPHAN_GRACE, _parse_datetime
 
 _logger = get_payment_logger(__name__)
@@ -274,15 +275,46 @@ class PosXpagoTransfer(models.Model):
 
     def _xpago_on_state_changed(self):
         for transfer in self.filtered(lambda t: t.state == 'paid' and not t.notified):
-            transfer.notified = True
-            title = _("Transfer received: %s", format_amount(self.env, transfer.amount, transfer.currency_id))
-            lines = [
-                _("At %s", transfer.config_id.name) if transfer.config_id else transfer.payment_method_id.name,
-                transfer.clabe_last4 and _("CLABE ending in %s", transfer.clabe_last4),
-                transfer.customer_name,
-                transfer.bank_account_id and _("Deposited in %s", transfer.bank_account_id.name),
-            ]
-            transfer.provider_id._xpago_notify(title, lines)
+            if transfer._xpago_sale_tells_it():
+                continue  # The notice of its sale tells it, with the sale (see _xpago_notify_orphans).
+            transfer._xpago_notify_alone()
+
+    def _xpago_notice_provider(self):
+        self.ensure_one()
+        return self.env['payment.provider']._xpago_notice_provider(self.company_id) or self.provider_id
+
+    def _xpago_sale_tells_it(self):
+        self.ensure_one()
+        provider = self._xpago_notice_provider()
+        methods = provider.xpago_notify_pos_method_ids
+        return provider._xpago_notifies_everything() and (not methods or self.payment_method_id in methods)
+
+    def _xpago_notify_alone(self):
+        self.ensure_one()
+        self.notified = True
+        self._xpago_notice_provider()._xpago_send_notice(lambda env, t=self: t.with_env(env)._xpago_notice())
+
+    def _xpago_notice(self):
+        env = self.env
+        rows = [
+            (env._("How it was paid"), _join(
+                self.payment_method_id.name, self.clabe_last4 and env._("CLABE ending in %s", self.clabe_last4))),
+            (env._("Where"), env._("At %s", self.config_id.name) if self.config_id else ''),
+            (env._("Customer"), self.customer_name),
+            (env._("Deposited in"), self.bank_account_id.name),
+        ]
+        note = env._("No sale on the register uses this payment yet.") if self._xpago_sale_tells_it() else None
+        title = env._("Transfer received: %s", format_amount(env, self.amount, self.currency_id))
+        return title, rows, (), note
+
+    @api.model
+    def _xpago_notify_orphans(self):
+        now = fields.Datetime.now()
+        for transfer in self.sudo().search([('state', '=', 'paid'), ('notified', '=', False),
+                                            ('create_date', '>', now - timedelta(days=1)),
+                                            ('write_date', '<=', now - CHARGE_WAITS_FOR_ITS_SALE)]):
+            if not transfer.pos_payment_id:
+                transfer._xpago_notify_alone()
 
     def _xpago_payment_values(self):
         """The paid transfer, as the point of sale payment stores it."""
@@ -341,3 +373,4 @@ class PosXpagoTransfer(models.Model):
         self.search([('state', 'in', ('awaiting', 'expired')), ('create_date', '>', recent)])._xpago_refresh()
         self.search([('state', 'in', ('awaiting', 'expired')), ('create_date', '<=', recent)]).write(
             {'state': 'cancelled', 'clabe': False})
+        self._xpago_notify_orphans()

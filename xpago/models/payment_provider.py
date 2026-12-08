@@ -700,24 +700,11 @@ class PaymentProvider(models.Model):
     # === NOTIFICATIONS === #
 
     def _xpago_notify(self, title, lines, record=None):
-        """Tell the chosen users a payment came in: an inbox message (on the order or invoice when there is one, so
-        it opens it) and a pop-up. A notification never stops a payment, so failures are only logged."""
+        """Tell the chosen users a payment came in, with a message already written in one language. The payments of
+        XPago build theirs per language with `_xpago_send_notice` (models/payment_notice.py)."""
         self.ensure_one()
-        users = self.sudo().xpago_notify_user_ids.filtered('active')
-        if not users:
-            return
         lines = [line for line in lines if line]
-        body = Markup('<p><b>%s</b></p><ul>%s</ul>') % (title, Markup('').join(Markup('<li>%s</li>') % line for line in lines))
-        try:
-            with self.env.cr.savepoint():
-                thread = record.sudo() if record and 'message_notify' in record else self.env['mail.thread'].sudo()
-                thread.message_notify(partner_ids=users.partner_id.ids, subject=title, body=body)
-                for user in users:
-                    user._bus_send('simple_notification', {
-                        'type': 'success', 'title': title, 'message': ' · '.join(lines), 'sticky': False,
-                    })
-        except Exception:
-            _logger.exception("XPago: could not notify the payment %s", title)
+        self._xpago_send_notice(lambda env: (title, [('', lines)], (), None), record=record)
 
     def _xpago_business_name(self):
         """The name customers see for this business: never the owner's legal name unless nothing else exists."""

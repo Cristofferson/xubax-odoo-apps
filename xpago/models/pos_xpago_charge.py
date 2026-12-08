@@ -7,6 +7,7 @@ from odoo.tools import format_amount
 
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.xpago import const
+from odoo.addons.xpago.models.payment_notice import CHARGE_WAITS_FOR_ITS_SALE, _card, _join
 
 _logger = get_payment_logger(__name__)
 
@@ -531,16 +532,51 @@ class PosXpagoCharge(models.Model):
     def _xpago_on_state_changed(self):
         self._xpago_complete_orders()
         for charge in self.filtered(lambda c: c.state == 'confirmed' and not c.notified):
-            charge.notified = True
-            title = _("Payment received: %s", format_amount(self.env, charge.charged_amount or charge.amount, charge.currency_id))
-            card = ' '.join(part for part in (charge.card_brand, charge.card_no and f'•••• {charge.card_no}') if part)
-            lines = [
-                _("Terminal at %s", charge.config_id.name) if charge.config_id else charge.payment_method_id.name,
-                card,
-                charge.terms > 1 and _("%s months without interest", charge.terms),
-                charge.bank_account_id and _("Deposited in %s", charge.bank_account_id.name),
-            ]
-            charge.provider_id._xpago_notify(title, lines)
+            if charge._xpago_sale_tells_it():
+                continue  # The notice of its sale tells it, with the sale (see _xpago_notify_orphans).
+            charge._xpago_notify_alone()
+
+    def _xpago_notice_provider(self):
+        self.ensure_one()
+        company = self.config_id.company_id or self.payment_method_id.company_id or self.provider_id.company_id
+        return self.env['payment.provider']._xpago_notice_provider(company) or self.provider_id
+
+    def _xpago_sale_tells_it(self):
+        """With "Notify every payment", the sale this charge pays is told with its products, so the charge waits for
+        it instead of being told alone first."""
+        self.ensure_one()
+        provider = self._xpago_notice_provider()
+        methods = provider.xpago_notify_pos_method_ids
+        return provider._xpago_notifies_everything() and (not methods or self.payment_method_id in methods)
+
+    def _xpago_notify_alone(self):
+        self.ensure_one()
+        self.notified = True
+        self._xpago_notice_provider()._xpago_send_notice(lambda env, c=self: c.with_env(env)._xpago_notice())
+
+    def _xpago_notice(self):
+        env = self.env
+        currency = self.currency_id
+        rows = [
+            (env._("How it was paid"), _join(
+                self.payment_method_id.name, _card(self.card_brand, self.card_no),
+                self.terms > 1 and env._("%s months without interest", self.terms))),
+            (env._("Where"), env._("Terminal at %s", self.config_id.name) if self.config_id else ''),
+            (env._("Deposited in"), self.bank_account_id.name),
+        ]
+        note = env._("No sale on the register uses this payment yet.") if self._xpago_sale_tells_it() else None
+        title = env._("Payment received: %s", format_amount(env, self.charged_amount or self.amount, currency))
+        return title, rows, (), note
+
+    @api.model
+    def _xpago_notify_orphans(self):
+        """The charges that waited for their sale and got none in time are told alone."""
+        now = fields.Datetime.now()
+        for charge in self.sudo().search([('state', '=', 'confirmed'), ('notified', '=', False),
+                                          ('create_date', '>', now - timedelta(days=1)),
+                                          ('create_date', '<=', now - CHARGE_WAITS_FOR_ITS_SALE)]):
+            if not charge.pos_payment_id:
+                charge._xpago_notify_alone()
 
     def _xpago_complete_orders(self):
         """Hook for orders a charge pays by itself (self-order kiosk)."""
@@ -583,6 +619,7 @@ class PosXpagoCharge(models.Model):
         open_charges._xpago_refresh()
         # A self-order kiosk's charge (it has its order) keeps the kiosk's own time limit.
         open_charges.filtered(lambda c: not c.pos_order_id and c._xpago_late())._xpago_cancel_if_late()
+        self._xpago_notify_orphans()
         # The paid ones of the last day too: a refund made on the terminal app shows up here.
         for charge in self.sudo().search([('state', '=', 'confirmed'), ('create_date', '>', fields.Datetime.now() - timedelta(days=1))]):
             charge._xpago_read_refunded()

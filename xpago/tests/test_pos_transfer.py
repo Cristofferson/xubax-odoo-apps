@@ -132,7 +132,7 @@ class TestPosXpagoTransfer(TestPoSCommon):
         transfer = self.transfer(view)
         checkout = {'id': 'chk-1', 'status': 'paid', 'payment': {'id': 'pay-9', 'operation_code': '777001'}}
         with patch(SEND, side_effect=[paid(), checkout]), \
-                patch('odoo.addons.xpago.models.payment_provider.PaymentProvider._xpago_notify') as notify:
+                patch('odoo.addons.xpago.models.payment_notice.PaymentProvider._xpago_send_notice') as notify:
             transfer._xpago_refresh()
             transfer._xpago_refresh()
         self.assertEqual(notify.call_count, 1)

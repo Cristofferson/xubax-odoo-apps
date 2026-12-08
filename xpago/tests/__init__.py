@@ -23,3 +23,4 @@ from . import test_display_terms
 from . import test_invoice_pay_status
 from . import test_invoice_rule_one_xpago
 from . import test_allocations
+from . import test_payment_notices

@@ -1,4 +1,5 @@
 from . import ir_http
+from . import payment_notice
 from . import payment_provider
 from . import payment_transaction
 from . import payment_xpago_installment_rule
