@@ -51,6 +51,7 @@ msgstr ""
 
 #. module: xpago
 #. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
 #: code:addons/xpago/models/payment_transaction.py:0
 #: code:addons/xpago/models/pos_xpago_charge.py:0
 msgid "%s months without interest"
@@ -60,6 +61,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/xpago/models/payment_xpago_domiciliation.py:0
 msgid "%s owes nothing right now."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "... and %s more"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "/month"
 msgstr ""
 
 #. module: xpago
@@ -236,6 +249,15 @@ msgid "Activity Type Icon"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_notify_all
+msgid ""
+"Also tell these users about the payments that do not go through XPago: point"
+" of sale sales (cash, other terminals, any method), payments registered by "
+"hand and bank deposits matched to customer invoices. XPago's own payments "
+"are told either way."
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
 msgid "Always"
 msgstr ""
@@ -344,6 +366,12 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_domiciliation__message_attachment_count
 msgid "Attachment Count"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Auth. %s"
 msgstr ""
 
 #. module: xpago
@@ -504,6 +532,7 @@ msgstr ""
 
 #. module: xpago
 #. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
 #: code:addons/xpago/models/pos_xpago_transfer.py:0
 msgid "CLABE ending in %s"
 msgstr ""
@@ -990,6 +1019,10 @@ msgid "Currency"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+#: code:addons/xpago/models/payment_transaction.py:0
+#: code:addons/xpago/models/pos_xpago_transfer.py:0
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_domiciliation__partner_id
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_domiciliation_view_form
 msgid "Customer"
@@ -1121,6 +1154,12 @@ msgid "Deposit accounts"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Deposit received: %s"
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_search
 msgid "Deposit refused or returned"
 msgstr ""
@@ -1177,6 +1216,8 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_account_move__display_name
 #: model:ir.model.fields,field_description:xpago.field_account_move_send__display_name
+#: model:ir.model.fields,field_description:xpago.field_account_partial_reconcile__display_name
+#: model:ir.model.fields,field_description:xpago.field_account_payment__display_name
 #: model:ir.model.fields,field_description:xpago.field_ir_http__display_name
 #: model:ir.model.fields,field_description:xpago.field_payment_provider__display_name
 #: model:ir.model.fields,field_description:xpago.field_payment_token__display_name
@@ -1187,6 +1228,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_installment_rule__display_name
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_config__display_name
+#: model:ir.model.fields,field_description:xpago.field_pos_order__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_payment__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_payment_method__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_session__display_name
@@ -1234,7 +1276,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
 msgid ""
 "Each payment received with XPago sends these users an Odoo notification: a message in their\n"
-"                        inbox and a pop-up while Odoo is open. Leave it empty to send none."
+"                        inbox (by email too, for those who get their notifications by email) and a pop-up while Odoo\n"
+"                        is open. It says how it was paid, where, who paid, the deposit account and what the payment\n"
+"                        pays. Leave it empty to send none."
 msgstr ""
 
 #. module: xpago
@@ -1292,6 +1336,25 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_connection__last_error
 #: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_connection_state__error
 msgid "Error"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+msgid "Every journal"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+msgid "Every method"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+msgid ""
+"Every payment of this company and of its branches without an XPago of their own is told:\n"
+"                        point of sale sales (one notice per sale, with every method it was paid with), payments\n"
+"                        registered by hand and bank deposits matched to customer invoices. A terminal charge or\n"
+"                        transfer of XPago is told with its sale; if no sale uses it within 10 minutes, it is told alone."
 msgstr ""
 
 #. module: xpago
@@ -1428,8 +1491,11 @@ msgid "How the customer authorized it"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:xpago.field_account_move__id
 #: model:ir.model.fields,field_description:xpago.field_account_move_send__id
+#: model:ir.model.fields,field_description:xpago.field_account_partial_reconcile__id
+#: model:ir.model.fields,field_description:xpago.field_account_payment__id
 #: model:ir.model.fields,field_description:xpago.field_ir_http__id
 #: model:ir.model.fields,field_description:xpago.field_payment_provider__id
 #: model:ir.model.fields,field_description:xpago.field_payment_token__id
@@ -1440,6 +1506,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_installment_rule__id
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__id
 #: model:ir.model.fields,field_description:xpago.field_pos_config__id
+#: model:ir.model.fields,field_description:xpago.field_pos_order__id
 #: model:ir.model.fields,field_description:xpago.field_pos_payment__id
 #: model:ir.model.fields,field_description:xpago.field_pos_payment_method__id
 #: model:ir.model.fields,field_description:xpago.field_pos_session__id
@@ -1528,6 +1595,12 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__invoice_mode
 msgid "Invoice"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Invoice %s"
 msgstr ""
 
 #. module: xpago
@@ -1673,6 +1746,12 @@ msgstr ""
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
 msgid "Line for the customer's signature"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "Lowest payment"
 msgstr ""
 
 #. module: xpago
@@ -1842,6 +1921,11 @@ msgid "New calculation"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_domiciliation__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_domiciliation__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr ""
@@ -1885,8 +1969,21 @@ msgid "No connection with XPago. Check the internet or try again in a moment."
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "No customer"
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
 msgid "No end"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+#: code:addons/xpago/models/pos_xpago_transfer.py:0
+msgid "No sale on the register uses this payment yet."
 msgstr ""
 
 #. module: xpago
@@ -1970,6 +2067,12 @@ msgid "Not deposited yet"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Not matched to an invoice yet (advance payment or credit in favor)."
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_domiciliation_view_form
 msgid ""
 "Nothing is charged by itself. Press «Charge now», or use «Register payment» on an invoice and\n"
@@ -1986,6 +2089,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__notified
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__notified
 msgid "Notified"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_notify_all
+msgid "Notify every payment"
 msgstr ""
 
 #. module: xpago
@@ -2124,6 +2232,12 @@ msgid "Online"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Online (%s)"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__transaction_id
 msgid "Online payment"
 msgstr ""
@@ -2131,6 +2245,12 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_xpago_rule__use_online
 msgid "Online store, payment links of orders and invoices."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+msgid "Online with XPago"
 msgstr ""
 
 #. module: xpago
@@ -2182,8 +2302,18 @@ msgid "Only point of sale users can charge on XPago terminals."
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_notify_journal_ids
+msgid "Only these journals"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__config_ids
 msgid "Only these points of sale"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_notify_pos_method_ids
+msgid "Only these register methods"
 msgstr ""
 
 #. module: xpago
@@ -2293,6 +2423,8 @@ msgstr ""
 
 #. module: xpago
 #. odoo-javascript
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
 #: code:addons/xpago/static/src/backend/calculator/calculator.xml:0
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_charge__state__confirmed
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_transfer__state__paid
@@ -2350,6 +2482,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/xpago/static/src/backend/reader.xml:0
 msgid "Pairing code"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_account_partial_reconcile
+msgid "Partial Reconcile"
 msgstr ""
 
 #. module: xpago
@@ -2437,15 +2574,28 @@ msgstr ""
 
 #. module: xpago
 #. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
 #: code:addons/xpago/models/payment_transaction.py:0
 #: code:addons/xpago/models/pos_xpago_charge.py:0
 msgid "Payment received: %s"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model,name:xpago.model_account_payment
+msgid "Payments"
+msgstr ""
+
+#. module: xpago
 #. odoo-python
 #: code:addons/xpago/models/payment_provider.py:0
 msgid "Payments are confirmed the moment XPago receives them."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_notify_journal_ids
+msgid ""
+"Payments registered by hand and bank deposits are told only in these "
+"journals. Empty: every journal."
 msgstr ""
 
 #. module: xpago
@@ -2463,6 +2613,11 @@ msgstr ""
 #. module: xpago
 #: model:ir.model,name:xpago.model_pos_config
 msgid "Point of Sale Configuration"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_pos_order
+msgid "Point of Sale Orders"
 msgstr ""
 
 #. module: xpago
@@ -2502,6 +2657,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__pos_payment_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__pos_payment_id
 msgid "Point of sale payment"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_notify_pos_method_ids
+msgid ""
+"Point of sale sales are told only when paid with one of these methods. "
+"Empty: every method."
 msgstr ""
 
 #. module: xpago
@@ -2659,6 +2821,8 @@ msgid "Reconcile with XPago"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__external_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__external_id
 msgid "Reference"
@@ -2801,6 +2965,12 @@ msgid "Sale"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Sale %s"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_installment_rule__min_amount
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__amount_min
 msgid "Sale from"
@@ -2868,6 +3038,13 @@ msgstr ""
 msgid ""
 "Set when a payment rule names a deposit account that no longer exists in "
 "XPago."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_display_terms
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_display_terms
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Show months without interest on the customer display"
 msgstr ""
 
 #. module: xpago
@@ -3936,6 +4113,8 @@ msgid "Too many payments in these days: choose fewer days."
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_charge_view_list
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_deposit_view_form
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_deposit_view_list
@@ -4303,6 +4482,14 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+#: code:addons/xpago/models/pos_xpago_transfer.py:0
+msgid "Where"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_xpago_bank_account__is_default
 msgid "Where XPago deposits a sale that names no account."
 msgstr ""
@@ -4358,6 +4545,22 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/xpago/static/src/backend/calculator/calculator.xml:0
 msgid "Which terminal is this?"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_display_terms
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_display_terms
+msgid ""
+"While the cashier builds the sale, the customer display shows the months "
+"without interest it can be paid in and how much each month would be: the "
+"same months the XPago payment rules allow at the terminal."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"While the sale is built, the customer sees the months it can be paid in and "
+"how much each month would be."
 msgstr ""
 
 #. module: xpago
@@ -4842,7 +5045,10 @@ msgid "Xpago Needs Connect"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_account_bank_statement_line__xpago_notified
+#: model:ir.model.fields,field_description:xpago.field_account_payment__xpago_notified
 #: model:ir.model.fields,field_description:xpago.field_payment_transaction__xpago_notified
+#: model:ir.model.fields,field_description:xpago.field_pos_order__xpago_notified
 msgid "Xpago Notified"
 msgstr ""
 
@@ -4974,6 +5180,12 @@ msgstr ""
 
 #. module: xpago
 #. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "months"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/order_receipt_voucher.xml:0
 msgid "months without interest"
 msgstr ""
@@ -5010,6 +5222,12 @@ msgstr ""
 #: code:addons/xpago/models/pos_xpago_transfer.py:0
 #: code:addons/xpago/static/src/pos/app/transfer/transfer_utils.js:0
 msgid "phone"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "served by %s"
 msgstr ""
 
 #. module: xpago

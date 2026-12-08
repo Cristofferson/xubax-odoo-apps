@@ -125,11 +125,26 @@
                 <page string="Payment notifications" name="xpago_notify" invisible="code != 'xpago'">
                     <div class="text-muted mb-3">
                         Each payment received with XPago sends these users an Odoo notification: a message in their
-                        inbox and a pop-up while Odoo is open. Leave it empty to send none.
+                        inbox (by email too, for those who get their notifications by email) and a pop-up while Odoo
+                        is open. It says how it was paid, where, who paid, the deposit account and what the payment
+                        pays. Leave it empty to send none.
                     </div>
                     <group>
                         <field name="xpago_notify_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="xpago_notify_all" invisible="not xpago_notify_user_ids"/>
+                        <field name="xpago_notify_pos_method_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="not xpago_notify_all or not xpago_notify_user_ids"
+                               placeholder="Every method"/>
+                        <field name="xpago_notify_journal_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="not xpago_notify_all or not xpago_notify_user_ids"
+                               placeholder="Every journal"/>
                     </group>
+                    <div class="text-muted" invisible="not xpago_notify_all or not xpago_notify_user_ids">
+                        Every payment of this company and of its branches without an XPago of their own is told:
+                        point of sale sales (one notice per sale, with every method it was paid with), payments
+                        registered by hand and bank deposits matched to customer invoices. A terminal charge or
+                        transfer of XPago is told with its sale; if no sale uses it within 10 minutes, it is told alone.
+                    </div>
                 </page>
             </notebook>
         </field>
