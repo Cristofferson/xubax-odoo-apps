@@ -14,7 +14,11 @@ patch(PosOrder.prototype, {
     xpagoVouchers() {
         const config = this.config;
         // On the terminal's own printer the terminal adds its certified voucher under this receipt.
-        if (!config.xpago_voucher_on_receipt || config.xpago_print_on_terminal) {
+        if (
+            !config.xpago_voucher_on_receipt ||
+            config.xpago_print_on_terminal ||
+            config.xpago_receipt_to_terminal
+        ) {
             return [];
         }
         return this.payment_ids

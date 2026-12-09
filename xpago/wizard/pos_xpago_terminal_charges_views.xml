@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_xpago_terminal_charges_view_form" model="ir.ui.view">
+        <field name="name">pos.xpago.terminal.charges.form</field>
+        <field name="model">pos.xpago.terminal.charges</field>
+        <field name="arch" type="xml">
+            <form string="What the terminal may charge">
+                <div class="text-muted mb-3">
+                    The sales Odoo sends to the terminal are always allowed. Turn on only what the terminal may
+                    charge on its own: XPago refuses anything else on this terminal.
+                </div>
+                <group>
+                    <field name="terminal_serial"/>
+                    <field name="allow_manual"/>
+                    <field name="allow_reference"/>
+                    <field name="allow_cashback"/>
+                    <field name="allow_donation"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Save on the terminal" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="pos_xpago_terminal_charges_action" model="ir.actions.act_window">
+        <field name="name">What the terminal may charge</field>
+        <field name="res_model">pos.xpago.terminal.charges</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
