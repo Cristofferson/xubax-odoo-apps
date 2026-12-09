@@ -28,6 +28,7 @@
                 <group invisible="code != 'xpago'" name="xpago_credentials">
                     <field name="xpago_api_key" password="True" required="code == 'xpago' and state != 'disabled'"/>
                     <field name="xpago_offer_bank_transfer"/>
+                    <field name="xpago_usd_rate"/>
                     <field name="xpago_business_name" placeholder="Your XPago account name"/>
                 </group>
             </group>

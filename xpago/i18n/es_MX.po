@@ -5323,3 +5323,46 @@ msgstr "✓ Factura pagada"
 #: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
 msgid "✓ Invoice paid on"
 msgstr "✓ Factura pagada el"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_usd_rate
+msgid "Exchange rate for sales in dollars"
+msgstr "Tipo de cambio para ventas en dólares"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_usd_rate
+msgid ""
+"A sale in US dollars is charged to the card in pesos. Odoo's: at Odoo's rate"
+" of the day, so the customer pays exactly the pesos Odoo shows (while Odoo has"
+" no dollar rate, XPago's is used). XPago's: Banxico's FIX plus the markup set"
+" in your XPago account. Paid by card only: no transfer, no hold, no split "
+"between accounts."
+msgstr ""
+"Una venta en dólares se cobra a la tarjeta en pesos. El de Odoo: al tipo de "
+"cambio del día en Odoo, así el cliente paga exactamente los pesos que muestra"
+" Odoo (mientras Odoo no tenga tipo de cambio del dólar, se usa el de XPago). "
+"El de XPago: el FIX de Banxico más el sobreprecio que pusiste en tu cuenta "
+"XPago. Solo con tarjeta: sin transferencia, sin apartar el monto y sin "
+"repartir entre cuentas."
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_usd_rate__odoo
+msgid "Odoo's"
+msgstr "El de Odoo"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_usd_rate__xpago
+msgid "XPago's"
+msgstr "El de XPago (Banxico + tu sobreprecio)"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+msgid "XPago holds an amount and saves a card in pesos (MXN) only."
+msgstr "XPago aparta montos y guarda tarjetas solo en pesos (MXN)."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+msgid "XPago holds an amount in pesos (MXN) only."
+msgstr "XPago aparta montos solo en pesos (MXN)."

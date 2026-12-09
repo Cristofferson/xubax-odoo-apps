@@ -45,12 +45,48 @@ class PaymentProvider(models.Model):
         string="Name your customers see",
         help="The business name shown on the transfer screen, its printed slip and the WhatsApp message, instead of "
              "the company's legal name. Empty: the name of your XPago account.")
+    xpago_usd_rate = fields.Selection(
+        [('odoo', "Odoo's"), ('xpago', "XPago's")], string="Exchange rate for sales in dollars", default='odoo',
+        required=True,
+        help="A sale in US dollars is charged to the card in pesos. Odoo's: at Odoo's rate of the day, so the customer "
+             "pays exactly the pesos Odoo shows (while Odoo has no dollar rate, XPago's is used). XPago's: Banxico's "
+             "FIX plus the markup set in your XPago account. Paid by card only: no transfer, no hold, no split "
+             "between accounts.")
     xpago_offer_bank_transfer = fields.Boolean(
         string="Offer bank transfer (one-time CLABE)",
         help="The XPago payment page of the online store, payment links and invoices also offers paying by SPEI "
              "transfer to a CLABE made for that payment alone. The payment is confirmed by itself when the money "
              "arrives. Your XPago account must have transfers turned on; small amounts may only be paid by card.",
     )
+    @api.model
+    def _xpago_dollar_sale(self, currency, company):
+        """A sale priced in US dollars by a business that keeps its books in pesos: charged to the card in pesos at an
+        exchange rate, by card only, without saving the card, holding the amount or splitting it between accounts."""
+        return currency.name == 'USD' and company.currency_id.name == 'MXN'
+
+    def _xpago_currency_fields(self, currency, company=None):
+        """The currency of a charge, and for a sale in dollars the exchange rate it is charged at (none: XPago's)."""
+        if currency.name != 'USD':
+            return {'currency': currency.name}
+        rate = self._xpago_odoo_dollar_rate(company or self.company_id)
+        return {'currency': 'USD', 'exchange_rate': rate} if rate else {'currency': 'USD'}
+
+    def _xpago_odoo_dollar_rate(self, company):
+        """Pesos per dollar in Odoo today, four decimals; None when the provider uses XPago's rate or Odoo has no
+        dollar rate (without one Odoo counts a dollar as a peso)."""
+        self.ensure_one()
+        usd, local = self.env.ref('base.USD'), company.currency_id
+        if self.xpago_usd_rate != 'odoo' or local.name != 'MXN':
+            return None
+        today = fields.Date.context_today(self)
+        companies = company | company.parent_ids
+        if not self.env['res.currency.rate'].sudo().search_count([
+                ('currency_id', '=', usd.id), ('name', '<=', today),
+                '|', ('company_id', '=', False), ('company_id', 'in', companies.ids)], limit=1):
+            return None
+        rate = round(usd._get_conversion_rate(usd, local, company, today), 4)
+        return rate if 1 < rate < 1000 else None
+
     xpago_bank_account_ids = fields.One2many(
         'payment.xpago.bank.account', 'provider_id', string="Deposit accounts", context={'active_test': False},
     )
