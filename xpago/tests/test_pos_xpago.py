@@ -11,7 +11,8 @@ SEND = 'odoo.addons.xpago.models.payment_provider.PaymentProvider._send_api_requ
 
 
 @tagged('post_install', '-at_install')
-class TestPosXpago(TestPoSCommon):
+class PosXpagoBase(TestPoSCommon):
+    """A terminal of XPago on the point of sale, and what XPago answers about its charges."""
 
     @classmethod
     def setUpClass(cls):
@@ -42,6 +43,16 @@ class TestPosXpago(TestPoSCommon):
         with patch(SEND, return_value=self.intent()) as send:
             view = self.method.xpago_create_charge({'amount': 150.5, 'order_uuid': 'abcdef12-3456'})
         return view, send
+
+    def _session_with(self, **config_values):
+        self.config = self.basic_config
+        self.config.payment_method_ids = [(4, self.method.id)]
+        self.config.write(config_values)
+        return self.open_new_session()
+
+
+@tagged('post_install', '-at_install')
+class TestPosXpago(PosXpagoBase):
 
     def test_amount_goes_to_the_terminal(self):
         view, send = self.create_charge()
@@ -75,12 +86,6 @@ class TestPosXpago(TestPoSCommon):
         other = self.basic_config.copy({'name': 'Register without return', 'xpago_return_to_odoo': False})
         self.assertTrue(self.config.xpago_return_to_odoo)
         self.assertFalse(other.xpago_return_to_odoo)
-
-    def _session_with(self, **config_values):
-        self.config = self.basic_config
-        self.config.payment_method_ids = [(4, self.method.id)]
-        self.config.write(config_values)
-        return self.open_new_session()
 
     def test_tip_from_the_till_goes_apart_and_the_terminal_does_not_ask(self):
         session = self._session_with(xpago_tip_mode='terminal')

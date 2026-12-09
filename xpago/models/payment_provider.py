@@ -252,6 +252,23 @@ class PaymentProvider(models.Model):
     def _xpago_connect_url(self):
         return self.env['ir.config_parameter'].sudo().get_param(const.CONNECT_URL_PARAM) or const.CONNECT_URL
 
+    def action_xpago_exchange_rate(self):
+        """Today's dollar in XPago (Banxico's FIX plus the business's markup), beside Odoo's."""
+        self.ensure_one()
+        quote = self._send_api_request('GET', '/v1/exchange-rate', params={'currency': 'USD'})
+        markup = quote.get('markup') or {}
+        lines = [_("XPago: %(rate)s pesos per dollar (Banxico's FIX of %(date)s: %(fix)s, plus your markup %(markup)s).",
+                   rate=f"{quote.get('rate', 0):,.4f}", date=quote.get('base_rate_date') or '',
+                   fix=f"{quote.get('base_rate', 0):,.4f}", markup=f"{markup.get('amount') or 0:,.4f}")]
+        odoo = self._xpago_odoo_dollar_rate(self.company_id) if self.company_id.currency_id.name == 'MXN' else None
+        if self.xpago_usd_rate == 'odoo':
+            lines.append(_("Odoo today: %s pesos per dollar. Sales in dollars are charged at this one.", f"{odoo:,.4f}")
+                         if odoo else _("Odoo has no dollar rate: sales in dollars are charged at XPago's."))
+        else:
+            lines.append(_("Sales in dollars are charged at XPago's rate."))
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'info', 'sticky': True, 'title': _("Dollar exchange rate"), 'message': '\n'.join(lines)}}
+
     def action_xpago_connect(self):
         return {'type': 'ir.actions.act_url', 'url': self._xpago_connect_url(), 'target': 'new'}
 

@@ -24,6 +24,7 @@
         'views/pos_xpago_transfer_views.xml',
         'wizard/pos_xpago_reconcile_views.xml',
         'wizard/pos_xpago_terminal_setup_views.xml',
+        'wizard/pos_xpago_terminal_charges_views.xml',
         'views/pos_payment_xpago_rule_views.xml',
         'views/res_config_settings_views.xml',
         'data/pos_ir_cron.xml',

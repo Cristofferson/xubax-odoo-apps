@@ -76,6 +76,8 @@ class PosXpagoCharge(models.Model):
     terms = fields.Integer(string="Months without interest", readonly=True)
     timed_out = fields.Boolean(string="Cancelled for lack of a card", readonly=True,
                                help="Nobody presented the card in the time the payment method allows.")
+    receipt_sent = fields.Boolean(readonly=True, copy=False,
+                                  help="Odoo's receipt was sent to the terminal to print over the card voucher.")
     notified = fields.Boolean(readonly=True, copy=False)
     pos_payment_id = fields.Many2one('pos.payment', string="Point of sale payment", compute='_compute_pos_payment')
     sale_order_id = fields.Many2one('pos.order', string="Sale", compute='_compute_pos_payment')
@@ -170,7 +172,8 @@ class PosXpagoCharge(models.Model):
             body['allocations'] = provider._xpago_allocations_payload(allocations)
         elif account:
             body['deposit_account_id'] = account.xpago_id
-        if config.xpago_print_on_terminal:
+        if config.xpago_print_on_terminal or config.xpago_receipt_to_terminal:
+            # Odoo's receipt goes first, the voucher right under it (or alone 60 seconds after the approval).
             body['print_voucher'] = False
         if config.xpago_return_to_odoo:
             body['return_app_id'] = const.TERMINAL_APP_ID

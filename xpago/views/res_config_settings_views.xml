@@ -67,11 +67,15 @@
                          help="This point of sale runs on the XPago terminal and prints on its printer: add an Epson printer with the IP 127.0.0.1:8008 and turn on «Impresora para Odoo» in the terminal's payment app. The card voucher comes out right under Odoo's receipt, on the same paper.">
                     <field name="pos_xpago_print_on_terminal"/>
                 </setting>
+                <setting id="xpago_receipt_to_terminal" string="Print Odoo's receipt on the XPago terminal" invisible="pos_xpago_print_on_terminal"
+                         help="For a register on a computer or a tablet: Odoo sends its receipt to the terminal that charged the card, and the terminal prints it with the card voucher right under it, on one paper. Turn on «Automatic Receipt Printing»: the terminal waits 60 seconds for the receipt, then prints the voucher alone.">
+                    <field name="pos_xpago_receipt_to_terminal"/>
+                </setting>
                 <setting id="xpago_return_to_odoo" string="Return to Odoo after the card charge"
                          help="This point of sale runs in the Odoo app of the XPago terminal: when the card charge ends, the terminal goes back to Odoo by itself (or shows a «Back» button, depending on the terminal's own setting). Leave it off on registers that run on a computer or in a browser. Needs version 1.0.71 or later of the terminal's payment app.">
                     <field name="pos_xpago_return_to_odoo"/>
                 </setting>
-                <setting id="xpago_voucher_on_receipt" string="Card voucher in the receipt" invisible="pos_xpago_print_on_terminal"
+                <setting id="xpago_voucher_on_receipt" string="Card voucher in the receipt" invisible="pos_xpago_print_on_terminal or pos_xpago_receipt_to_terminal"
                          help="Paid with a card on an XPago terminal: the receipt (printed, emailed or by WhatsApp) carries the card details and the voucher legend. For terminals that print with the point of sale, such as the N950 or the N750P.">
                     <field name="pos_xpago_voucher_on_receipt"/>
                     <div class="content-group mt-2" invisible="not pos_xpago_voucher_on_receipt">
