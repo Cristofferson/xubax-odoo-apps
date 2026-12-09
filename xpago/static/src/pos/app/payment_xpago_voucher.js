@@ -7,7 +7,9 @@ patch(GeneratePrinterData.prototype, {
         const data = super.generatePaymentData(...arguments);
         // On the terminal's own printer the terminal adds its certified voucher under this receipt.
         const voucher =
-            Boolean(this.config.xpago_voucher_on_receipt) && !this.config.xpago_print_on_terminal;
+            Boolean(this.config.xpago_voucher_on_receipt) &&
+            !this.config.xpago_print_on_terminal &&
+            !this.config.xpago_receipt_to_terminal;
         this.order.payment_ids.forEach((line, index) => {
             const cardType = (line.card_type || "").toUpperCase();
             // A refund paid back to the card or by transfer: the customer keeps the proof of where the money goes.

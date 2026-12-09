@@ -100,7 +100,9 @@ class PaymentTransaction(models.Model):
     def _xpago_uses_card_checkout(self):
         """Saving the card, holding the amount or validating a card go through the card-saving checkout; a plain
         payment uses the one-time checkout."""
-        return self.tokenize or self.provider_id.capture_manually or self.operation == 'validation'
+        # The card-saving checkout charges pesos only: a sale in dollars is paid once, without saving the card.
+        tokenize = self.tokenize and not self.provider_id._xpago_dollar_sale(self.currency_id, self._xpago_seller())
+        return tokenize or self.provider_id.capture_manually or self.operation == 'validation'
 
     def _xpago_card_checkout(self):
         base_url = self.provider_id.get_base_url().rstrip('/')
@@ -114,6 +116,9 @@ class PaymentTransaction(models.Model):
             'return_url': base_url + const.CARD_RETURN_ROUTE,
             'expires_in_minutes': const.CARD_CHECKOUT_TTL_MINUTES,
         }
+        if self.operation != 'validation' and self.provider_id._xpago_dollar_sale(self.currency_id, self._xpago_seller()):
+            self._set_error(_("XPago holds an amount and saves a card in pesos (MXN) only."))
+            return {}
         if self.operation != 'validation':
             payload['collect'] = 'hold' if self.provider_id.capture_manually else 'charge'
             payload['amount'] = self.currency_id.round(self.amount)
@@ -175,12 +180,13 @@ class PaymentTransaction(models.Model):
         base_url = self.provider_id.get_base_url().rstrip('/')
         payload = {
             'amount': self.currency_id.round(self.amount),
-            'currency': self.currency_id.name,
             'reference': self.reference,
             'description': f'{self._xpago_seller().name} – {self.reference}'[:255],
             'home_url': base_url,
             'return_url': base_url + const.PAYMENT_RETURN_ROUTE,
         }
+        payload.update(self.provider_id._xpago_currency_fields(self.currency_id, self._xpago_seller()))
+        dollars = self.provider_id._xpago_dollar_sale(self.currency_id, self._xpago_seller())
         customer = self._xpago_customer()
         # XPago takes the customer whole or not at all; a partial one is filled in at checkout.
         if all(customer.values()):
@@ -188,7 +194,8 @@ class PaymentTransaction(models.Model):
         # The payment rules choose the account (by product, amount and invoice) and narrow the months the amount
         # allows.
         plan = self._xpago_rule_plan()
-        allocations = self.provider_id._xpago_allocations(plan.get('by_account'), payload['amount'])
+        # A sale in dollars is not split between accounts: it goes whole to the account of the plan.
+        allocations = not dollars and self.provider_id._xpago_allocations(plan.get('by_account'), payload['amount'])
         account = self.provider_id._xpago_bank_account_id(plan['account'])
         if allocations:
             # Products of different accounts: the customer pays once and each account gets its part.
@@ -200,7 +207,7 @@ class PaymentTransaction(models.Model):
             terms = plan['terms'] if terms is None else [t for t in terms if t in plan['terms']] or [1]
         if terms:
             payload['installments'] = terms
-        if self.provider_id.xpago_offer_bank_transfer:
+        if self.provider_id.xpago_offer_bank_transfer and not dollars:  # a dollar price is paid by card only
             # The CLABE is made when the customer picks transfer on the page, so a link sent ahead does not hold one
             # that expires before it is opened.
             payload['methods'] = ['card', 'bank_transfer']
@@ -265,6 +272,10 @@ class PaymentTransaction(models.Model):
             payment = payment_data.get('xpago_payment')
             if not payment:
                 return None  # The card is not saved yet: nothing was paid.
+            conversion = payment.get('conversion') or {}
+            if conversion.get('original_currency') and conversion.get('original_amount') is not None:
+                # Priced in dollars: the card paid pesos, the sale is the dollars.
+                return {'amount': float(conversion['original_amount']), 'currency_code': conversion['original_currency']}
             held = payment.get('held_amount')
             return {'amount': float(held if held is not None else payment.get('amount') or 0), 'currency_code': payment.get('currency') or 'MXN'}
         return {'amount': float(payment_data.get('amount') or 0), 'currency_code': payment_data.get('currency')}
@@ -349,9 +360,13 @@ class PaymentTransaction(models.Model):
         if self.provider_code != 'xpago':
             return super()._send_payment_request()
         card_id = self.token_id.provider_ref
+        dollars = self.provider_id._xpago_dollar_sale(self.currency_id, self._xpago_seller())
+        if dollars and self.provider_id.capture_manually:
+            # Raised before anything is sent: `_charge_with_token` puts the transaction in error.
+            raise ValidationError(_("XPago holds an amount in pesos (MXN) only."))
         body = {
             'amount': self.currency_id.round(self.amount),
-            'currency': 'MXN',
+            **self.provider_id._xpago_currency_fields(self.currency_id, self._xpago_seller()),
             'description': (self.reference or '')[:255],
             # The same reference sent again returns the first charge instead of a second one.
             'reference': self.reference,
@@ -359,7 +374,7 @@ class PaymentTransaction(models.Model):
         }
         if self.provider_id.sudo().xpago_saved_card_deposit_account:
             plan = self._xpago_rule_plan()
-            allocations = self.provider_id._xpago_allocations(plan.get('by_account'), body['amount'])
+            allocations = not dollars and self.provider_id._xpago_allocations(plan.get('by_account'), body['amount'])
             account = self.provider_id._xpago_bank_account_id(plan['account'])
             if allocations:
                 body['allocations'] = self.provider_id._xpago_allocations_payload(allocations)

@@ -6,6 +6,6 @@
         <field name="image_128" type="bytes" file="xpago/static/description/icon.png"/>
         <field name="module_id" ref="base.module_xpago"/>
         <field name="redirect_form_view_id" ref="redirect_form"/>
-        <field name="available_currency_ids" eval="[Command.set([ref('base.MXN')])]"/>
+        <field name="available_currency_ids" eval="[Command.set([ref('base.MXN'), ref('base.USD')])]"/>
     </record>
 </odoo>

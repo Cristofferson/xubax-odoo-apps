@@ -16,6 +16,16 @@ ORPHAN_GRACE = timedelta(minutes=10)
 # A card payment the processor did not tie to its charge belongs to the charge sent last to that terminal before it,
 # when that charge is this recent.
 LOOSE_WINDOW = timedelta(minutes=30)
+
+
+def _in_sale_currency(payment, currency):
+    """A card payment of a sale priced in dollars, in dollars: the card paid pesos, the sale and its tip are the
+    dollars XPago converted. A payment in the currency of the sale stays as it is."""
+    conversion = (payment or {}).get('conversion') or {}
+    if conversion.get('original_currency') != currency.name or conversion.get('original_amount') is None:
+        return payment
+    amount, tip = conversion['original_amount'], conversion.get('original_tip_amount') or 0.0
+    return dict(payment, amount=amount, tip_amount=tip or None, charged_amount=amount + tip)
 # A card payment typed on the terminal itself shortly BEFORE the register sends its charge (LAMUR 29-nov, $2,750: the
 # cashier keyed the amount on the terminal, then pressed Card on the register) has no charge to belong to. The cashier
 # is asked whether it pays the sale: it could be another customer's of the same amount, so it is never taken alone.
@@ -65,6 +75,8 @@ class PosXpagoCharge(models.Model):
     terms = fields.Integer(string="Months without interest", readonly=True)
     timed_out = fields.Boolean(string="Cancelled for lack of a card", readonly=True,
                                help="Nobody presented the card in the time the payment method allows.")
+    receipt_sent = fields.Boolean(readonly=True, copy=False,
+                                  help="Odoo's receipt was sent to the terminal to print over the card voucher.")
     notified = fields.Boolean(readonly=True, copy=False)
     pos_payment_id = fields.Many2one('pos.payment', string="Point of sale payment", compute='_compute_pos_payment')
     sale_order_id = fields.Many2one('pos.order', string="Sale", compute='_compute_pos_payment')
@@ -128,6 +140,9 @@ class PosXpagoCharge(models.Model):
             raise UserError(_("XPago terminals only charge positive amounts."))
         config = session.config_id
         currency = config.currency_id or method.company_id.currency_id or self.env.company.currency_id
+        if allocations and provider._xpago_dollar_sale(currency, method.company_id or self.env.company):
+            # A sale in dollars is not split between accounts: it goes whole to the account of its largest part.
+            account, allocations = max(allocations, key=lambda a: a['amount'])['account'], None
         external_id = f"odoo-pos{config.id or 0}-{(order_uuid or '')[:8]}-{uuid.uuid4().hex[:6]}"
         charge = self.create({
             'external_id': external_id,
@@ -148,7 +163,7 @@ class PosXpagoCharge(models.Model):
         })
         body = {
             'amount': charge.amount,
-            'currency': currency.name,
+            **provider._xpago_currency_fields(currency, method.company_id or self.env.company),
             'reference': external_id,
             'terminal_serial': method.xpago_terminal_serial,
         }
@@ -156,7 +171,8 @@ class PosXpagoCharge(models.Model):
             body['allocations'] = provider._xpago_allocations_payload(allocations)
         elif account:
             body['deposit_account_id'] = account.xpago_id
-        if config.xpago_print_on_terminal:
+        if config.xpago_print_on_terminal or config.xpago_receipt_to_terminal:
+            # Odoo's receipt goes first, the voucher right under it (or alone 60 seconds after the approval).
             body['print_voucher'] = False
         if config.xpago_return_to_odoo:
             body['return_app_id'] = const.TERMINAL_APP_ID
@@ -268,6 +284,7 @@ class PosXpagoCharge(models.Model):
     @api.model
     def _xpago_payment_matches(self, payment, amount, tip_amount, currency):
         """The payment is of this amount: the sale alone, or the sale plus its tip."""
+        payment = _in_sale_currency(payment, currency)
         paid, charged = payment.get('amount'), payment.get('charged_amount')
         totals = (amount, amount + (tip_amount or 0.0))
         return (isinstance(paid, (int, float)) and any(not currency.compare_amounts(paid, total) for total in totals)) \
@@ -312,6 +329,7 @@ class PosXpagoCharge(models.Model):
     def _xpago_apply_payment(self, payment):
         """This charge is paid by a card payment the terminal took on its own."""
         self.ensure_one()
+        payment = _in_sale_currency(payment, self.currency_id)
         self._xpago_apply({'status': 'paid', 'payment': {
             field: payment.get(field) for field in
             ('id', 'operation_code', 'authorization_code', 'card', 'charged_amount', 'tip_amount', 'installments')}})
@@ -440,7 +458,7 @@ class PosXpagoCharge(models.Model):
             values['refunded_at'] = _parse_datetime(remote['refunded_at'])
         if state != self.state:
             values['state'] = state
-        payment = remote.get('payment') or {}
+        payment = _in_sale_currency(remote.get('payment') or {}, self.currency_id)
         if state in ('confirmed', 'refunded') and payment and not self.payment_id:
             card = payment.get('card') or {}
             values.update({

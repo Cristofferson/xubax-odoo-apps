@@ -28,6 +28,9 @@
                 <group invisible="code != 'xpago'" name="xpago_credentials">
                     <field name="xpago_api_key" password="True" required="code == 'xpago' and is_live"/>
                     <field name="xpago_offer_bank_transfer"/>
+                    <field name="xpago_usd_rate"/>
+                    <button name="action_xpago_exchange_rate" type="object" class="btn btn-link ps-0" colspan="2"
+                            icon="fa-usd" string="See today's exchange rate" invisible="not xpago_api_key"/>
                     <field name="xpago_business_name" placeholder="Your XPago account name"/>
                 </group>
             </group>
