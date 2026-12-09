@@ -99,6 +99,14 @@ class PosConfig(models.Model):
              "the same paper, instead of on its own; Odoo then leaves the voucher out of its receipt.",
     )
 
+    xpago_receipt_to_terminal = fields.Boolean(
+        string="Print Odoo's receipt on the XPago terminal",
+        help="For a register on a computer or a tablet: Odoo sends its receipt to the XPago terminal that charged "
+             "the card, and the terminal prints it with the card voucher right under it, on one paper. Turn on "
+             "«Automatic Receipt Printing» so the receipt is sent right after the payment: the terminal waits 60 "
+             "seconds for it, then prints the voucher alone.",
+    )
+
     xpago_return_to_odoo = fields.Boolean(
         string="Return to Odoo after the card charge",
         help="This point of sale runs in the Odoo app of the XPago terminal: when the card charge ends, the terminal goes back to Odoo by itself (or shows a «Back» button, depending on the terminal's own setting). Leave it off on registers that run on a computer or in a browser. Needs version 1.0.71 or later of the terminal's payment app.",

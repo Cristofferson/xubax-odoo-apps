@@ -7,7 +7,12 @@ patch(OrderReceipt.prototype, {
      *  card (the customer keeps the proof of which card gets the money back). */
     get xpagoVoucherLines() {
         // On the terminal's own printer the terminal adds its certified voucher under this receipt.
-        if (!this.order.config.xpago_voucher_on_receipt || this.order.config.xpago_print_on_terminal) {
+        const config = this.order.config;
+        if (
+            !config.xpago_voucher_on_receipt ||
+            config.xpago_print_on_terminal ||
+            config.xpago_receipt_to_terminal
+        ) {
             return [];
         }
         return this.paymentLines.filter(

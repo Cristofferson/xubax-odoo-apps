@@ -1,7 +1,44 @@
+import base64
+import io
+import logging
+from datetime import timedelta
+from urllib.parse import quote
+
+from PIL import Image
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from odoo.addons.xpago.models.pos_xpago_charge import LOOSE_WINDOW, OFFER_WINDOW, _parse_datetime
+
+_logger = logging.getLogger(__name__)
+
+# The terminal's paper: 58 mm at 8 dots per millimetre.
+RECEIPT_WIDTH = 384
+RECEIPT_MAX_BASE64 = 512 * 1024
+
+
+def _receipt_png(image):
+    """The receipt the register drew (base64 PNG or JPEG, with or without its data: prefix) as the terminal wants it:
+    a black and white PNG 384 dots wide, in base64."""
+    raw = base64.b64decode(image.split(',', 1)[1] if image.startswith('data:') else image)
+    picture = Image.open(io.BytesIO(raw))
+    picture.load()
+    if picture.mode in ('RGBA', 'LA', 'P'):
+        background = Image.new('RGB', picture.size, 'white')
+        background.paste(picture.convert('RGBA'), mask=picture.convert('RGBA').split()[-1])
+        picture = background
+    picture = picture.convert('L')
+    if picture.width != RECEIPT_WIDTH:
+        picture = picture.resize((RECEIPT_WIDTH, max(1, round(picture.height * RECEIPT_WIDTH / picture.width))),
+                                 Image.LANCZOS)
+    picture = picture.point(lambda value: 255 if value > 160 else 0).convert('1')
+    out = io.BytesIO()
+    picture.save(out, format='PNG', optimize=True)
+    encoded = base64.b64encode(out.getvalue()).decode()
+    if len(encoded) > RECEIPT_MAX_BASE64:
+        raise UserError(_("The receipt is too long for the terminal."))
+    return encoded
 
 
 class PosPaymentMethod(models.Model):
@@ -224,6 +261,45 @@ class PosPaymentMethod(models.Model):
         self._xpago_close_open_charges(uuid)
         paid = self._xpago_charge_paid_unused(uuid, data.get('amount') or 0.0, taken=data.get('taken_payment_ids'))
         return paid._xpago_public_view() if paid else {'state': 'cancelled'}
+
+    def _xpago_read_terminal(self):
+        """This method's terminal as XPago has it: its id and what it may charge."""
+        self.ensure_one()
+        try:
+            return self.xpago_provider_id._xpago_make_request(
+                'GET', f'/v1/terminals/by-serial/{quote(self.xpago_terminal_serial.strip(), safe="")}')
+        except ValidationError as error:
+            raise UserError(_("XPago did not find the terminal %(serial)s in your account.\n%(error)s",
+                              serial=self.xpago_terminal_serial, error=error)) from error
+
+    def action_xpago_terminal_charges(self):
+        self.ensure_one()
+        return {**self.env['ir.actions.act_window']._for_xml_id('xpago.pos_xpago_terminal_charges_action'),
+                'context': {'active_id': self.id, 'default_payment_method_id': self.id}}
+
+    def xpago_send_receipt(self, payment_ids, image):
+        """Odoo's receipt of a sale paid on an XPago terminal from a register that is not the terminal: the terminal
+        prints it with the card voucher right under it. Only the first receipt of each paid charge, while the
+        terminal still holds the voucher; a receipt that does not go through leaves the voucher printing alone."""
+        self._xpago_check_access()
+        charges = self.env['pos.xpago.charge'].sudo().search([
+            ('payment_method_id', 'in', self.ids), ('payment_id', 'in', list(payment_ids or [])),
+            ('state', '=', 'confirmed'), ('receipt_sent', '=', False), ('xpago_id', '!=', False),
+            ('create_date', '>', fields.Datetime.now() - timedelta(minutes=30))])
+        charges = charges.filtered(lambda c: c.config_id.xpago_receipt_to_terminal)
+        if not charges or not image:
+            return {'sent': 0}
+        png = _receipt_png(image)
+        sent = 0
+        for charge in charges:
+            charge.receipt_sent = True  # once, also when it fails: the terminal accepts a receipt only once
+            try:
+                charge.provider_id._xpago_make_request('POST', f'/v1/terminal-charges/{charge.xpago_id}/receipt',
+                                                     json={'image': png})
+                sent += 1
+            except ValidationError as error:
+                _logger.warning("XPago: the receipt of %s did not reach the terminal: %s", charge.external_id, error)
+        return {'sent': sent}
 
     def xpago_charge_status(self, charge_id):
         self._xpago_check_access()
