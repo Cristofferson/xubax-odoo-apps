@@ -44,6 +44,7 @@ patch(Payment.prototype, {
         if (
             !config.xpago_voucher_on_receipt ||
             config.xpago_print_on_terminal ||
+            config.xpago_receipt_to_terminal ||
             this.payment_method?.use_payment_terminal !== "xpago" ||
             !this.amount ||
             !(this.xpago_card_no || this.xpago_authorization)

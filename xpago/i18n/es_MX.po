@@ -2305,7 +2305,9 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_xpago_charge__bank_account_id
 msgid "The account this charge was sent to (the largest part, when split)."
-msgstr "La cuenta a la que se mandó este cobro (la parte más grande, si se repartió)."
+msgstr ""
+"La cuenta a la que se mandó este cobro (la parte más grande, si se "
+"repartió)."
 
 #. module: xpago
 msgid ""
@@ -3881,22 +3883,22 @@ msgstr "Botón de pago en las facturas"
 #: model:ir.model.fields,help:xpago.field_res_company__xpago_invoice_pay_qr
 #: model:ir.model.fields,help:xpago.field_res_config_settings__xpago_invoice_pay_qr
 msgid ""
-"The PDF of an invoice not yet paid carries a button to pay it online "
-"with XPago."
+"The PDF of an invoice not yet paid carries a button to pay it online with "
+"XPago."
 msgstr ""
-"El PDF de una factura sin pagar lleva un botón para pagarla en línea"
-" con XPago."
+"El PDF de una factura sin pagar lleva un botón para pagarla en línea con "
+"XPago."
 
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
 msgid ""
-"The PDF of an invoice not yet paid carries a button to pay it online,"
-" by card or by SPEI transfer to a CLABE made for that payment. The invoice "
-"is marked paid by itself when the money arrives."
+"The PDF of an invoice not yet paid carries a button to pay it online, by "
+"card or by SPEI transfer to a CLABE made for that payment. The invoice is "
+"marked paid by itself when the money arrives."
 msgstr ""
-"El PDF de una factura sin pagar lleva un botón para pagarla en "
-"línea, con tarjeta o por transferencia SPEI a una CLABE hecha solo para ese "
-"pago. La factura se marca pagada sola cuando llega el dinero."
+"El PDF de una factura sin pagar lleva un botón para pagarla en línea, con "
+"tarjeta o por transferencia SPEI a una CLABE hecha solo para ese pago. La "
+"factura se marca pagada sola cuando llega el dinero."
 
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
@@ -4391,8 +4393,11 @@ msgstr "<strong>Cobro automático:</strong> se carga a tu tarjeta"
 
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "<strong>Payment in process:</strong> it is confirmed by itself when the money arrives."
-msgstr "<strong>Pago en proceso:</strong> se confirma solo cuando llegue el dinero."
+msgid ""
+"<strong>Payment in process:</strong> it is confirmed by itself when the "
+"money arrives."
+msgstr ""
+"<strong>Pago en proceso:</strong> se confirma solo cuando llegue el dinero."
 
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
@@ -4479,7 +4484,281 @@ msgid ""
 msgstr ""
 "Cuando las reglas de pago de XPago mandan los productos de una venta a "
 "cuentas distintas, el cliente paga una sola vez y XPago deposita cada parte "
-"en su cuenta (hasta 5 cuentas). Apagado: la caja divide la venta en un cobro "
-"por cuenta, y la tienda en línea, las ligas de pago y los cobros a tarjeta "
+"en su cuenta (hasta 5 cuentas). Apagado: la caja divide la venta en un cobro"
+" por cuenta, y la tienda en línea, las ligas de pago y los cobros a tarjeta "
 "guardada depositan toda la venta en una sola cuenta. Las ventas cuyos "
 "productos permiten meses distintos se siguen cobrando por separado."
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_usd_rate
+msgid ""
+"A sale in US dollars is charged to the card in pesos. Odoo's: at Odoo's rate"
+" of the day, so the customer pays exactly the pesos Odoo shows (while Odoo "
+"has no dollar rate, XPago's is used). XPago's: Banxico's FIX plus the markup"
+" set in your XPago account. Paid by card only: no transfer, no hold, no "
+"split between accounts."
+msgstr ""
+"Una venta en dólares se cobra a la tarjeta en pesos. El de Odoo: al tipo de "
+"cambio del día en Odoo, así el cliente paga exactamente los pesos que "
+"muestra Odoo (mientras Odoo no tenga tipo de cambio del dólar, se usa el de "
+"XPago). El de XPago: el FIX de Banxico más el sobreprecio que pusiste en tu "
+"cuenta XPago. Solo con tarjeta: sin transferencia, sin apartar el monto y "
+"sin repartir entre cuentas."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_manual
+msgid "Amounts typed on the terminal"
+msgstr "Montos tecleados en la terminal"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_cashback
+msgid "Cash withdrawal"
+msgstr "Retiro de efectivo"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid "Dollar exchange rate"
+msgstr "Tipo de cambio del dólar"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_donation
+msgid "Donations and round-up"
+msgstr "Donativos y redondeo"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_usd_rate
+msgid "Exchange rate for sales in dollars"
+msgstr "Tipo de cambio para ventas en dólares"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_receipt_to_terminal
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_receipt_to_terminal
+msgid ""
+"For a register on a computer or a tablet: Odoo sends its receipt to the "
+"XPago terminal that charged the card, and the terminal prints it with the "
+"card voucher right under it, on one paper. Turn on «Automatic Receipt "
+"Printing» so the receipt is sent right after the payment: the terminal waits"
+" 60 seconds for it, then prints the voucher alone."
+msgstr ""
+"Para una caja en computadora o tableta: Odoo manda su ticket a la terminal "
+"XPago que cobró la tarjeta, y la terminal lo imprime con el comprobante de "
+"la tarjeta justo debajo, en un solo papel. Prende «Impresión automática del "
+"recibo» para que el ticket se mande en cuanto se paga: la terminal lo espera"
+" 60 segundos y después imprime el comprobante sola."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"For a register on a computer or a tablet: Odoo sends its receipt to the "
+"terminal that charged the card, and the terminal prints it with the card "
+"voucher right under it, on one paper. Turn on «Automatic Receipt Printing»: "
+"the terminal waits 60 seconds for the receipt, then prints the voucher "
+"alone."
+msgstr ""
+"Para una caja en computadora o tableta: Odoo manda su ticket a la terminal "
+"que cobró la tarjeta, y la terminal lo imprime con el comprobante de la "
+"tarjeta justo debajo, en un solo papel. Prende «Impresión automática del "
+"recibo»: la terminal espera el ticket 60 segundos y después imprime el "
+"comprobante sola."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid "Odoo has no dollar rate: sales in dollars are charged at XPago's."
+msgstr ""
+"Odoo no tiene tipo de cambio del dólar: las ventas en dólares se cobran al "
+"de XPago."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid ""
+"Odoo today: %s pesos per dollar. Sales in dollars are charged at this one."
+msgstr "Odoo hoy: %s pesos por dólar. Las ventas en dólares se cobran a este."
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_usd_rate__odoo
+msgid "Odoo's"
+msgstr "El de Odoo"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__receipt_sent
+msgid ""
+"Odoo's receipt was sent to the terminal to print over the card voucher."
+msgstr ""
+"El ticket de Odoo se mandó a la terminal para imprimirse arriba del "
+"comprobante de la tarjeta."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid "Open an XPago terminal payment method with its serial number."
+msgstr ""
+"Abre un método de pago de terminal XPago que tenga su número de serie."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_receipt_to_terminal
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_receipt_to_terminal
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Print Odoo's receipt on the XPago terminal"
+msgstr "Imprimir el ticket de Odoo en la terminal XPago"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__receipt_sent
+msgid "Receipt Sent"
+msgstr "Ticket enviado"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_reference
+msgid "Referenced payments"
+msgstr "Pagos con referencia"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid "Sales in dollars are charged at XPago's rate."
+msgstr "Las ventas en dólares se cobran al tipo de cambio de XPago."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid "Save on the terminal"
+msgstr "Guardar en la terminal"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid "Saved. The terminal shows the change within seconds."
+msgstr "Guardado. La terminal muestra el cambio en unos segundos."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+msgid "See today's exchange rate"
+msgstr "Ver el tipo de cambio de hoy"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid "Terminal %s"
+msgstr "Terminal %s"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__allow_manual
+msgid ""
+"The cashier types an amount on the terminal and charges it there. Such a "
+"charge is tied to no sale of Odoo: turn it off so every card payment comes "
+"from a sale."
+msgstr ""
+"El cajero teclea un monto en la terminal y lo cobra ahí. Ese cobro no queda "
+"ligado a ninguna venta de Odoo: apágalo para que todo pago con tarjeta salga"
+" de una venta."
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__allow_reference
+msgid "The customer brings a payment code from a checkout and pays it here."
+msgstr ""
+"El cliente trae un código de pago de una liga o tienda en línea y lo paga "
+"aquí."
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__allow_cashback
+msgid ""
+"The customer takes cash out with the card (the cash comes out of your till)."
+msgstr ""
+"El cliente saca efectivo con su tarjeta (el efectivo sale de tu caja)."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+#, python-format
+msgid "The receipt is too long for the terminal."
+msgstr "El ticket es demasiado largo para la terminal."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid ""
+"The sales Odoo sends to the terminal are always allowed. Turn on only what the terminal may\n"
+"                    charge on its own: XPago refuses anything else on this terminal."
+msgstr ""
+"Las ventas que manda Odoo a la terminal siempre están permitidas. Prende solo lo que la terminal\n"
+"                    puede cobrar por su cuenta: XPago rechaza todo lo demás en esta terminal."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
+msgid ""
+"Turn off amounts typed on the terminal, so every card payment comes from a "
+"sale of Odoo."
+msgstr ""
+"Apaga los montos tecleados en la terminal, para que todo pago con tarjeta "
+"salga de una venta de Odoo."
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_pos_xpago_terminal_charges
+msgid "What an XPago terminal may charge"
+msgstr "Qué puede cobrar una terminal XPago"
+
+#. module: xpago
+#: model:ir.actions.act_window,name:xpago.pos_xpago_terminal_charges_action
+#: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid "What the terminal may charge"
+msgstr "Qué puede cobrar la terminal"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid ""
+"XPago did not change the terminal.\n"
+"%s"
+msgstr ""
+"XPago no cambió la terminal.\n"
+"%s"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+#, python-format
+msgid ""
+"XPago did not find the terminal %(serial)s in your account.\n"
+"%(error)s"
+msgstr ""
+"XPago no encontró la terminal %(serial)s en tu cuenta.\n"
+"%(error)s"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+#, python-format
+msgid "XPago holds an amount and saves a card in pesos (MXN) only."
+msgstr "XPago aparta montos y guarda tarjetas solo en pesos (MXN)."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+#, python-format
+msgid "XPago holds an amount in pesos (MXN) only."
+msgstr "XPago aparta montos solo en pesos (MXN)."
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_usd_rate__xpago
+msgid "XPago's"
+msgstr "El de XPago (Banxico + tu sobreprecio)"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid ""
+"XPago: %(rate)s pesos per dollar (Banxico's FIX of %(date)s: %(fix)s, plus "
+"your markup %(markup)s)."
+msgstr ""
+"XPago: %(rate)s pesos por dólar (FIX de Banxico del %(date)s: %(fix)s, más "
+"tu sobreprecio de %(markup)s)."

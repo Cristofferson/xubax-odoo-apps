@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 23:54+0000\n"
-"PO-Revision-Date: 2026-12-01 23:54+0000\n"
+"POT-Creation-Date: 2026-12-09 16:24+0000\n"
+"PO-Revision-Date: 2026-12-09 16:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -23,10 +23,26 @@ msgid "%(months)s months without interest (%(each)s per month)"
 msgstr ""
 
 #. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid ""
+"%(when)s the terminal approved %(amount)s with %(card)s, and that payment is"
+" in no sale."
+msgstr ""
+
+#. module: xpago
 #. odoo-python
 #: code:addons/xpago/models/pos_payment_method_calculator.py:0
 #, python-format
 msgid "%(where)s · terminal …%(end)s"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid "%s min ago"
 msgstr ""
 
 #. module: xpago
@@ -43,6 +59,13 @@ msgstr ""
 #: code:addons/xpago/models/payment_xpago_domiciliation.py:0
 #, python-format
 msgid "%s owes nothing right now."
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+#, python-format
+msgid "/month"
 msgstr ""
 
 #. module: xpago
@@ -91,6 +114,11 @@ msgid "<span>–</span>"
 msgstr ""
 
 #. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "<strong>Automatic charge:</strong> charged to your card"
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
 msgid ""
 "<strong>Connect your XPago account.</strong>\n"
@@ -104,6 +132,32 @@ msgid ""
 "<strong>Neutralized copy.</strong>\n"
 "                    This database is a copy: XPago was switched off, its key removed and the payments that were waiting\n"
 "                    were cancelled here, without calling XPago. Write a test key (xpk_test_…) to try XPago in this copy."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "<strong>Pay this invoice online</strong>"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid ""
+"<strong>Payment in process:</strong> it is confirmed by itself when the "
+"money arrives."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__offered_payment
+msgid ""
+"A card payment the terminal took on its own right before this charge, "
+"offered to the cashier."
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid "A moment ago"
 msgstr ""
 
 #. module: xpago
@@ -121,6 +175,16 @@ msgstr ""
 #: code:addons/xpago/models/pos_payment_method_transfer.py:0
 #, python-format
 msgid "A refund is paid back with a negative amount."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_usd_rate
+msgid ""
+"A sale in US dollars is charged to the card in pesos. Odoo's: at Odoo's rate"
+" of the day, so the customer pays exactly the pesos Odoo shows (while Odoo "
+"has no dollar rate, XPago's is used). XPago's: Banxico's FIX plus the markup"
+" set in your XPago account. Paid by card only: no transfer, no hold, no "
+"split between accounts."
 msgstr ""
 
 #. module: xpago
@@ -199,6 +263,11 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__status__amount_differs
 msgid "Amount differs"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_manual
+msgid "Amounts typed on the terminal"
 msgstr ""
 
 #. module: xpago
@@ -512,6 +581,7 @@ msgstr ""
 #: code:addons/xpago/static/src/pos/app/transfer/transfer_dialogs.xml:0
 #: code:addons/xpago/static/src/self_order/app/payment_page.xml:0
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_view_form
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_setup_view_form
 #, python-format
 msgid "Cancel"
@@ -627,8 +697,18 @@ msgid "Card · XPago %s"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_cashback
+msgid "Cash withdrawal"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__categ_ids
 msgid "Categories"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "Change card"
 msgstr ""
 
 #. module: xpago
@@ -908,6 +988,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__create_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__create_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__create_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__create_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__create_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__create_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__create_uid
@@ -924,6 +1005,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__create_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__create_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__create_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__create_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__create_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__create_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__create_date
@@ -1139,6 +1221,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__display_name
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__display_name
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__display_name
@@ -1153,6 +1236,18 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__msi_mode__keep
 msgid "Does not change the months"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid "Dollar exchange rate"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_donation
+msgid "Donations and round-up"
 msgstr ""
 
 #. module: xpago
@@ -1248,6 +1343,11 @@ msgid "Exact amount: %s"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_usd_rate
+msgid "Exchange rate for sales in dollars"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_charge__state__expired
 msgid "Expired"
 msgstr ""
@@ -1280,6 +1380,27 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_xpago_domiciliation__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_receipt_to_terminal
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_receipt_to_terminal
+msgid ""
+"For a register on a computer or a tablet: Odoo sends its receipt to the "
+"XPago terminal that charged the card, and the terminal prints it with the "
+"card voucher right under it, on one paper. Turn on «Automatic Receipt "
+"Printing» so the receipt is sent right after the payment: the terminal waits"
+" 60 seconds for it, then prints the voucher alone."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"For a register on a computer or a tablet: Odoo sends its receipt to the "
+"terminal that charged the card, and the terminal prints it with the card "
+"voucher right under it, on one paper. Turn on «Automatic Receipt Printing»: "
+"the terminal waits 60 seconds for the receipt, then prints the voucher "
+"alone."
 msgstr ""
 
 #. module: xpago
@@ -1368,6 +1489,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__id
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__id
@@ -1442,6 +1564,15 @@ msgid "Is Follower"
 msgstr ""
 
 #. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid ""
+"Is it the payment of this sale? If it is, the customer does not present the "
+"card again."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__issuer_bank
 msgid "Issuer Bank"
 msgstr ""
@@ -1503,6 +1634,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__write_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__write_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__write_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__write_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__write_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__write_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__write_uid
@@ -1519,6 +1651,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__write_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__write_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__write_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__write_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__write_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__write_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__write_date
@@ -1557,6 +1690,13 @@ msgstr ""
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
 msgid "Line for the customer's signature"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+#, python-format
+msgid "Lowest payment"
 msgstr ""
 
 #. module: xpago
@@ -1814,6 +1954,20 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid "No, charge the card"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid "No, keep waiting for the card"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_xpago_charge__timed_out
 msgid "Nobody presented the card in the time the payment method allows."
 msgstr ""
@@ -1893,6 +2047,13 @@ msgid "Number of messages with delivery error"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid "Odoo has no dollar rate: sales in dollars are charged at XPago's."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_print_on_terminal
 #: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_print_on_terminal
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
@@ -1910,10 +2071,34 @@ msgid "Odoo runs on this terminal"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid ""
+"Odoo today: %s pesos per dollar. Sales in dollars are charged at this one."
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
 msgid ""
 "Odoo writes down how its calls to XPago go: when one worked last and the last error. «Test\n"
 "                        connection» asks XPago for the account of this key right now."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_usd_rate__odoo
+msgid "Odoo's"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__receipt_sent
+msgid ""
+"Odoo's receipt was sent to the terminal to print over the card voucher."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__offer_answered
+msgid "Offer Answered"
 msgstr ""
 
 #. module: xpago
@@ -1925,6 +2110,11 @@ msgstr ""
 #: model:ir.model.fields,help:xpago.field_payment_provider__xpago_single_payment
 msgid ""
 "Offer paying in one go besides the months without interest of the amount."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__offered_payment
+msgid "Offered Payment"
 msgstr ""
 
 #. module: xpago
@@ -2064,6 +2254,13 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid "Open an XPago terminal payment method with its serial number."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_payment_method__xpago_wake_terminal
 msgid "Open the charge app on the terminal"
 msgstr ""
@@ -2190,6 +2387,11 @@ msgid "Paid in XPago, not in Odoo"
 msgstr ""
 
 #. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "Paid so far"
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
 msgid ""
 "Paid with a card on an XPago terminal: the receipt (printed or emailed) "
@@ -2232,13 +2434,6 @@ msgid "Paused"
 msgstr ""
 
 #. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/self_order/app/payment_page.xml:0
-#, python-format
-msgid "Pay by transfer"
-msgstr ""
-
-#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_res_company__xpago_invoice_pay_qr
 #: model:ir.model.fields,field_description:xpago.field_res_config_settings__xpago_invoice_pay_qr
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
@@ -2246,7 +2441,27 @@ msgid "Pay button on invoices"
 msgstr ""
 
 #. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/self_order/app/payment_page.xml:0
+#, python-format
+msgid "Pay by transfer"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+#, python-format
+msgid "Pay in months without interest"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "Pay now"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__payment_method_id
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__payment_method_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__payment_method_id
 msgid "Payment Method"
 msgstr ""
@@ -2393,6 +2608,13 @@ msgid "Print"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_receipt_to_terminal
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_receipt_to_terminal
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Print Odoo's receipt on the XPago terminal"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_voucher_on_receipt
 #: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_voucher_on_receipt
 msgid "Print the card voucher in the receipt"
@@ -2484,6 +2706,11 @@ msgid "Real"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__receipt_sent
+msgid "Receipt Sent"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__amount_received
 msgid "Received"
 msgstr ""
@@ -2518,6 +2745,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__external_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__external_id
 msgid "Reference"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_reference
+msgid "Referenced payments"
 msgstr ""
 
 #. module: xpago
@@ -2568,6 +2800,13 @@ msgstr ""
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_domiciliation_view_form
 msgid "Resume"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_return_to_odoo
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_return_to_odoo
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Return to Odoo after the card charge"
 msgstr ""
 
 #. module: xpago
@@ -2626,6 +2865,18 @@ msgstr ""
 
 #. module: xpago
 #. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid "Sales in dollars are charged at XPago's rate."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid "Save on the terminal"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
 #: code:addons/xpago/models/payment_transaction.py:0
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_domiciliation__token_id
 #, python-format
@@ -2638,6 +2889,13 @@ msgid "Saved-card charges name the account"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid "Saved. The terminal shows the change within seconds."
+msgstr ""
+
+#. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/self_order/app/payment_page.xml:0
 #, python-format
@@ -2645,8 +2903,13 @@ msgid "Scan it to copy the CLABE on your phone"
 msgstr ""
 
 #. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "Pay now"
+#: model_terms:payment.provider,auth_msg:xpago.payment_provider_xpago
+msgid "Se autorizó su pago."
+msgstr ""
+
+#. module: xpago
+#: model_terms:payment.provider,cancel_msg:xpago.payment_provider_xpago
+msgid "Se canceló su pago."
 msgstr ""
 
 #. module: xpago
@@ -2655,6 +2918,11 @@ msgstr ""
 #: code:addons/xpago/static/src/self_order/app/payment_page.xml:0
 #, python-format
 msgid "See the CLABE"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+msgid "See today's exchange rate"
 msgstr ""
 
 #. module: xpago
@@ -2674,6 +2942,13 @@ msgstr ""
 msgid ""
 "Set when a payment rule names a deposit account that no longer exists in "
 "XPago."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_display_terms
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_display_terms
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Show months without interest on the customer display"
 msgstr ""
 
 #. module: xpago
@@ -2774,6 +3049,11 @@ msgid "Stop waiting"
 msgstr ""
 
 #. module: xpago
+#: model_terms:payment.provider,pending_msg:xpago.payment_provider_xpago
+msgid "Su pago se procesó con éxito pero está en espera de aprobación."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_domiciliation__source__subscription
 msgid "Subscription"
 msgstr ""
@@ -2791,6 +3071,11 @@ msgid "Tags"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__loose_payment
+msgid "Taken on the terminal by itself"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__source__pos
 msgid "Terminal"
 msgstr ""
@@ -2805,6 +3090,13 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid "Terminal %s"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__terminal_app_url
 msgid "Terminal App Url"
 msgstr ""
@@ -2812,7 +3104,13 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_payment_method__xpago_terminal_serial
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__terminal_serial
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__terminal_serial
 msgid "Terminal S/N"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__terminal_xpago_id
+msgid "Terminal Xpago"
 msgstr ""
 
 #. module: xpago
@@ -2840,6 +3138,20 @@ msgstr ""
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
 msgid "Test connection"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "Thank you!"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+#, python-format
+msgid ""
+"That payment of the terminal is no longer available: it is already in a "
+"sale, it was refunded, or it is of another amount."
 msgstr ""
 
 #. module: xpago
@@ -2881,16 +3193,16 @@ msgstr ""
 #: model:ir.model.fields,help:xpago.field_res_company__xpago_invoice_pay_qr
 #: model:ir.model.fields,help:xpago.field_res_config_settings__xpago_invoice_pay_qr
 msgid ""
-"The PDF of an invoice not yet paid carries a button to pay it online "
-"with XPago."
+"The PDF of an invoice not yet paid carries a button to pay it online with "
+"XPago."
 msgstr ""
 
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
 msgid ""
-"The PDF of an invoice not yet paid carries a button to pay it online,"
-" by card or by SPEI transfer to a CLABE made for that payment. The invoice "
-"is marked paid by itself when the money arrives."
+"The PDF of an invoice not yet paid carries a button to pay it online, by "
+"card or by SPEI transfer to a CLABE made for that payment. The invoice is "
+"marked paid by itself when the money arrives."
 msgstr ""
 
 #. module: xpago
@@ -3070,6 +3382,13 @@ msgid "The card was not saved in time."
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__offer_answered
+msgid ""
+"The cashier already said whether a payment taken on the terminal pays this "
+"sale."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_payment_method__xpago_choose_account
 msgid "The cashier chooses the account"
 msgstr ""
@@ -3104,6 +3423,14 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__allow_manual
+msgid ""
+"The cashier types an amount on the terminal and charges it there. Such a "
+"charge is tied to no sale of Odoo: turn it off so every card payment comes "
+"from a sale."
+msgstr ""
+
+#. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/backend/calculator/calculator.js:0
 #: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
@@ -3133,6 +3460,11 @@ msgid "The communication with the API failed. Details: %s"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__allow_reference
+msgid "The customer brings a payment code from a checkout and pays it here."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_xpago_domiciliation__token_id
 msgid ""
 "The customer saves it when they pay online with «Save my card», or from «My "
@@ -3144,6 +3476,12 @@ msgstr ""
 msgid ""
 "The customer saves their card once, and authorizes you to charge it. Then you charge their pending\n"
 "                invoices by hand, when each one is due or on a day of the month, or their subscription when it renews."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__allow_cashback
+msgid ""
+"The customer takes cash out with the card (the cash comes out of your till)."
 msgstr ""
 
 #. module: xpago
@@ -3225,6 +3563,14 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__loose_payment
+msgid ""
+"The processor did not tie this card payment to the charge Odoo sent: the "
+"terminal took it on its own (the amount typed on the terminal, or a card "
+"tried again). It is refunded on the terminal, not from Odoo."
+msgstr ""
+
+#. module: xpago
 #. odoo-python
 #: code:addons/xpago/models/pos_payment_method.py:0
 #, python-format
@@ -3264,6 +3610,13 @@ msgstr ""
 
 #. module: xpago
 #. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+#, python-format
+msgid "The receipt is too long for the terminal."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
 #: code:addons/xpago/models/payment_xpago_rule.py:0
 #, python-format
 msgid "The rule \"%s\" changes nothing: choose its months or its deposit account."
@@ -3285,6 +3638,13 @@ msgstr ""
 #. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
 msgid "The sale"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid ""
+"The sales Odoo sends to the terminal are always allowed. Turn on only what the terminal may\n"
+"                    charge on its own: XPago refuses anything else on this terminal."
 msgstr ""
 
 #. module: xpago
@@ -3313,6 +3673,7 @@ msgstr ""
 
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_payment_method__xpago_terminal_serial
+#: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__terminal_serial
 #: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_setup_line__terminal_serial
 msgid "The serial number on the back of the terminal (after S/N)."
 msgstr ""
@@ -3344,6 +3705,13 @@ msgid "The technical code of this payment provider."
 msgstr ""
 
 #. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid "The terminal already charged this amount"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_config__xpago_tip_mode__terminal
 msgid "The terminal asks the customer"
 msgstr ""
@@ -3356,6 +3724,25 @@ msgid ""
 "The terminal cannot ask for a tip: the processor has not turned tips on for "
 "this business. Ask XPago to turn them on, or set this point of sale's tip to"
 " «The cashier enters it»."
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid ""
+"The terminal charged the card for this sale before your answer arrived, so "
+"this sale is paid with that charge. The earlier payment of %s is still in no"
+" sale: if it was the same customer, refund it on the terminal."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+#, python-format
+msgid ""
+"The terminal did not let Odoo stop its wait for the card. Cancel the charge "
+"on the terminal, then answer again."
 msgstr ""
 
 #. module: xpago
@@ -3507,6 +3894,27 @@ msgstr ""
 
 #. module: xpago
 #. odoo-python
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+#, python-format
+msgid ""
+"This card payment was taken on the terminal on its own, so Odoo cannot give "
+"it back. Refund it on the terminal (Transactions › the charge › Refund "
+"charge)."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+#, python-format
+msgid ""
+"This card payment was taken on the terminal on its own, so Odoo cannot give "
+"it back. Refund it on the terminal (Transactions › the charge › Refund "
+"charge). The register is waiting and completes it on its own; then press "
+"Validate."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
 #: code:addons/xpago/models/payment_provider.py:0
 #, python-format
 msgid ""
@@ -3560,6 +3968,18 @@ msgstr ""
 #: code:addons/xpago/models/payment_transaction.py:0
 #, python-format
 msgid "This payment was not made on a saved card."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_return_to_odoo
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_return_to_odoo
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"This point of sale runs in the Odoo app of the XPago terminal: when the card"
+" charge ends, the terminal goes back to Odoo by itself (or shows a «Back» "
+"button, depending on the terminal's own setting). Leave it off on registers "
+"that run on a computer or in a browser. Needs version 1.0.71 or later of the"
+" terminal's payment app."
 msgstr ""
 
 #. module: xpago
@@ -3728,11 +4148,23 @@ msgid "Try the payment rules"
 msgstr ""
 
 #. module: xpago
+#: model_terms:payment.provider,done_msg:xpago.payment_provider_xpago
+msgid "Tu pago se procesó con éxito."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_provider__xpago_saved_card_deposit_account
 msgid ""
 "Turn it on once XPago confirms that a charge on a saved card (subscriptions,"
 " card on file charges) can name its deposit account. Until then those "
 "charges go to the XPago default account, whatever the payment rules say."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
+msgid ""
+"Turn off amounts typed on the terminal, so every card payment comes from a "
+"sale of Odoo."
 msgstr ""
 
 #. module: xpago
@@ -3863,6 +4295,11 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "We could not charge your card"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_domiciliation__website_message_ids
 msgid "Website Messages"
 msgstr ""
@@ -3870,6 +4307,11 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_xpago_domiciliation__website_message_ids
 msgid "Website communication history"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_pos_xpago_terminal_charges
+msgid "What an XPago terminal may charge"
 msgstr ""
 
 #. module: xpago
@@ -3903,6 +4345,13 @@ msgstr ""
 msgid ""
 "What the customer agreed to as the most per charge. A larger amount is not "
 "charged: the person responsible gets a task to check it. 0 is no limit."
+msgstr ""
+
+#. module: xpago
+#: model:ir.actions.act_window,name:xpago.pos_xpago_terminal_charges_action
+#: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid "What the terminal may charge"
 msgstr ""
 
 #. module: xpago
@@ -4059,6 +4508,22 @@ msgstr ""
 #: code:addons/xpago/static/src/backend/calculator/calculator.xml:0
 #, python-format
 msgid "Which terminal is this?"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_display_terms
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_display_terms
+msgid ""
+"While the cashier builds the sale, the customer display shows the months "
+"without interest it can be paid in and how much each month would be: the "
+"same months the XPago payment rules allow at the terminal."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"While the sale is built, the customer sees the months it can be paid in and "
+"how much each month would be."
 msgstr ""
 
 #. module: xpago
@@ -4228,9 +4693,36 @@ msgstr ""
 
 #. module: xpago
 #. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+#, python-format
+msgid ""
+"XPago did not answer. Try again.\n"
+"%s"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
 #: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
 #, python-format
 msgid "XPago did not answer: %s"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_terminal_charges.py:0
+#, python-format
+msgid ""
+"XPago did not change the terminal.\n"
+"%s"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method.py:0
+#, python-format
+msgid ""
+"XPago did not find the terminal %(serial)s in your account.\n"
+"%(error)s"
 msgstr ""
 
 #. module: xpago
@@ -4318,6 +4810,20 @@ msgstr ""
 msgid ""
 "XPago has not received the payment of this charge yet. Wait for the customer"
 " to pay, or press Cancel."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+#, python-format
+msgid "XPago holds an amount and saves a card in pesos (MXN) only."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+#, python-format
+msgid "XPago holds an amount in pesos (MXN) only."
 msgstr ""
 
 #. module: xpago
@@ -4464,9 +4970,23 @@ msgid "XPago transfers"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_usd_rate__xpago
+msgid "XPago's"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_line__fee_percent
 msgid ""
 "XPago's rate before promotions: a promotion can make the real fee lower."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+#, python-format
+msgid ""
+"XPago: %(rate)s pesos per dollar (Banxico's FIX of %(date)s: %(fix)s, plus "
+"your markup %(markup)s)."
 msgstr ""
 
 #. module: xpago
@@ -4528,6 +5048,13 @@ msgid "Xpago Notified"
 msgstr ""
 
 #. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+#, python-format
+msgid "Yes, it is this sale's"
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__net_amount
 msgid "You receive"
 msgstr ""
@@ -4553,27 +5080,6 @@ msgstr ""
 msgid ""
 "Your bank shows the beneficiary when it checks the CLABE: it is XPago's bank, on behalf of this business.\n"
 "                        Your order is confirmed by itself as soon as the money arrives."
-msgstr ""
-
-#. module: xpago
-#: model_terms:payment.provider,auth_msg:xpago.payment_provider_xpago
-msgid "Your payment has been authorized."
-msgstr ""
-
-#. module: xpago
-#: model_terms:payment.provider,cancel_msg:xpago.payment_provider_xpago
-msgid "Your payment has been cancelled."
-msgstr ""
-
-#. module: xpago
-#: model_terms:payment.provider,pending_msg:xpago.payment_provider_xpago
-msgid ""
-"Your payment has been successfully processed but is waiting for approval."
-msgstr ""
-
-#. module: xpago
-#: model_terms:payment.provider,done_msg:xpago.payment_provider_xpago
-msgid "Your payment has been successfully processed."
 msgstr ""
 
 #. module: xpago
@@ -4605,6 +5111,16 @@ msgid "arrived,"
 msgstr ""
 
 #. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "by card"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "by card or SPEI"
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
 msgid "e.g. 12 months on diamonds"
 msgstr ""
@@ -4633,6 +5149,13 @@ msgstr ""
 msgid ""
 "missing:\n"
 "                        the customer can send the rest to the same CLABE."
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+#, python-format
+msgid "months"
 msgstr ""
 
 #. module: xpago
@@ -4677,6 +5200,11 @@ msgid "to the CLABE"
 msgstr ""
 
 #. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
+msgid "with the automatic charge to your card"
+msgstr ""
+
+#. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/self_order/app/payment_page.js:0
 #, python-format
@@ -4703,275 +5231,6 @@ msgstr ""
 #: code:addons/xpago/static/src/self_order/app/payment_page.xml:0
 #, python-format
 msgid "· for"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_return_to_odoo
-#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_return_to_odoo
-#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
-msgid "Return to Odoo after the card charge"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,help:xpago.field_pos_config__xpago_return_to_odoo
-#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_return_to_odoo
-#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
-msgid ""
-"This point of sale runs in the Odoo app of the XPago terminal: when the card"
-" charge ends, the terminal goes back to Odoo by itself (or shows a «Back» "
-"button, depending on the terminal's own setting). Leave it off on registers "
-"that run on a computer or in a browser. Needs version 1.0.71 or later of the"
-" terminal's payment app."
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid ""
-"%(when)s the terminal approved %(amount)s with %(card)s, and that payment is"
-" in no sale."
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid "%s min ago"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__offered_payment
-msgid ""
-"A card payment the terminal took on its own right before this charge, "
-"offered to the cashier."
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid "A moment ago"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid ""
-"Is it the payment of this sale? If it is, the customer does not present the "
-"card again."
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid "No, charge the card"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid "No, keep waiting for the card"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__offer_answered
-msgid "Offer Answered"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__offered_payment
-msgid "Offered Payment"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__loose_payment
-msgid "Taken on the terminal by itself"
-msgstr ""
-
-#. module: xpago
-#. odoo-python
-#: code:addons/xpago/models/pos_payment_method.py:0
-msgid ""
-"That payment of the terminal is no longer available: it is already in a "
-"sale, it was refunded, or it is of another amount."
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__offer_answered
-msgid ""
-"The cashier already said whether a payment taken on the terminal pays this "
-"sale."
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__loose_payment
-msgid ""
-"The processor did not tie this card payment to the charge Odoo sent: the "
-"terminal took it on its own (the amount typed on the terminal, or a card "
-"tried again). It is refunded on the terminal, not from Odoo."
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid "The terminal already charged this amount"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid ""
-"The terminal charged the card for this sale before your answer arrived, so "
-"this sale is paid with that charge. The earlier payment of %s is still in no"
-" sale: if it was the same customer, refund it on the terminal."
-msgstr ""
-
-#. module: xpago
-#. odoo-python
-#: code:addons/xpago/models/pos_xpago_charge.py:0
-msgid ""
-"The terminal did not let Odoo stop its wait for the card. Cancel the charge "
-"on the terminal, then answer again."
-msgstr ""
-
-#. module: xpago
-#. odoo-python
-#: code:addons/xpago/models/pos_xpago_charge.py:0
-msgid ""
-"This card payment was taken on the terminal on its own, so Odoo cannot give "
-"it back. Refund it on the terminal (Transactions › the charge › Refund "
-"charge)."
-msgstr ""
-
-#. module: xpago
-#. odoo-python
-#: code:addons/xpago/models/pos_payment_method.py:0
-msgid ""
-"This card payment was taken on the terminal on its own, so Odoo cannot give "
-"it back. Refund it on the terminal (Transactions › the charge › Refund "
-"charge). The register is waiting and completes it on its own; then press "
-"Validate."
-msgstr ""
-
-#. module: xpago
-#. odoo-python
-#: code:addons/xpago/models/pos_payment_method.py:0
-msgid ""
-"XPago did not answer. Try again.\n"
-"%s"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid "Yes, it is this sale's"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
-msgid "a card"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/transfer/force_done_transfer.js:0
-msgid "Open the sale"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_display_terms
-#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_display_terms
-#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
-msgid "Show months without interest on the customer display"
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,help:xpago.field_pos_config__xpago_display_terms
-#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_display_terms
-msgid ""
-"While the cashier builds the sale, the customer display shows the months "
-"without interest it can be paid in and how much each month would be: the "
-"same months the XPago payment rules allow at the terminal."
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
-msgid ""
-"While the sale is built, the customer sees the months it can be paid in and "
-"how much each month would be."
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
-msgid "Pay in months without interest"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
-msgid "months"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
-msgid "/month"
-msgstr ""
-
-#. module: xpago
-#. odoo-javascript
-#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
-msgid "Lowest payment"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "<strong>Pay this invoice online</strong>"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "by card or SPEI"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "by card"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "<strong>Automatic charge:</strong> charged to your card"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "<strong>Payment in process:</strong> it is confirmed by itself when the money arrives."
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "Change card"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "Paid so far"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "Thank you!"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "We could not charge your card"
-msgstr ""
-
-#. module: xpago
-#: model_terms:ir.ui.view,arch_db:xpago.report_invoice_document_pay_qr
-msgid "with the automatic charge to your card"
 msgstr ""
 
 #. module: xpago
