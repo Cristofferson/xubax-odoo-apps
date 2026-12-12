@@ -54,15 +54,24 @@ patch(PosStore.prototype, {
         if (known.key !== sale.key || !known.months.length || !(sale.total > 0)) {
             return false;
         }
+        // Plain months: the cash price split. A plan the customer pays more for comes with its own price.
+        const priced = known.months.some((m) => typeof m === "object" && m.surcharge > 0);
+        const money = (value) => this.env.utils.formatCurrency(value);
         return {
-            title: _t("Pay in months without interest"),
+            title: priced ? _t("Pay in months") : _t("Pay in months without interest"),
             months: _t("months"),
             perMonth: _t("/month"),
             lowest: _t("Lowest payment"),
-            terms: known.months.map((months) => ({
-                months,
-                each: this.env.utils.formatCurrency(sale.total / months),
-            })),
+            // When some plans cost the customer more, each tile says which: its total, or «without interest».
+            terms: known.months.map((m) =>
+                typeof m === "object"
+                    ? {
+                          months: m.months,
+                          each: money(m.monthly),
+                          note: m.surcharge > 0 ? _t("Total %s", money(m.total)) : _t("without interest"),
+                      }
+                    : { months: m, each: money(sale.total / m) }
+            ),
         };
     },
 

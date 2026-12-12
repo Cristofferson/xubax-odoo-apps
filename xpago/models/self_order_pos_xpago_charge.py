@@ -12,8 +12,9 @@ class PosXpagoCharge(models.Model):
         for charge in self.filtered('pos_order_id'):
             order = charge.pos_order_id.sudo()
             if charge.state == 'confirmed' and order.state == 'draft':
+                charge._xpago_add_surcharge_line(order)
                 order.add_payment({
-                    'amount': charge.amount,
+                    'amount': charge.amount + (charge.surcharge_amount or 0.0),
                     'payment_method_id': charge.payment_method_id.id,
                     'pos_order_id': order.id,
                     'payment_status': 'done',
@@ -24,6 +25,31 @@ class PosXpagoCharge(models.Model):
                 charge._xpago_notify_kiosk(order, 'Success')
             elif charge.state in ('cancelled', 'expired') and order.state == 'draft':
                 charge._xpago_notify_kiosk(order, 'fail')
+
+    def _xpago_add_surcharge_line(self, order):
+        """What the customer paid for the months becomes a line of the kiosk order, so the order costs what the card
+        paid."""
+        self.ensure_one()
+        view = self._xpago_surcharge_view()
+        if not view or not view.get('product_id'):
+            return
+        product = self.env['product.product'].sudo().browse(view['product_id'])
+        taxes = product.taxes_id.filtered(lambda t: t.company_id == order.company_id)
+        taxes = order.fiscal_position_id.map_tax(taxes) if order.fiscal_position_id else taxes
+        tax_values = taxes.compute_all(view['amount'], order.currency_id, 1, product=product,
+                                       partner=order.partner_id)
+        self.env['pos.order.line'].sudo().create({
+            'order_id': order.id,
+            'product_id': product.id,
+            'full_product_name': product.with_context(lang=order.partner_id.lang or self.env.lang).display_name,
+            'qty': 1,
+            'price_unit': view['amount'],
+            'discount': 0,
+            'tax_ids': [(6, 0, taxes.ids)],
+            'price_subtotal': tax_values['total_excluded'],
+            'price_subtotal_incl': tax_values['total_included'],
+        })
+        order._compute_batch_amount_all()
 
     def _xpago_notify_kiosk(self, order, payment_result):
         """Tell the kiosk how the payment ended, on the channel it listens to while the customer pays."""

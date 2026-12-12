@@ -51,7 +51,16 @@
                     </field>
                     <group>
                         <field name="xpago_single_payment"/>
+                        <field name="xpago_installment_pricing" widget="radio"/>
+                        <field name="xpago_installment_product_id" invisible="xpago_installment_pricing == 'interest_free'"
+                               required="xpago_installment_pricing != 'interest_free'"/>
                     </group>
+                    <div class="text-muted" invisible="xpago_installment_pricing == 'interest_free'">
+                        The customer sees the price of each plan on the payment page. What they pay on top is added to
+                        the order as a line, before it is confirmed. Invoices paid online are charged interest-free: an
+                        issued invoice cannot take that line. The limit of «Interest-free up to my limit» is set in your
+                        XPago account.
+                    </div>
                     <div class="text-muted mt-3">
                         To decide the months and the deposit account by product, category, tag or price, use the
                         payment rules: they narrow the months of the amount above.

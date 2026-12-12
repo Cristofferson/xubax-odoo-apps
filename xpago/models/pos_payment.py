@@ -4,7 +4,7 @@ from odoo import api, _, fields, models
 # the transaction id on the payment.
 XPAGO_CARD_FIELDS = (
     'xpago_card_brand', 'xpago_card_no', 'xpago_issuer_bank', 'xpago_authorization', 'xpago_reference',
-    'xpago_entry_mode', 'xpago_terms', 'xpago_tip',
+    'xpago_entry_mode', 'xpago_terms', 'xpago_with_interest', 'xpago_tip',
 )
 
 
@@ -28,7 +28,15 @@ class PosPayment(models.Model):
     xpago_authorization = fields.Char(string="Authorization", readonly=True)
     xpago_reference = fields.Char(string="Reference", readonly=True)
     xpago_entry_mode = fields.Char(string="Entry mode", readonly=True)
-    xpago_terms = fields.Integer(string="Months without interest", readonly=True)
+    xpago_terms = fields.Integer(
+        string="Months", readonly=True,
+        help="The months of this XPago card payment (0 or 1: single payment). Printed on the voucher.",
+    )
+    xpago_with_interest = fields.Boolean(
+        string="Months with interest", readonly=True,
+        help="The customer paid the months (a plan priced with interest): the voucher does not say «without "
+             "interest».",
+    )
     xpago_tip = fields.Monetary(string="Tip", readonly=True)
 
     def _export_for_ui(self, payment):
@@ -61,6 +69,7 @@ class PosPayment(models.Model):
             'entry_mode': self.xpago_entry_mode or '',
             'merchant': config.xpago_voucher_merchant or '',
             'terms': self.xpago_terms if self.xpago_terms > 1 else False,
+            'with_interest': bool(self.xpago_with_interest),
             'tip': self.xpago_tip or 0.0,
             'legend': (config.xpago_voucher_debit_text if debit else config.xpago_voucher_credit_text) or '',
             # Chip and contactless are verified by PIN or need nothing: only a swiped or keyed card is signed.

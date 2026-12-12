@@ -136,9 +136,19 @@ export class PaymentXpago extends PaymentInterface {
             // The customer chose a tip on the terminal: it becomes the order's tip line, and this payment the amount
             // the card was really charged, so the closing matches the terminal.
             const tip = result.tip_amount || 0;
+            let added = 0;
             if (!tillTip && tip > 0 && this.pos.config.tip_product_id) {
                 order.set_tip(tip);
-                line.set_amount(result.charged_amount || line.amount + tip);
+                added += tip;
+            }
+            // The customer paid the months (a plan with interest): what the plan added becomes a line of the sale,
+            // and this payment what the card was really charged.
+            const surcharge = result.surcharge?.amount || 0;
+            if (surcharge > 0 && (await this._addSurchargeLine(order, result.surcharge))) {
+                added += surcharge;
+            }
+            if (added > 0) {
+                line.set_amount(line.amount + added);
             }
             // Next part of a split sale: selected, so the cashier only presses Send.
             const next = order
@@ -162,6 +172,33 @@ export class PaymentXpago extends PaymentInterface {
         return false;
     }
 
+    /** Adds the line «Charge for paying in months» of `surcharge.amount` to the sale, its taxes included in the
+     *  price, so the sale costs what the card paid. False when the product cannot be read on the register. */
+    async _addSurchargeLine(order, surcharge) {
+        let product;
+        try {
+            product = await this.pos.getProductById(surcharge.product_id);
+        } catch {
+            product = false;
+        }
+        if (!product) {
+            return false;
+        }
+        const amount = surcharge.amount;
+        await order.add_product(product, { price: amount, quantity: 1, merge: false, extras: { price_type: "manual" } });
+        const added = order.get_orderlines().filter((l) => l.product.id === product.id).at(-1);
+        // Its tax should include the price; if it does not, the price is brought down so the line still costs
+        // exactly what was charged.
+        for (let i = 0; i < 3 && added; i++) {
+            const incl = added.get_price_with_tax();
+            if (!incl || Math.abs(incl - amount) < 0.005) {
+                break;
+            }
+            added.set_unit_price((added.get_unit_price() * amount) / incl);
+        }
+        return true;
+    }
+
     /** The tip line of the order, when this payment line pays the whole order (no other payment, no split). */
     _tillTip(order, line) {
         const tip = (this.pos.config.tip_product_id && order.get_tip()) || 0;
@@ -176,7 +213,19 @@ export class PaymentXpago extends PaymentInterface {
             return "";
         }
         const months = terms.filter((t) => t > 1);
-        return months.length ? _t("Months without interest: %s", months.join(", ")) : _t("Single payment");
+        if (!months.length) {
+            return _t("Single payment");
+        }
+        const pricing = this.pos.config.xpago_installment_pricing;
+        const free = String(this.pos.config.xpago_terms_interest_free || "")
+            .split(/[,;\s]+/)
+            .map((t) => parseInt(t, 10));
+        const withInterest =
+            pricing === "with_interest" ||
+            (pricing === "per_term" && months.some((m) => !free.includes(m)));
+        return withInterest
+            ? _t("Months: %s", months.join(", "))
+            : _t("Months without interest: %s", months.join(", "));
     }
 
     /** Ask Odoo how this payment is charged. With several parts (different accounts or months), the cashier
@@ -266,17 +315,37 @@ export class PaymentXpago extends PaymentInterface {
         }
         const amount = line ? line.amount : 0;
         const money = (value) => this.env.utils.formatCurrency(value);
+        // When the customer pays the months, each plan shows what it really costs (as the terminal will charge it).
+        let quote = { priced: false, plans: {} };
+        try {
+            quote = await this._call("xpago_installment_quote", [
+                { amount, terms: options, session_id: this.pos.pos_session?.id },
+            ]);
+        } catch {
+            quote = { priced: false, plans: {} }; // the terminal still shows each plan's price
+        }
+        const label = (months) => {
+            if (months === 1) {
+                return _t("Single payment");
+            }
+            const plan = quote.priced && quote.plans?.[String(months)];
+            if (plan && plan.surcharge_amount > 0) {
+                return _t("%(months)s months: %(each)s per month (total %(total)s)", {
+                    months,
+                    each: money(plan.monthly_amount),
+                    total: money(plan.amount),
+                });
+            }
+            return _t("%(months)s months without interest (%(each)s per month)", {
+                months,
+                each: money(amount / months),
+            });
+        };
         const { confirmed, payload } = await this.env.services.popup.add(SelectionPopup, {
             title: _t("How does the customer pay %s?", money(amount)),
             list: options.map((months) => ({
                 id: months,
-                label:
-                    months === 1
-                        ? _t("Single payment")
-                        : _t("%(months)s months without interest (%(each)s per month)", {
-                              months,
-                              each: money(amount / months),
-                          }),
+                label: label(months),
                 isSelected: months === 1,
                 item: months,
             })),

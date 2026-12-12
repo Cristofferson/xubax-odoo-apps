@@ -347,6 +347,23 @@ class PosPaymentMethod(models.Model):
                 return charge
         return charges.browse()
 
+    def xpago_installment_quote(self, data):
+        """What the sale costs in each plan on this register, for the cashier to tell the customer before charging:
+        ``{'priced': bool, 'plans': {months: {'amount', 'monthly_amount', 'surcharge_amount'}}}``. ``priced`` is false
+        when the business pays the months (each plan costs the cash price). ``data``: ``amount``, ``terms``,
+        ``session_id``."""
+        provider = self._xpago_check_access()
+        session = self.env['pos.session'].browse(data.get('session_id')).exists()
+        config = session.config_id
+        amount = data.get('amount') or 0.0
+        if not config or amount <= 0:
+            return {'priced': False, 'plans': {}}
+        terms = [int(t) for t in data.get('terms') or [] if isinstance(t, (int, float)) and int(t) > 1]
+        plans, priced = config._xpago_quote_terms(provider, amount, terms)
+        if not priced:
+            return {'priced': False, 'plans': {}}
+        return {'priced': True, 'plans': {str(months): plan for months, plan in plans.items()}}
+
     def xpago_timeout_charge(self, charge_id):
         """The customer did not present the card in time: cancel the charge, unless XPago says it was just paid."""
         self._xpago_check_access()

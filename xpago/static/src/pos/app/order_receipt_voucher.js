@@ -13,6 +13,7 @@ const XPAGO_CARD_FIELDS = [
     "xpago_reference",
     "xpago_entry_mode",
     "xpago_terms",
+    "xpago_with_interest",
     "xpago_tip",
 ];
 
@@ -68,6 +69,7 @@ patch(Payment.prototype, {
             entry_mode: this.xpago_entry_mode || "",
             merchant: config.xpago_voucher_merchant || "",
             terms: this.xpago_terms > 1 ? this.xpago_terms : false,
+            with_interest: Boolean(this.xpago_with_interest),
             tip: this.xpago_tip || 0,
             legend: refund ? "" : (debit ? config.xpago_voucher_debit_text : config.xpago_voucher_credit_text) || "",
             // Chip and contactless are verified by PIN or need nothing: only a swiped or keyed card is signed.

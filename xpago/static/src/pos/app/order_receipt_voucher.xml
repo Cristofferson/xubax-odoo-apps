@@ -23,7 +23,8 @@
                     <div t-if="voucher.entry_mode">Entry mode: <t t-esc="voucher.entry_mode"/></div>
                     <div t-if="voucher.merchant">Merchant number: <t t-esc="voucher.merchant"/></div>
                     <div t-if="props.data.date">Date: <t t-esc="props.data.date"/></div>
-                    <div t-if="voucher.terms">Months without interest: <t t-esc="voucher.terms"/></div>
+                    <div t-if="voucher.terms and !voucher.with_interest">Months without interest: <t t-esc="voucher.terms"/></div>
+                    <div t-if="voucher.terms and voucher.with_interest">Months: <t t-esc="voucher.terms"/></div>
                     <div t-if="voucher.tip" class="d-flex justify-content-between">
                         <span>Tip</span>
                         <span t-esc="props.formatCurrency(voucher.tip)"/>
