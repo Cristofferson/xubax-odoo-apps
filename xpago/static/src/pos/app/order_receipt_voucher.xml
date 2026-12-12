@@ -11,7 +11,8 @@
                         <span><t t-esc="voucher.card_brand"/> **** <t t-esc="voucher.card_no"/></span>
                         <span t-esc="voucher.funding"/>
                     </div>
-                    <div t-if="voucher.terms > 1" class="fw-bolder"><t t-esc="voucher.terms"/> months without interest</div>
+                    <div t-if="voucher.terms > 1 and !voucher.with_interest" class="fw-bolder"><t t-esc="voucher.terms"/> months without interest</div>
+                    <div t-if="voucher.terms > 1 and voucher.with_interest" class="fw-bolder"><t t-esc="voucher.terms"/> months</div>
                     <div t-if="voucher.bank">Bank: <t t-esc="voucher.bank"/></div>
                     <div t-if="voucher.authorization">Authorization: <t t-esc="voucher.authorization"/></div>
                     <div t-if="voucher.operation">Operation: <t t-esc="voucher.operation"/></div>

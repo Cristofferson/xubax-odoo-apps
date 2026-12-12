@@ -76,7 +76,15 @@ class PosXpagoCharge(models.Model):
     payment_id = fields.Char(string="Payment id", readonly=True)
     charged_amount = fields.Monetary(readonly=True, help="What the card was charged in total, the sale plus any tip.")
     tip_amount = fields.Monetary(string="Tip", readonly=True)
-    terms = fields.Integer(string="Months without interest", readonly=True)
+    terms = fields.Integer(string="Months", readonly=True)
+    installment_pricing = fields.Selection(
+        [('with_interest', "With interest: the customer pays"),
+         ('interest_free_up_to_limit', "Interest-free up to my limit")],
+        string="Who paid the months", readonly=True,
+        help="Empty: the business paid the months (the customer paid the cash price).")
+    surcharge_amount = fields.Monetary(
+        string="Charge for the months", readonly=True,
+        help="What the customer paid on top of the sale for the plan chosen; it becomes a line of the sale.")
     timed_out = fields.Boolean(string="Cancelled for lack of a card", readonly=True,
                                help="Nobody presented the card in the time the payment method allows.")
     receipt_sent = fields.Boolean(readonly=True, copy=False,
@@ -194,8 +202,19 @@ class PosXpagoCharge(models.Model):
         # The months the provider allows for this amount («Months without interest by amount») bound every terminal
         # charge, as they bound the online checkout.
         terms = provider._xpago_terms_within(amount, terms or None)
+        if config and config.xpago_installment_pricing == 'per_term' and terms and len(terms) > 1:
+            # Several plans reach the terminal (kiosk, or a register where the cashier did not choose): the terminal
+            # charges them one way only, so it offers only the months this business pays.
+            terms = [t for t in terms if t == 1 or t in config._xpago_free_terms()] or [1]
+        pricing = provider._xpago_pricing_fields(
+            config._xpago_installment_pricing(provider, terms) if config else provider.xpago_installment_pricing,
+            currency, method.company_id or self.env.company)
         if terms:
             body['installments'] = terms
+        if pricing and terms != [1]:
+            # The customer pays the months: the terminal shows each plan's price and charges the one chosen.
+            body.update(pricing)
+            charge.installment_pricing = pricing['installment_pricing']
         try:
             remote = provider._xpago_make_request('POST', '/v1/terminal-charges', json=body, idempotency_key=external_id)
         except ValidationError as error:
@@ -297,6 +316,12 @@ class PosXpagoCharge(models.Model):
         """The payment is of this amount: the sale alone, or the sale plus its tip."""
         payment = _in_sale_currency(payment, currency)
         paid, charged = payment.get('amount'), payment.get('charged_amount')
+        # A plan with interest charged more than the sale: what the months added is not the sale's.
+        surcharge = (payment.get('pricing') or {}).get('surcharge_amount') or 0.0
+        if surcharge and isinstance(paid, (int, float)):
+            paid -= surcharge
+        if surcharge and isinstance(charged, (int, float)):
+            charged -= surcharge
         totals = (amount, amount + (tip_amount or 0.0))
         return (isinstance(paid, (int, float)) and any(not currency.compare_amounts(paid, total) for total in totals)) \
             or (isinstance(charged, (int, float)) and not currency.compare_amounts(charged, totals[1]))
@@ -343,7 +368,8 @@ class PosXpagoCharge(models.Model):
         payment = _in_sale_currency(payment, self.currency_id)
         self._xpago_apply({'status': 'paid', 'payment': {
             field: payment.get(field) for field in
-            ('id', 'operation_code', 'authorization_code', 'card', 'charged_amount', 'tip_amount', 'installments')}})
+            ('id', 'operation_code', 'authorization_code', 'card', 'charged_amount', 'tip_amount', 'installments',
+             'pricing')}})
         self.write({'timed_out': False, 'loose_payment': True})
 
     # === A CARD PAYMENT TYPED ON THE TERMINAL BEFORE THE CHARGE === #
@@ -485,6 +511,9 @@ class PosXpagoCharge(models.Model):
             for field in ('charged_amount', 'tip_amount'):
                 if isinstance(payment.get(field), (int, float)):
                     values[field] = payment[field]
+            surcharge = (payment.get('pricing') or {}).get('surcharge_amount')
+            if isinstance(surcharge, (int, float)) and surcharge > 0:
+                values['surcharge_amount'] = surcharge
             if isinstance(payment.get('installments'), int) and payment['installments'] > 1:
                 values['terms'] = payment['installments']
         if values:
@@ -566,7 +595,7 @@ class PosXpagoCharge(models.Model):
             lines = [
                 _("Terminal at %s", charge.config_id.name) if charge.config_id else charge.payment_method_id.name,
                 card,
-                charge.terms > 1 and _("%s months without interest", charge.terms),
+                charge._xpago_terms_text(),
                 charge.bank_account_id and _("Deposited in %s", charge.bank_account_id.name),
             ]
             charge.provider_id._xpago_notify(title, lines)
@@ -587,7 +616,25 @@ class PosXpagoCharge(models.Model):
             'payment_method_issuer_bank': self.issuer_bank or '',
             'payment_method_payment_mode': self.entry_mode or '',
             'xpago_terms': self.terms if self.terms > 1 else 0,
+            'xpago_with_interest': bool(self.surcharge_amount),
         }
+
+    def _xpago_terms_text(self):
+        self.ensure_one()
+        if self.terms <= 1:
+            return ''
+        if self.surcharge_amount:
+            return self.env._("%s months with interest", self.terms)
+        return self.env._("%s months without interest", self.terms)
+
+    def _xpago_surcharge_view(self):
+        """The line the sale gets for what the customer paid for the months, or nothing."""
+        self.ensure_one()
+        if self.state != 'confirmed' or not self.surcharge_amount:
+            return {}
+        product = self.provider_id._xpago_installment_product()
+        return {'amount': self.surcharge_amount, 'product_id': product.id if product else False,
+                'terms': self.terms}
 
     def _xpago_public_view(self):
         """What the point of sale sees of the charge."""
@@ -601,6 +648,7 @@ class PosXpagoCharge(models.Model):
             'payment': self._xpago_payment_values() if self.state == 'confirmed' else {},
             'tip_amount': self.tip_amount or 0.0,
             'charged_amount': self.charged_amount or 0.0,
+            'surcharge': self._xpago_surcharge_view(),
             'timed_out': self.timed_out,
             'offer': self.offered_payment if self.state == 'pending' and not self.offer_answered else False,
         }

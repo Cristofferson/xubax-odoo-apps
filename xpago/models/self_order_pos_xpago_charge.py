@@ -12,8 +12,9 @@ class PosXpagoCharge(models.Model):
         for charge in self.filtered('pos_order_id'):
             order = charge.pos_order_id.sudo()
             if charge.state == 'confirmed' and order.state == 'draft':
+                charge._xpago_add_surcharge_line(order)
                 order.add_payment({
-                    'amount': charge.amount,
+                    'amount': charge.amount + (charge.surcharge_amount or 0.0),
                     'payment_method_id': charge.payment_method_id.id,
                     'pos_order_id': order.id,
                     'payment_status': 'done',
@@ -39,6 +40,33 @@ class PosXpagoCharge(models.Model):
                 'pos.payment': order.payment_ids.read(order.payment_ids._load_pos_self_data_fields(config.id), load=False),
             },
         })
+
+    def _xpago_add_surcharge_line(self, order):
+        """What the customer paid for the months becomes a line of the kiosk order, so the order costs what the card
+        paid."""
+        self.ensure_one()
+        view = self._xpago_surcharge_view()
+        if not view or not view.get('product_id'):
+            return
+        product = self.env['product.product'].sudo().browse(view['product_id'])
+        taxes = product.taxes_id.filtered(lambda t: t.company_id == order.company_id)
+        taxes = order.fiscal_position_id.map_tax(taxes) if order.fiscal_position_id else taxes
+        line = self.env['pos.order.line'].sudo().create({
+            'order_id': order.id,
+            'product_id': product.id,
+            'full_product_name': product.with_context(lang=order.partner_id.lang or self.env.lang).display_name,
+            'qty': 1,
+            'price_unit': view['amount'],
+            'discount': 0,
+            'tax_ids': [(6, 0, taxes.ids)],
+            'price_subtotal': 0.0,
+            'price_subtotal_incl': 0.0,
+        })
+        tax_values = taxes.compute_all(view['amount'], order.currency_id, 1, product=product,
+                                       partner=order.partner_id)
+        line.write({'price_subtotal': tax_values['total_excluded'],
+                    'price_subtotal_incl': tax_values['total_included']})
+        order._compute_prices()
 
     @api.model
     def _xpago_cron_refresh(self):

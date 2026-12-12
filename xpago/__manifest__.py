@@ -1,6 +1,6 @@
 {
     'name': 'XPago: terminal de pago, pasarela y meses sin intereses para Odoo México',
-    'version': '18.0.3.9.1',
+    'version': '18.0.3.10.1',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': 'Cobra con tarjeta (Visa, Mastercard y American Express) y transferencia SPEI en Odoo: terminal en el '
@@ -17,6 +17,7 @@
         'views/payment_xpago_templates.xml',
         'views/payment_xpago_rule_views.xml',
         'views/payment_provider_views.xml',
+        'data/product_data.xml',
         'data/payment_provider_data.xml',
         'data/ir_cron.xml',
         'views/pos_payment_method_views.xml',
