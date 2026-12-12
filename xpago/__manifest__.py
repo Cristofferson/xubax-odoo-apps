@@ -17,6 +17,7 @@
         'views/payment_xpago_templates.xml',
         'views/payment_xpago_rule_views.xml',
         'views/payment_provider_views.xml',
+        'data/product_data.xml',
         'data/payment_provider_data.xml',
         'data/ir_cron.xml',
         'views/pos_payment_method_views.xml',

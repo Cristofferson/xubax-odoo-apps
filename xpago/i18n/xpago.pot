@@ -32,6 +32,12 @@ msgstr ""
 #. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "%(months)s months: %(each)s per month (total %(total)s)"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
 msgid ""
 "%(when)s the terminal approved %(amount)s with %(card)s, and that payment is"
 " in no sale."
@@ -44,6 +50,12 @@ msgid "%(where)s · terminal …%(end)s"
 msgstr ""
 
 #. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+msgid "%s (price included)"
+msgstr ""
+
+#. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
 msgid "%s min ago"
@@ -52,6 +64,13 @@ msgstr ""
 #. module: xpago
 #. odoo-python
 #: code:addons/xpago/models/payment_notice.py:0
+#: code:addons/xpago/models/payment_transaction.py:0
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+msgid "%s months with interest"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
 #: code:addons/xpago/models/payment_transaction.py:0
 #: code:addons/xpago/models/pos_xpago_charge.py:0
 msgid "%s months without interest"
@@ -352,6 +371,11 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_xpago_rule_test__split
 msgid "As a point of sale that splits the charge would."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__pos_config__xpago_installment_pricing__provider
+msgid "As set in XPago (online payments)"
 msgstr ""
 
 #. module: xpago
@@ -737,6 +761,23 @@ msgstr ""
 #. module: xpago
 #: model_terms:ir.actions.act_window,help:xpago.action_payment_xpago_domiciliation
 msgid "Charge a saved card what the customer owes"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_transaction.py:0
+msgid "Charge for paying in %s months"
+msgstr ""
+
+#. module: xpago
+#: model:product.template,name:xpago.product_installment_surcharge_product_template
+msgid "Charge for paying in months"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_transaction__xpago_surcharge_amount
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__surcharge_amount
+msgid "Charge for the months"
 msgstr ""
 
 #. module: xpago
@@ -1341,6 +1382,12 @@ msgid "Empty: every point of sale and kiosk."
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__installment_pricing
+msgid ""
+"Empty: the business paid the months (the customer paid the cash price)."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__entry_mode
 msgid "Entry Mode"
 msgstr ""
@@ -1638,6 +1685,47 @@ msgid "Instant notices turned on"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_installment_pricing__interest_free_up_to_limit
+#: model:ir.model.fields.selection,name:xpago.selection__pos_config__xpago_installment_pricing__interest_free_up_to_limit
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_charge__installment_pricing__interest_free_up_to_limit
+msgid "Interest-free up to my limit"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_installment_pricing__interest_free
+#: model:ir.model.fields.selection,name:xpago.selection__pos_config__xpago_installment_pricing__interest_free
+msgid "Interest-free: my business pays"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_installment_pricing
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_installment_pricing
+msgid ""
+"Interest-free: your business pays what each plan costs and the customer pays"
+" the cash price. With interest: the customer pays it, so each plan costs "
+"more (the terminal shows the price of each plan). Interest-free up to your "
+"limit: your business pays up to the limit set in your XPago account. What "
+"the customer pays on top becomes a line of the sale («Charge for paying in "
+"months», IVA included), so the closing matches the terminal. I choose per "
+"plan: the months you write are without interest and the other months the "
+"customer pays; only when the cashier chooses the months on the register. "
+"Pesos only."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_installment_pricing
+msgid ""
+"Interest-free: your business pays what each plan costs, and the customer "
+"pays the cash price in every plan. With interest: the customer pays it, so "
+"each plan costs more and you receive what a single payment leaves you. "
+"Interest-free up to your limit: your business pays up to the limit set in "
+"your XPago account and the customer pays what goes past it. What the "
+"customer pays on top is added to the sale as a line («Charge for paying in "
+"months»), so the sale, the invoice and the payment match. Payments in pesos "
+"only."
+msgstr ""
+
+#. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/backend/reader.xml:0
 msgid "Inventory 001"
@@ -1878,6 +1966,9 @@ msgid "Mobile phone"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_transaction__xpago_terms
+#: model:ir.model.fields,field_description:xpago.field_pos_payment__xpago_terms
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__terms
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__terms
 msgid "Months"
 msgstr ""
@@ -1896,14 +1987,19 @@ msgid "Months offered"
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_payment__xpago_with_interest
+msgid "Months with interest"
+msgstr ""
+
+#. module: xpago
 #. odoo-python
 #: code:addons/xpago/wizard/pos_xpago_rule_test.py:0
 #: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_installment_rule_ids
-#: model:ir.model.fields,field_description:xpago.field_payment_transaction__xpago_terms
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__msi_mode
-#: model:ir.model.fields,field_description:xpago.field_pos_payment__xpago_terms
-#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__terms
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_terms_interest_free
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_terms_interest_free
 #: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
 msgid "Months without interest"
 msgstr ""
 
@@ -1925,6 +2021,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
 msgid "Months without interest: %s"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/payment_xpago.js:0
+msgid "Months: %s"
 msgstr ""
 
 #. module: xpago
@@ -2592,6 +2694,12 @@ msgstr ""
 #. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "Pay in months"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
 msgid "Pay in months without interest"
 msgstr ""
 
@@ -2798,6 +2906,11 @@ msgstr ""
 #: model:ir.model.fields,help:xpago.field_pos_config__xpago_voucher_signature
 #: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_voucher_signature
 msgid "Prints a line for the customer's signature under the legend."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_installment_product_id
+msgid "Product for the months' charge"
 msgstr ""
 
 #. module: xpago
@@ -3660,6 +3773,13 @@ msgid "The customer brings a payment code from a checkout and pays it here."
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_payment__xpago_with_interest
+msgid ""
+"The customer paid the months (a plan priced with interest): the voucher does"
+" not say «without interest»."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_xpago_domiciliation__token_id
 msgid ""
 "The customer saves it when they pay online with «Save my card», or from «My "
@@ -3671,6 +3791,15 @@ msgstr ""
 msgid ""
 "The customer saves their card once, and authorizes you to charge it. Then you charge their pending\n"
 "                invoices by hand, when each one is due or on a day of the month, or their subscription when it renews."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+msgid ""
+"The customer sees the price of each plan on the payment page. What they pay on top is added to\n"
+"                        the order as a line, before it is confirmed. Invoices paid online are charged interest-free: an\n"
+"                        issued invoice cannot take that line. The limit of «Interest-free up to my limit» is set in your\n"
+"                        XPago account."
 msgstr ""
 
 #. module: xpago
@@ -3726,6 +3855,13 @@ msgid "The key works."
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_provider__xpago_installment_product_id
+msgid ""
+"The line added to the sale when the customer pays more for paying in months."
+" Its taxes are those of the invoice line (IVA included in the price)."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,help:xpago.field_payment_xpago_installment_rule__currency_id
 #: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile__currency_id
 #: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_deposit__currency_id
@@ -3752,13 +3888,6 @@ msgstr ""
 msgid ""
 "The months the cashier may offer when no XPago payment rule decides the "
 "months of the sale. They must be months your XPago account has."
-msgstr ""
-
-#. module: xpago
-#: model:ir.model.fields,help:xpago.field_pos_payment__xpago_terms
-msgid ""
-"The months without interest of this XPago card payment (0 or 1: single "
-"payment). Printed on the voucher."
 msgstr ""
 
 #. module: xpago
@@ -4290,6 +4419,12 @@ msgid "Total"
 msgstr ""
 
 #. module: xpago
+#. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "Total %s"
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
 msgid "Total of the sale (0 = any)"
 msgstr ""
@@ -4751,12 +4886,39 @@ msgid ""
 msgstr ""
 
 #. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__installment_pricing
+msgid "Who paid the months"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_provider__xpago_installment_pricing
+#: model:ir.model.fields,field_description:xpago.field_pos_config__xpago_installment_pricing
+#: model:ir.model.fields,field_description:xpago.field_res_config_settings__pos_xpago_installment_pricing
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid "Who pays the months"
+msgstr ""
+
+#. module: xpago
 #: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
 msgid ""
 "With instant notices, XPago tells this Odoo the moment a payment is made, cancelled or\n"
 "                        refunded, and Odoo confirms it right away instead of waiting for its check every few minutes\n"
 "                        (which keeps running in case a notice is lost). They turn on by themselves when the key is\n"
 "                        saved; the button turns them on again, for example after this Odoo changed its address."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"With interest, the terminal shows the price of each plan; what the customer "
+"pays on top becomes a line of the sale (IVA included). Also on the kiosk."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_installment_pricing__with_interest
+#: model:ir.model.fields.selection,name:xpago.selection__pos_config__xpago_installment_pricing__with_interest
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_charge__installment_pricing__with_interest
+msgid "With interest: the customer pays"
 msgstr ""
 
 #. module: xpago
@@ -4770,6 +4932,15 @@ msgid ""
 "With stamped invoice: online, an invoice already stamped is being paid or "
 "the customer asked for one in the order; at the register and kiosk, the sale"
 " is marked «Invoice». Without invoice: everything else."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_config__xpago_terms_interest_free
+#: model:ir.model.fields,help:xpago.field_res_config_settings__pos_xpago_terms_interest_free
+msgid ""
+"With «I choose per plan»: the months your business pays (without interest). "
+"Every other plan the cashier offers is with interest: the customer pays what"
+" it costs."
 msgstr ""
 
 #. module: xpago
@@ -5278,6 +5449,13 @@ msgid "Yes, it is this sale's"
 msgstr ""
 
 #. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"You pay these months. The other months the cashier offers are with interest:"
+" the customer pays them."
+msgstr ""
+
+#. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__net_amount
 msgid "You receive"
 msgstr ""
@@ -5400,6 +5578,7 @@ msgstr ""
 #. module: xpago
 #. odoo-javascript
 #: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+#: code:addons/xpago/static/src/pos/app/order_receipt_voucher.xml:0
 msgid "months"
 msgstr ""
 
@@ -5469,6 +5648,12 @@ msgstr ""
 
 #. module: xpago
 #. odoo-javascript
+#: code:addons/xpago/static/src/pos/app/customer_display_terms.js:0
+msgid "without interest"
+msgstr ""
+
+#. module: xpago
+#. odoo-javascript
 #: code:addons/xpago/static/src/self_order/app/payment_page.js:0
 msgid "your name"
 msgstr ""
@@ -5478,6 +5663,14 @@ msgstr ""
 msgid ""
 "{{ object.company_id.name }}: we charged {{ format_amount(object.amount, "
 "object.currency_id) }} to your card"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_config.py:0
+msgid ""
+"«I choose per plan» needs «The cashier chooses the months»: the terminal "
+"charges one way only when it shows the customer several plans."
 msgstr ""
 
 #. module: xpago

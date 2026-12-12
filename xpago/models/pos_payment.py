@@ -16,6 +16,11 @@ class PosPayment(models.Model):
                                           else 'credit' if 'CREDIT' in kind else False)
 
     xpago_terms = fields.Integer(
-        string="Months without interest", readonly=True,
-        help="The months without interest of this XPago card payment (0 or 1: single payment). Printed on the voucher.",
+        string="Months", readonly=True,
+        help="The months of this XPago card payment (0 or 1: single payment). Printed on the voucher.",
+    )
+    xpago_with_interest = fields.Boolean(
+        string="Months with interest", readonly=True,
+        help="The customer paid the months (a plan priced with interest): the voucher does not say «without "
+             "interest».",
     )
