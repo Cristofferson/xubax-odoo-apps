@@ -14,6 +14,7 @@
                         <div class="o_xpago_term_months" t-out="term.months"/>
                         <div class="o_xpago_term_label" t-out="this.order.xpagoTermsMonths"/>
                         <div class="o_xpago_term_each"><t t-out="term.each"/><small t-out="' ' + this.order.xpagoTermsPerMonth"/></div>
+                        <div t-if="term.note" class="o_xpago_term_note" t-out="term.note"/>
                     </div>
                 </div>
             </div>

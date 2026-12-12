@@ -25,6 +25,7 @@ patch(GeneratePrinterData.prototype, {
                     line.amount !== 0 &&
                     Boolean(line.card_no || line.transaction_id),
                 xpago_terms: line.xpago_terms > 1 ? line.xpago_terms : 0,
+                xpago_with_interest: Boolean(line.xpago_with_interest),
                 xpago_debit: cardType.includes("DEBIT"),
                 xpago_credit: cardType.includes("CREDIT") && !cardType.includes("DEBIT"),
                 xpago_refund: refund,

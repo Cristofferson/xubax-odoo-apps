@@ -1,6 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from odoo.addons.xpago.models.payment_provider import INSTALLMENT_PRICING
 from odoo.addons.xpago.models.payment_xpago_rule import parse_terms
 
 
@@ -30,6 +31,66 @@ class PosConfig(models.Model):
         help="The months the cashier may offer when no XPago payment rule decides the months of the sale. They must "
              "be months your XPago account has.",
     )
+
+    # Who pays the months on this register's terminals and kiosk: as the XPago account says, or its own way.
+    xpago_installment_pricing = fields.Selection(
+        [('provider', "As set in XPago (online payments)")] + INSTALLMENT_PRICING
+        + [('per_term', "I choose per plan (the cashier chooses the months)")],
+        string="Who pays the months", default='provider', required=True,
+        help="Interest-free: your business pays what each plan costs and the customer pays the cash price. With "
+             "interest: the customer pays it, so each plan costs more (the terminal shows the price of each plan). "
+             "Interest-free up to your limit: your business pays up to the limit set in your XPago account. What the "
+             "customer pays on top becomes a line of the sale («Charge for paying in months», IVA included), so the "
+             "closing matches the terminal. I choose per plan: the months you write are without interest and the other months "
+             "the customer pays; only when the cashier chooses the months on the register. Pesos only.")
+    xpago_terms_interest_free = fields.Char(
+        string="Months without interest", default="3",
+        help="With «I choose per plan»: the months your business pays (without interest). Every other plan the "
+             "cashier offers is with interest: the customer pays what it costs.")
+
+    def _xpago_free_terms(self):
+        """The months this register pays itself with «I choose per plan»."""
+        self.ensure_one()
+        try:
+            return set(parse_terms(self.xpago_terms_interest_free or ''))
+        except ValueError:
+            return set()
+
+    def _xpago_installment_pricing(self, provider, terms=None):
+        """Who pays the months on this register: its own choice, or the XPago account's. With «I choose per plan»
+        it depends on the plan: ``terms`` is the one plan the cashier chose (a plan of the months without
+        interest, single payment or several plans are without interest)."""
+        self.ensure_one()
+        if self.xpago_installment_pricing == 'provider':
+            return provider.xpago_installment_pricing or 'interest_free'
+        if self.xpago_installment_pricing == 'per_term':
+            plans = [t for t in terms or [] if t > 1]
+            if len(plans) == 1 and len(terms) == 1 and plans[0] not in self._xpago_free_terms():
+                return 'with_interest'
+            return 'interest_free'
+        return self.xpago_installment_pricing
+
+    def _xpago_quote_terms(self, provider, amount, months):
+        """What each plan costs on this register: ``{months: {'amount', 'monthly_amount', 'surcharge_amount'}}``,
+        and whether any plan costs the customer more. Plans at the cash price are worked out here."""
+        self.ensure_one()
+        quote = {}
+        groups = {}
+        for m in months:
+            pricing = self._xpago_installment_pricing(provider, [m])
+            if provider._xpago_pricing_fields(pricing, self.currency_id, self.company_id):
+                groups.setdefault(pricing, []).append(m)
+            else:
+                quote[m] = {'amount': amount, 'monthly_amount': int(amount / m * 100) / 100, 'surcharge_amount': 0.0}
+        for pricing, plans in groups.items():
+            quote.update(provider.sudo()._xpago_installment_quote(amount, 'terminal', pricing, plans))
+        return quote, bool(groups)
+
+    @api.model
+    def _get_special_products(self):
+        """The months' charge is loaded on every register, as the tip, to be added when a plan costs more."""
+        product = self.env.ref('xpago.product_installment_surcharge', raise_if_not_found=False)
+        return super()._get_special_products() | (product or self.env['product.product'])
 
     # The customer display (second screen, or the customer's side of the register) shows the months without
     # interest the sale may be paid in, while the cashier builds it.
@@ -65,13 +126,28 @@ class PosConfig(models.Model):
             terms = part.get('terms') or provider._xpago_terms_within(part.get('amount') or total, offered) or offered
             months = {t for t in terms if t > 1}
             common = months if common is None else common & months
-        return sorted(common or [])
+        months = sorted(common or [])
+        if not months:
+            return months
+        quote, priced = self._xpago_quote_terms(provider, total, months)
+        if not priced:
+            return months
+        # The customer pays more in some plans: each month shows what the plan really costs.
+        return [{'months': m, 'monthly': quote[m].get('monthly_amount'), 'total': quote[m].get('amount'),
+                 'surcharge': quote[m].get('surcharge_amount') or 0.0}
+                for m in months if m in quote and quote[m].get('monthly_amount')]
 
-    @api.constrains('xpago_terms_offered')
+    @api.constrains('xpago_terms_offered', 'xpago_terms_interest_free', 'xpago_installment_pricing',
+                    'xpago_cashier_terms')
     def _check_xpago_terms_offered(self):
         for config in self:
+            if config.xpago_installment_pricing == 'per_term' and not config.xpago_cashier_terms:
+                raise ValidationError(_(
+                    "«I choose per plan» needs «The cashier chooses the months»: the terminal charges one way only "
+                    "when it shows the customer several plans."))
             try:
                 parse_terms(config.xpago_terms_offered or '')
+                parse_terms(config.xpago_terms_interest_free or '')
             except ValueError:
                 raise ValidationError(_(
                     "Write the months as whole numbers separated by commas, for example \"3, 6, 12\"."
@@ -88,7 +164,11 @@ class PosConfig(models.Model):
         # A tip needs Odoo's tip product: turned on with the tip mode, so the tip lands on its own line.
         if vals.get('xpago_tip_mode') in ('terminal', 'cashier'):
             vals = {**vals, 'iface_tipproduct': True}
-        return super().write(vals)
+        res = super().write(vals)
+        if vals.get('xpago_installment_pricing') in ('with_interest', 'interest_free_up_to_limit', 'per_term'):
+            # The customer may pay more for the months: the line of that charge needs the company's tax.
+            self.env['payment.provider']._xpago_setup_installment_taxes(self.company_id)
+        return res
 
     # Odoo open on the terminal itself, printing on the terminal's printer (the processor's POS app answers as an Epson
     # ePOS printer on 127.0.0.1:8008). The terminal then prints its certified card voucher right under Odoo's receipt.

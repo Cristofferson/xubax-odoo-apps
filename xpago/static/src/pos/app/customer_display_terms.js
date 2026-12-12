@@ -34,15 +34,27 @@ patch(CustomerDisplayTerminalPlugin.prototype, {
         }
         const sale = saleOf(order);
         if (known.key === sale.key && known.months.length && sale.total > 0) {
+            // Plain months: the cash price split. A plan the customer pays more for comes with its own price.
+            const priced = known.months.some((m) => typeof m === "object" && m.surcharge > 0);
+            const currency = order.currency.id;
             Object.assign(payload, {
-                xpagoTermsTitle: _t("Pay in months without interest"),
+                xpagoTermsTitle: priced ? _t("Pay in months") : _t("Pay in months without interest"),
                 xpagoTermsMonths: _t("months"),
                 xpagoTermsPerMonth: _t("/month"),
                 xpagoTermsLowest: _t("Lowest payment"),
-                xpagoTerms: known.months.map((months) => ({
-                    months,
-                    each: formatCurrency(sale.total / months, order.currency.id),
-                })),
+                // When some plans cost the customer more, each tile says which: its total, or «without interest».
+                xpagoTerms: known.months.map((m) =>
+                    typeof m === "object"
+                        ? {
+                              months: m.months,
+                              each: formatCurrency(m.monthly, currency),
+                              note:
+                                  m.surcharge > 0
+                                      ? _t("Total %s", formatCurrency(m.total, currency))
+                                      : _t("without interest"),
+                          }
+                        : { months: m, each: formatCurrency(sale.total / m, currency) }
+                ),
             });
         }
         return payload;

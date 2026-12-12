@@ -215,8 +215,10 @@ class PaymentXpagoRule(models.Model):
     @api.model
     def _xpago_skip_line(self, line, config):
         """Lines that are not products sold and must not decide the months or the account. The point of sale app
-        adds its tips."""
-        return not line.get('product') or self.env.company.currency_id.is_zero(line.get('amount') or 0.0)
+        adds its tips. The charge for paying in months is what a plan added, not something sold."""
+        surcharge = self.env.ref('xpago.product_installment_surcharge', raise_if_not_found=False)
+        return not line.get('product') or self.env.company.currency_id.is_zero(line.get('amount') or 0.0) \
+            or bool(surcharge and line.get('product') == surcharge)
 
     def _xpago_fits_channel(self, channel, config):
         """Whether the rule applies where the sale is made. The point of sale app adds the register and kiosk."""
