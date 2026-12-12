@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The payments of a sale (ticket) and the payments list tell whether the card was credit or debit. -->
+    <record id="view_pos_order_form_card_funding" model="ir.ui.view">
+        <field name="name">pos.order.form.xpago.card.funding</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_ids']/list/field[@name='amount']" position="after">
+                <field name="xpago_card_funding" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pos_payment_tree_card_funding" model="ir.ui.view">
+        <field name="name">pos.payment.list.xpago.card.funding</field>
+        <field name="model">pos.payment</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_payment_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount']" position="after">
+                <field name="xpago_card_funding" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
