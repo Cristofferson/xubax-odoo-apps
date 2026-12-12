@@ -790,6 +790,7 @@ msgstr "Creado el"
 #. odoo-python
 #: code:addons/xpago/models/pos_payment.py:0
 #: code:addons/xpago/static/src/pos/app/order_receipt_voucher.js:0
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_charge__card_funding__credit
 msgid "Credit"
 msgstr "Crédito"
 
@@ -865,6 +866,7 @@ msgstr "Día del mes"
 #. odoo-python
 #: code:addons/xpago/models/pos_payment.py:0
 #: code:addons/xpago/static/src/pos/app/order_receipt_voucher.js:0
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_charge__card_funding__debit
 msgid "Debit"
 msgstr "Débito"
 
@@ -4762,3 +4764,29 @@ msgid ""
 msgstr ""
 "XPago: %(rate)s pesos por dólar (FIX de Banxico del %(date)s: %(fix)s, más "
 "tu sobreprecio de %(markup)s)."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__card_funding
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_charge_view_search
+msgid "Credit or debit"
+msgstr "Crédito o débito"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__card_funding
+msgid "Whether the card charged is a credit, debit or prepaid card."
+msgstr "Si la tarjeta cobrada es de crédito, de débito o de prepago."
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_charge__card_funding__prepaid
+msgid "Prepaid"
+msgstr "Prepago"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_charge_view_search
+msgid "Credit card"
+msgstr "Tarjeta de crédito"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_charge_view_search
+msgid "Debit card"
+msgstr "Tarjeta de débito"
