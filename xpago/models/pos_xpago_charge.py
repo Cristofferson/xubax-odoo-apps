@@ -65,6 +65,9 @@ class PosXpagoCharge(models.Model):
     expires_at = fields.Datetime(readonly=True)
     card_brand = fields.Char(readonly=True)
     card_type = fields.Char(readonly=True)
+    card_funding = fields.Selection(
+        [('credit', "Credit"), ('debit', "Debit"), ('prepaid', "Prepaid")], string="Credit or debit",
+        compute='_compute_card_funding', store=True, help="Whether the card charged is a credit, debit or prepaid card.")
     card_no = fields.Char(string="Card (last 4)", readonly=True)
     issuer_bank = fields.Char(readonly=True)
     entry_mode = fields.Char(readonly=True)
@@ -100,6 +103,13 @@ class PosXpagoCharge(models.Model):
         help="A card payment the terminal took on its own right before this charge, offered to the cashier.")
     offer_answered = fields.Boolean(readonly=True, copy=False,
                                     help="The cashier already said whether a payment taken on the terminal pays this sale.")
+
+    @api.depends('card_type')
+    def _compute_card_funding(self):
+        for charge in self:
+            kind = (charge.card_type or '').upper()
+            charge.card_funding = ('prepaid' if 'PREPAID' in kind else 'debit' if 'DEBIT' in kind
+                                   else 'credit' if 'CREDIT' in kind else False)
 
     def _compute_pos_payment(self):
         payments = self.env['pos.payment'].sudo().search([('transaction_id', 'in', [c.payment_id for c in self if c.payment_id])])
