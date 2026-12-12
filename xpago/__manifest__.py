@@ -21,6 +21,7 @@
         'data/ir_cron.xml',
         'views/pos_payment_method_views.xml',
         'views/pos_xpago_charge_views.xml',
+        'views/pos_payment_card_funding_views.xml',
         'views/pos_xpago_transfer_views.xml',
         'wizard/pos_xpago_reconcile_views.xml',
         'wizard/pos_xpago_terminal_setup_views.xml',
