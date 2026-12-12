@@ -270,7 +270,9 @@ class PosOrder(models.Model):
             how.append(_join(
                 payment.payment_method_id.name,
                 _card(payment.card_brand, payment.card_no),
-                (payment.xpago_terms or 0) > 1 and env._("%s months without interest", payment.xpago_terms),
+                (payment.xpago_terms or 0) > 1 and (
+                    env._("%s months with interest", payment.xpago_terms) if payment.xpago_with_interest
+                    else env._("%s months without interest", payment.xpago_terms)),
                 payment.payment_method_authcode and env._("Auth. %s", payment.payment_method_authcode),
                 transfer.clabe_last4 and env._("CLABE ending in %s", transfer.clabe_last4),
                 account and env._("deposited in %s", account.name),

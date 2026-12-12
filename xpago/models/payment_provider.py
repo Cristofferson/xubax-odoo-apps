@@ -15,6 +15,12 @@ from odoo.tools import SQL
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.xpago import const, failover
 
+INSTALLMENT_PRICING = [
+    ('interest_free', "Interest-free: my business pays"),
+    ('with_interest', "With interest: the customer pays"),
+    ('interest_free_up_to_limit', "Interest-free up to my limit"),
+]
+
 _logger = get_payment_logger(__name__)
 
 # The charges that can name the account their money is deposited in.
@@ -41,6 +47,18 @@ class PaymentProvider(models.Model):
         string="Always offer a single payment", default=True,
         help="Offer paying in one go besides the months without interest of the amount.",
     )
+    xpago_installment_pricing = fields.Selection(
+        INSTALLMENT_PRICING, string="Who pays the months", default='interest_free', required=True,
+        help="Interest-free: your business pays what each plan costs, and the customer pays the cash price in every "
+             "plan. With interest: the customer pays it, so each plan costs more and you receive what a single payment "
+             "leaves you. Interest-free up to your limit: your business pays up to the limit set in your XPago account "
+             "and the customer pays what goes past it. What the customer pays on top is added to the sale as a line "
+             "(«Charge for paying in months»), so the sale, the invoice and the payment match. Payments in pesos only.")
+    xpago_installment_product_id = fields.Many2one(
+        'product.product', string="Product for the months' charge", ondelete='restrict',
+        default=lambda self: self.env.ref('xpago.product_installment_surcharge', raise_if_not_found=False),
+        help="The line added to the sale when the customer pays more for paying in months. Its taxes are those of "
+             "the invoice line (IVA included in the price).")
     xpago_business_name = fields.Char(
         string="Name your customers see",
         help="The business name shown on the transfer screen, its printed slip and the WhatsApp message, instead of "
@@ -248,6 +266,72 @@ class PaymentProvider(models.Model):
             return allowed
         return [t for t in allowed if t in terms] or [1]
 
+    # === WHO PAYS THE MONTHS === #
+
+    @api.model
+    def _xpago_priced_months(self, pricing):
+        """Whether the customer may pay more for the months (a plan priced with interest)."""
+        return pricing in ('with_interest', 'interest_free_up_to_limit')
+
+    def _xpago_pricing_fields(self, pricing, currency, company=None):
+        """What a charge carries to price its months: nothing when the business pays them (as always), and never on
+        a sale in dollars (the months are priced in pesos only)."""
+        self.ensure_one()
+        if not self._xpago_priced_months(pricing) or currency.name != 'MXN' \
+                or self._xpago_dollar_sale(currency, company or self.company_id):
+            return {}
+        return {'installment_pricing': pricing}
+
+    def _xpago_installment_quote(self, amount, channel, pricing, terms=None):
+        """What `amount` costs in each plan (months -> {'amount', 'monthly_amount', 'surcharge_amount'}), priced as
+        the charge will be. Empty when XPago does not answer: the terminal or the checkout still shows the prices."""
+        self.ensure_one()
+        params = {'amount': round(amount, 2), 'channel': channel, 'installment_pricing': pricing}
+        if terms:
+            params['installments'] = sorted(set(terms))
+        try:
+            answer = self._send_api_request('GET', '/v1/installment-quote', params=params)
+        except ValidationError as error:
+            _logger.warning("XPago: could not quote the months of %s: %s", amount, error)
+            return {}
+        return {row['installments']: row for row in answer.get('data') or []
+                if isinstance(row, dict) and isinstance(row.get('installments'), int)}
+
+    def _xpago_installment_product(self):
+        """The product of the line that holds what the customer paid for the months."""
+        self.ensure_one()
+        return self.sudo().xpago_installment_product_id \
+            or self.env.ref('xpago.product_installment_surcharge', raise_if_not_found=False)
+
+    @api.model
+    def _xpago_setup_installment_taxes(self, companies):
+        """The months' charge carries, for each company that has none on it yet, its sales tax with the price
+        including it (IVA 16% incluido), so the line costs exactly what the customer paid. An existing sales tax of
+        the same rate that includes the price is used; otherwise the company's default one is copied as such."""
+        product = self.env.ref('xpago.product_installment_surcharge', raise_if_not_found=False)
+        if not product:
+            return
+        product = product.sudo()
+        Tax = self.env['account.tax'].sudo()
+        for company in companies.sudo():
+            if product.taxes_id.filtered(lambda t: t.company_id == company):
+                continue
+            default = company.account_sale_tax_id
+            if not default or not default.active or default.amount_type != 'percent':
+                continue
+            included = Tax.search([
+                ('company_id', '=', company.id), ('type_tax_use', '=', 'sale'), ('amount_type', '=', 'percent'),
+                ('amount', '=', default.amount), ('tax_group_id', '=', default.tax_group_id.id),
+            ]).filtered(lambda t: t.price_include)[:1]
+            if not included and default.price_include:
+                included = default
+            if not included:
+                included = default.copy({
+                    'name': _("%s (price included)", default.name),
+                    'price_include_override': 'tax_included',
+                })
+            product.with_company(company).taxes_id = [fields.Command.link(included.id)]
+
     @api.model
     def _xpago_connect_url(self):
         return self.env['ir.config_parameter'].sudo().get_param(const.CONNECT_URL_PARAM) or const.CONNECT_URL
@@ -308,6 +392,8 @@ class PaymentProvider(models.Model):
             # Another key may be another XPago account: its notices are turned on again for it.
             vals = {**vals, 'xpago_notify_url': False, 'xpago_notify_secret': False}
         res = super().write(vals)
+        if self._xpago_priced_months(vals.get('xpago_installment_pricing')):
+            self._xpago_setup_installment_taxes(self.company_id)
         if {'xpago_api_key', 'state'} & set(vals) and any(p.code == 'xpago' for p in self):
             # Read the accounts a moment later, outside this request: a network call here could hold the record.
             self.env.ref('xpago.ir_cron_sync_bank_accounts')._trigger()

@@ -49,6 +49,16 @@
                         <div class="text-muted small">Offered when no payment rule decides the months of the sale.</div>
                     </div>
                     <div class="mt-2">
+                        <label for="pos_xpago_installment_pricing" string="Who pays the months" class="o_light_label me-2"/>
+                        <field name="pos_xpago_installment_pricing"/>
+                        <div class="row mt-1" invisible="pos_xpago_installment_pricing != 'per_term'">
+                            <label string="Months without interest" for="pos_xpago_terms_interest_free" class="col-lg-5 o_light_label"/>
+                            <field name="pos_xpago_terms_interest_free" placeholder="3"/>
+                            <div class="text-muted small">You pay these months. The other months the cashier offers are with interest: the customer pays them.</div>
+                        </div>
+                        <div class="text-muted small">With interest, the terminal shows the price of each plan; what the customer pays on top becomes a line of the sale (IVA included). Also on the kiosk.</div>
+                    </div>
+                    <div class="mt-2">
                         <field name="pos_xpago_display_terms" class="me-2"/>
                         <label for="pos_xpago_display_terms" string="Show months without interest on the customer display"/>
                         <div class="text-muted small">While the sale is built, the customer sees the months it can be paid in and how much each month would be.</div>

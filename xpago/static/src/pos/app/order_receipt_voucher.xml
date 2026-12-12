@@ -11,7 +11,8 @@
                         <span><t t-esc="line.card_brand"/> **** <t t-esc="line.card_no"/></span>
                         <span t-esc="xpagoFunding(line)"/>
                     </div>
-                    <div t-if="line.xpago_terms > 1" class="fw-bolder"><t t-esc="line.xpago_terms"/> months without interest</div>
+                    <div t-if="line.xpago_terms > 1 and !line.xpago_with_interest" class="fw-bolder"><t t-esc="line.xpago_terms"/> months without interest</div>
+                    <div t-if="line.xpago_terms > 1 and line.xpago_with_interest" class="fw-bolder"><t t-esc="line.xpago_terms"/> months</div>
                     <div t-if="line.payment_method_issuer_bank">Bank: <t t-esc="line.payment_method_issuer_bank"/></div>
                     <div t-if="line.payment_method_authcode">Authorization: <t t-esc="line.payment_method_authcode"/></div>
                     <div t-if="line.payment_ref_no">Operation: <t t-esc="line.payment_ref_no"/></div>

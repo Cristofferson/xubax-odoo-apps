@@ -26,4 +26,5 @@ from . import test_allocations
 from . import test_payment_notices
 from . import test_dollars
 from . import test_terminal_extras
+from . import test_installment_pricing
 from . import test_card_funding

@@ -30,14 +30,25 @@ patch(CustomerDisplayPosAdapter.prototype, {
         }
         const sale = saleOf(order);
         if (known.key === sale.key && known.months.length && sale.total > 0) {
-            this.data.xpagoTermsTitle = _t("Pay in months without interest");
+            // Plain months: the cash price split. A plan the customer pays more for comes with its own price.
+            const priced = known.months.some((m) => typeof m === "object" && m.surcharge > 0);
+            this.data.xpagoTermsTitle = priced ? _t("Pay in months") : _t("Pay in months without interest");
             this.data.xpagoTermsMonths = _t("months");
             this.data.xpagoTermsPerMonth = _t("/month");
             this.data.xpagoTermsLowest = _t("Lowest payment");
-            this.data.xpagoTerms = known.months.map((months) => ({
-                months,
-                each: formatCurrency(sale.total / months, order.currency),
-            }));
+            // When some plans cost the customer more, each tile says which: its total, or «without interest».
+            this.data.xpagoTerms = known.months.map((m) =>
+                typeof m === "object"
+                    ? {
+                          months: m.months,
+                          each: formatCurrency(m.monthly, order.currency),
+                          note:
+                              m.surcharge > 0
+                                  ? _t("Total %s", formatCurrency(m.total, order.currency))
+                                  : _t("without interest"),
+                      }
+                    : { months: m, each: formatCurrency(sale.total / m, order.currency) }
+            );
         }
     },
 

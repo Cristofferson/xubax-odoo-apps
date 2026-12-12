@@ -13,6 +13,7 @@
                         <div class="o_xpago_term_months" t-esc="term.months"/>
                         <div class="o_xpago_term_label" t-esc="order.xpagoTermsMonths"/>
                         <div class="o_xpago_term_each"><t t-esc="term.each"/><small t-esc="' ' + order.xpagoTermsPerMonth"/></div>
+                        <div t-if="term.note" class="o_xpago_term_note" t-esc="term.note"/>
                     </div>
                 </div>
             </div>

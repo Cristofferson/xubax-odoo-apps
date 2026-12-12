@@ -16,7 +16,11 @@ _logger = get_payment_logger(__name__)
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
-    xpago_terms = fields.Integer(string="Months without interest", readonly=True, copy=False)
+    xpago_terms = fields.Integer(string="Months", readonly=True, copy=False)
+    xpago_surcharge_amount = fields.Monetary(
+        string="Charge for the months", readonly=True, copy=False,
+        help="What the customer paid on top for paying in months (a plan priced with interest). It is a line of the "
+             "order and part of this payment.")
     xpago_card_id = fields.Char(string="XPago saved card", readonly=True, copy=False, index=True,
                                 help="The saved card (XPago payment method) this payment was made on.")
     xpago_notified = fields.Boolean(readonly=True, copy=False)
@@ -209,12 +213,56 @@ class PaymentTransaction(models.Model):
             terms = plan['terms'] if terms is None else [t for t in terms if t in plan['terms']] or [1]
         if terms:
             payload['installments'] = terms
+        if self._xpago_prices_months():
+            # The customer pays the months: the checkout shows each plan's price and charges the one chosen.
+            payload.update(self.provider_id._xpago_pricing_fields(
+                self.provider_id.xpago_installment_pricing, self.currency_id, self._xpago_seller()))
         if self.provider_id.xpago_offer_bank_transfer and not dollars:  # a dollar price is paid by card only
             # The CLABE is made when the customer picks transfer on the page, so a link sent ahead does not hold one
             # that expires before it is opened.
             payload['methods'] = ['card', 'bank_transfer']
             payload['default_method'] = 'card'
         return payload
+
+    def _xpago_prices_months(self):
+        """Whether the customer may pay more for the months: only when the payment is for one order that can still
+        take the line of that charge (an invoice already issued cannot)."""
+        self.ensure_one()
+        if not self.provider_id._xpago_priced_months(self.provider_id.xpago_installment_pricing):
+            return False
+        if 'invoice_ids' in self and self.invoice_ids:
+            return False
+        orders = self.sale_order_ids if 'sale_order_ids' in self else None
+        return bool(orders) and len(orders) == 1 and orders.state in ('draft', 'sent', 'sale') and not orders.locked
+
+    def _xpago_take_surcharge(self, payment):
+        """The customer paid more for the months: the order gets the line «Charge for paying in months» and this
+        payment the amount the card was really charged, so order, invoice and payment match."""
+        self.ensure_one()
+        surcharge = ((payment or {}).get('pricing') or {}).get('surcharge_amount') or 0.0
+        if self.xpago_surcharge_amount or not isinstance(surcharge, (int, float)) or surcharge <= 0:
+            return
+        product = self.provider_id._xpago_installment_product()
+        orders = self.sale_order_ids if 'sale_order_ids' in self else None
+        if product and orders and len(orders) == 1:
+            order = orders.sudo()
+            taxes = product.taxes_id.filtered(lambda t: t.company_id in order.company_id.parent_ids)
+            taxes = order.fiscal_position_id.map_tax(taxes) if order.fiscal_position_id else taxes
+            terms = (payment or {}).get('installments')
+            self.env['sale.order.line'].sudo().create({
+                'order_id': order.id,
+                'product_id': product.id,
+                'name': _("Charge for paying in %s months", terms) if isinstance(terms, int) and terms > 1
+                else product.display_name,
+                'product_uom_qty': 1,
+                'price_unit': surcharge,
+                'tax_ids': [fields.Command.set(taxes.ids)],
+                'sequence': max(order.order_line.mapped('sequence') or [10]) + 1,
+            })
+        else:
+            _logger.warning("XPago: %s paid %s more for the months but has no order to hold the line",
+                            self.reference, surcharge)
+        self.write({'xpago_surcharge_amount': surcharge, 'amount': self.amount + surcharge})
 
     # === READING BACK === #
 
@@ -278,7 +326,9 @@ class PaymentTransaction(models.Model):
                 return {'amount': float(conversion['original_amount']), 'currency_code': conversion['original_currency']}
             held = payment.get('held_amount')
             return {'amount': float(held if held is not None else payment.get('amount') or 0), 'currency_code': payment.get('currency') or 'MXN'}
-        return {'amount': float(payment_data.get('amount') or 0), 'currency_code': payment_data.get('currency')}
+        # The checkout keeps the cash price; once the months' charge is part of this payment, it is counted too.
+        return {'amount': float(payment_data.get('amount') or 0) + (self.xpago_surcharge_amount or 0.0),
+                'currency_code': payment_data.get('currency')}
 
     def _apply_updates(self, payment_data):
         if self.provider_code != 'xpago':
@@ -294,6 +344,7 @@ class PaymentTransaction(models.Model):
             terms = (payment_data.get('payment') or {}).get('installments') or payment_data.get('installments')
             if isinstance(terms, int) and terms > 1:
                 self.xpago_terms = terms
+            self._xpago_take_surcharge(payment_data.get('payment'))
             self._set_done()
         elif status in const.STATUS_MAPPING['canceled']:
             self._set_canceled()
@@ -470,7 +521,9 @@ class PaymentTransaction(models.Model):
         rows = [
             (env._("How it was paid"), _join(
                 env._("Online with XPago"), method, self.token_id.payment_details and f'•••• {self.token_id.payment_details}',
-                self.xpago_terms > 1 and env._("%s months without interest", self.xpago_terms))),
+                self.xpago_terms > 1 and (env._("%s months with interest", self.xpago_terms)
+                                          if self.xpago_surcharge_amount
+                                          else env._("%s months without interest", self.xpago_terms)))),
             (env._("Customer"), _customer(env, self.partner_id, self.partner_name)),
             (env._("Deposited in"), account and account.name),
             (env._("Reference"), self.reference),
