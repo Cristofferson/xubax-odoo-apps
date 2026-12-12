@@ -13,6 +13,7 @@
                 <field name="currency_id" column_invisible="True"/>
                 <field name="amount" sum="Total"/>
                 <field name="card_brand"/>
+                <field name="card_funding"/>
                 <field name="card_no"/>
                 <field name="operation_code"/>
                 <field name="authorization_code" optional="hide"/>
@@ -52,6 +53,7 @@
                             <field name="payment_method_id"/>
                             <field name="terminal_serial"/>
                             <field name="card_brand"/>
+                            <field name="card_funding"/>
                             <field name="card_no"/>
                             <field name="operation_code"/>
                             <field name="authorization_code"/>
@@ -78,10 +80,14 @@
                 <filter name="pending" string="Waiting" domain="[('state', '=', 'pending')]"/>
                 <filter name="refunded" string="Refunded" domain="[('state', '=', 'refunded')]"/>
                 <separator/>
+                <filter name="credit" string="Credit card" domain="[('card_funding', '=', 'credit')]"/>
+                <filter name="debit" string="Debit card" domain="[('card_funding', '=', 'debit')]"/>
+                <separator/>
                 <filter name="create_date" string="Date" date="create_date"/>
                 <group>
                     <filter name="group_config" string="Point of sale" context="{'group_by': 'config_id'}"/>
                     <filter name="group_day" string="Day" context="{'group_by': 'create_date:day'}"/>
+                    <filter name="group_funding" string="Credit or debit" context="{'group_by': 'card_funding'}"/>
                 </group>
             </search>
         </field>
