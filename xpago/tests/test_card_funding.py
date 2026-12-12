@@ -13,7 +13,7 @@ class TestCardFunding(TransactionCase):
             self.assertEqual(Charge.new({'card_type': card_type}).card_funding, funding, card_type)
 
     def test_the_charge_list_shows_it_and_can_filter_it(self):
-        views = self.env['pos.xpago.charge'].get_views([(False, 'list'), (False, 'search')])['views']
-        self.assertIn('card_funding', views['list']['arch'])
+        views = self.env['pos.xpago.charge'].get_views([(False, "tree"), (False, "search")])['views']
+        self.assertIn('card_funding', views["tree"]['arch'])
         self.assertIn('name="debit"', views['search']['arch'])
         self.assertIn('name="group_funding"', views['search']['arch'])
