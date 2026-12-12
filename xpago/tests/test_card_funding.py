@@ -17,3 +17,12 @@ class TestCardFunding(TransactionCase):
         self.assertIn('card_funding', views['list']['arch'])
         self.assertIn('name="debit"', views['search']['arch'])
         self.assertIn('name="group_funding"', views['search']['arch'])
+
+    def test_the_payments_of_a_sale_show_it(self):
+        Payment = self.env['pos.payment']
+        for card_type, funding in {'CREDIT': 'credit', 'DEBIT': 'debit', 'CREDIT CARD': 'credit', False: False}.items():
+            self.assertEqual(Payment.new({'card_type': card_type}).xpago_card_funding, funding, card_type)
+        order_form = self.env['pos.order'].get_views([(False, 'form')])['views']['form']['arch']
+        self.assertIn('xpago_card_funding', order_form)
+        payments = self.env['pos.payment'].get_views([(False, 'list')])['views']['list']['arch']
+        self.assertIn('xpago_card_funding', payments)
