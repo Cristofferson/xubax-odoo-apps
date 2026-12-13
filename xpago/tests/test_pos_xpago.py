@@ -248,6 +248,8 @@ class TestPosXpago(PosXpagoBase):
         self.assertEqual((ok.deposit_id.tracking_key, ok.deposit_id.status, ok.deposit_id.sales_count), ('CMPG2026110300001', 'paid', 1))
         self.assertEqual(wizard.deposit_ids.mapped('status'), ['paid', 'waiting_minimum'])
         self.assertEqual(lines[500.0].deposit_id.net_amount, 482.66)
+        self.assertEqual(ok.deposit_id.display_name, 'CMPG2026110300001')
+        self.assertEqual(lines[500.0].deposit_id.with_context(lang='en_US').display_name, 'Gathering the $1,000 minimum')
         self.assertEqual(lines[500.0].status, 'xpago_only')
         self.assertEqual(lines[500.0].net_amount, 482.66, 'not deposited yet: estimated from the rate')
         self.assertEqual((ok.card, ok.card_funding), ('VISA 4242', 'debit'))
