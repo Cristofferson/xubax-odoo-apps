@@ -370,6 +370,12 @@ class PosXpagoReconcileDeposit(models.TransientModel):
     net_amount = fields.Monetary(string="Reaches your bank", readonly=True, help="What lands in your bank account.")
     line_ids = fields.One2many('pos.xpago.reconcile.line', 'deposit_id', string="Sales paid", readonly=True)
 
+    @api.depends('tracking_key', 'status')
+    def _compute_display_name(self):
+        labels = dict(self._fields['status']._description_selection(self.env))
+        for row in self:
+            row.display_name = row.tracking_key or labels.get(row.status) or ''
+
 
 def _parse(value):
     if not value:
