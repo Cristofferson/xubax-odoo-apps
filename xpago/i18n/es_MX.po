@@ -1035,6 +1035,7 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__deposit_status
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_search
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__status
 msgid "Deposit"
 msgstr "Depósito"
 
@@ -1067,11 +1068,13 @@ msgstr "Depósito rechazado o devuelto"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__scheduled
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__scheduled
 msgid "Deposit scheduled"
 msgstr "Depósito programado"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__in_review
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__in_review
 msgid "Deposit under review"
 msgstr "Depósito en revisión"
 
@@ -1083,12 +1086,14 @@ msgstr "Depósito: %s"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__paid
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__paid
 msgid "Deposited"
 msgstr "Depositado"
 
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__bank_account_id
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_search
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__bank_account_id
 msgid "Deposited in"
 msgstr "Depositado en"
 
@@ -1101,6 +1106,7 @@ msgstr "Depositado en %s"
 
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__deposit_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__date
 msgid "Deposited on"
 msgstr "Depositado el"
 
@@ -1922,6 +1928,7 @@ msgstr ""
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__in_transit
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__in_transit
 msgid "On its way to the bank"
 msgstr "En camino al banco"
 
@@ -2496,6 +2503,7 @@ msgstr "Reembolsado en XPago, no en Odoo"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__failed
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__failed
 msgid "Refused by the bank (sent again)"
 msgstr "Rechazado por el banco (se vuelve a enviar)"
 
@@ -2528,6 +2536,7 @@ msgstr "Devuelto"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__returned
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__returned
 msgid "Returned by the bank (sent again)"
 msgstr "Devuelto por el banco (se vuelve a enviar)"
 
@@ -2549,6 +2558,7 @@ msgstr "Error en el envío del SMS"
 
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__deposit_tracking_key
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__tracking_key
 msgid "SPEI tracking key"
 msgstr "Clave de rastreo SPEI"
 
@@ -3684,6 +3694,8 @@ msgstr "Demasiados pagos en estos días: elige menos días."
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_charge_view_list
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_list
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_transfer_view_list
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_deposit_view_list
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_deposit_view_form
 msgid "Total"
 msgstr "Total"
 
@@ -3918,9 +3930,9 @@ msgstr ""
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_line__net_amount
 msgid ""
-"What this sale added to the deposit: the sale minus the fee and its VAT."
+"What this sale adds to the deposit: the sale minus the fee and its VAT. Before the deposit, estimated from the rate."
 msgstr ""
-"Lo que esta venta sumó al depósito: la venta menos la comisión y su IVA."
+"Lo que esta venta suma al depósito: la venta menos la comisión y su IVA. Antes del depósito, calculado con la tarifa."
 
 #. module: xpago
 #. odoo-javascript
@@ -5079,3 +5091,76 @@ msgstr "Tarjeta de débito"
 #: model:ir.model.fields,help:xpago.field_pos_payment__xpago_card_funding
 msgid "Whether the card paid with is a credit, debit or prepaid card."
 msgstr "Si la tarjeta con que se pagó es de crédito, de débito o de prepago."
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_pos_xpago_reconcile_deposit
+msgid "XPago reconciliation deposit"
+msgstr "Depósito de la conciliación con XPago"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__waiting_minimum
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__waiting_minimum
+msgid "Gathering the $1,000 minimum"
+msgstr "Juntando el mínimo de $1,000"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__deposit_status__pending
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_deposit__status__pending
+msgid "In the next deposit"
+msgstr "Va en el siguiente depósito"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__sales_count
+msgid "Sales"
+msgstr "Ventas"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__amount
+msgid "The sales add up to"
+msgstr "Suman las ventas"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_deposit__amount
+msgid "What the sales of this transfer add up to, without the fee and its VAT."
+msgstr "Lo que suman las ventas de esta transferencia, sin la comisión ni su IVA."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__fee_amount
+msgid "Early transfer fee"
+msgstr "Comisión por envío anticipado"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_deposit__fee_amount
+msgid "What XPago charged for sending the money before it reached the minimum; 0 when it went out on schedule."
+msgstr "Lo que cobró XPago por enviar el dinero antes de juntar el mínimo; 0 cuando salió en su fecha."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__net_amount
+msgid "Reaches your bank"
+msgstr "Llega a tu banco"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_deposit__net_amount
+msgid "What lands in your bank account."
+msgstr "Lo que cae en tu cuenta de banco."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__line_ids
+msgid "Sales paid"
+msgstr "Ventas que pagó"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__deposit_id
+msgid "Bank transfer"
+msgstr "Transferencia"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_view_form
+msgid "Deposits"
+msgstr "Depósitos"
+
+#. module: xpago
+#: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
+#, python-format
+msgid "XPago deposits %(start)s – %(end)s"
+msgstr "Depósitos XPago %(start)s – %(end)s"
