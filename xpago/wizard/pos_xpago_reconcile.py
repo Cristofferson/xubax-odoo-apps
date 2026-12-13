@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import datetime, time, timedelta
 
 import logging
@@ -10,13 +11,24 @@ from odoo.exceptions import UserError, ValidationError
 _logger = logging.getLogger(__name__)
 
 PAGE_SIZE = 100
-# A sale is deposited the next business day, or later when the day's total is under the minimum transfer.
-DEPOSIT_LOOKAHEAD_DAYS = 15
+# A sale is deposited the next business day, or later when its account's sales do not add up to the minimum transfer:
+# they wait, days or weeks, for the next ones.
+DEPOSIT_MINIMUM = 1000.0
 # A failed or returned transfer is sent again in a new deposit: the best attempt is the one to show.
 DEPOSIT_RANK = {'paid': 5, 'in_transit': 4, 'scheduled': 3, 'in_review': 2, 'returned': 1, 'failed': 0}
 MAX_PAGES = 100  # 10,000 payments: a month of a busy shop.
 STATUSES = ['paid', 'refunded']
 VAT_ON_FEE = 0.16
+DEPOSIT_STATES = [
+    ('waiting_minimum', "Gathering the $1,000 minimum"),
+    ('pending', "In the next deposit"),
+    ('scheduled', "Deposit scheduled"),
+    ('in_transit', "On its way to the bank"),
+    ('paid', "Deposited"),
+    ('failed', "Refused by the bank (sent again)"),
+    ('returned', "Returned by the bank (sent again)"),
+    ('in_review', "Deposit under review"),
+]
 
 
 class PosXpagoReconcile(models.TransientModel):
@@ -33,6 +45,7 @@ class PosXpagoReconcile(models.TransientModel):
     date_from = fields.Date(string="From", required=True, default=lambda self: fields.Date.context_today(self) - timedelta(days=7))
     date_to = fields.Date(string="To", required=True, default=fields.Date.context_today)
     line_ids = fields.One2many('pos.xpago.reconcile.line', 'reconcile_id')
+    deposit_ids = fields.One2many('pos.xpago.reconcile.deposit', 'reconcile_id')
 
     def action_reconcile(self):
         self.ensure_one()
@@ -44,7 +57,11 @@ class PosXpagoReconcile(models.TransientModel):
         except ValidationError as error:
             raise UserError(_("XPago did not answer: %s", error)) from error
         deposits = self._fetch_deposits(start, end)
-        self.line_ids = [fields.Command.clear()] + [fields.Command.create(values) for values in self._lines(payments, start, end, deposits)]
+        lines = self._lines(payments, start, end, deposits)
+        self.line_ids = [fields.Command.clear()]
+        self.deposit_ids = [fields.Command.clear()]
+        self._link_deposits(lines, deposits)
+        self.line_ids = [fields.Command.create(values) for values in lines]
         return {
             'type': 'ir.actions.act_window',
             'name': _("XPago reconciliation %(start)s – %(end)s", start=self.date_from, end=self.date_to),
@@ -53,6 +70,55 @@ class PosXpagoReconcile(models.TransientModel):
             'domain': [('reconcile_id', '=', self.id)],
             'context': {'search_default_problems': 1},
         }
+
+    def action_deposits(self):
+        """The real deposits that paid the sales of these days, one per bank transfer, and what is still waiting."""
+        self.action_reconcile()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("XPago deposits %(start)s – %(end)s", start=self.date_from, end=self.date_to),
+            'res_model': 'pos.xpago.reconcile.deposit',
+            'view_mode': 'tree,form',
+            'domain': [('reconcile_id', '=', self.id)],
+        }
+
+    def _link_deposits(self, lines, deposits):
+        """One row per bank transfer that paid these sales, and one per bank account for the sales still waiting. An
+        account whose waiting sales do not add up to the minimum shows them as gathering it."""
+        Deposit = self.env['pos.xpago.reconcile.deposit']
+        accounts = {account.xpago_id: account for account in self.env['payment.xpago.bank.account'].sudo().with_context(
+            active_test=False).search([('provider_id', '=', self.provider_id.id)])}
+        used = {values.get('_deposit_key') for values in lines}
+        rows = {}
+        for deposit, _line in (deposits or {}).values():
+            key = deposit.get('id')
+            if key in used and key not in rows:
+                account = accounts.get(deposit.get('deposit_account_id'))
+                rows[key] = Deposit.create({
+                    'reconcile_id': self.id,
+                    'date': _parse(deposit.get('paid_at')) or _parse(deposit.get('created_at')),
+                    'status': deposit.get('status') or 'in_review',
+                    'bank_account_id': account.id if account else False,
+                    'tracking_key': deposit.get('tracking_key') or False,
+                    'sales_count': deposit.get('sales_count') or 0,
+                    'amount': float(deposit.get('amount') or 0),
+                    'fee_amount': float(deposit.get('fee_amount') or 0),
+                    'net_amount': float(deposit.get('net_amount') or 0),
+                })
+        waiting = defaultdict(list)
+        for values in lines:
+            key = values.pop('_deposit_key', None)
+            if key in rows:
+                values['deposit_id'] = rows[key].id
+            elif values.get('deposit_status') == 'pending':
+                waiting[values.get('bank_account_id') or False].append(values)
+        for account_id, group in waiting.items():
+            total = round(sum(values.get('net_amount') or 0 for values in group), 2)
+            status = 'pending' if self.currency_id.compare_amounts(total, DEPOSIT_MINIMUM) >= 0 else 'waiting_minimum'
+            row = Deposit.create({'reconcile_id': self.id, 'status': status, 'bank_account_id': account_id,
+                                  'sales_count': len(group), 'amount': total, 'net_amount': total})
+            for values in group:
+                values.update(deposit_status=status, deposit_id=row.id)
 
     def _utc_bounds(self):
         tz = pytz.timezone(self.env.user.tz or 'America/Mexico_City')
@@ -85,7 +151,8 @@ class PosXpagoReconcile(models.TransientModel):
         params = {
             'limit': PAGE_SIZE,
             'created_from': start.strftime('%Y-%m-%dT%H:%M:%S.000Z'),
-            'created_to': (end + timedelta(days=DEPOSIT_LOOKAHEAD_DAYS)).strftime('%Y-%m-%dT%H:%M:%S.999Z'),
+            # Up to today: sales that waited for the minimum are paid by a later deposit, however late.
+            'created_to': fields.Datetime.now().strftime('%Y-%m-%dT%H:%M:%S.999Z'),
         }
         by_payment = {}
         try:
@@ -103,6 +170,8 @@ class PosXpagoReconcile(models.TransientModel):
                     for line in answer.get('data') or []:
                         if not line.get('payment_id'):
                             continue
+                        if (line.get('type') or 'payment') == 'payment':
+                            deposit['sales_count'] = deposit.get('sales_count', 0) + 1
                         known = by_payment.get(line['payment_id'])
                         if not known or DEPOSIT_RANK.get(deposit.get('status'), 0) > DEPOSIT_RANK.get(known[0].get('status'), 0):
                             by_payment[line['payment_id']] = (deposit, line)
@@ -120,9 +189,12 @@ class PosXpagoReconcile(models.TransientModel):
         provider = self.provider_id
         Charge = self.env['pos.xpago.charge'].sudo()
         Tx = self.env['payment.transaction'].sudo()
-        charges = Charge.search([('provider_id', '=', provider.id),
-                                 ('xpago_id', 'in', [p['terminal_charge_id'] for p in payments if p.get('terminal_charge_id')])])
-        charges_by_id = {charge.xpago_id: charge for charge in charges}
+        # A payment taken straight on the terminal and then tied to a sale is found by its own id.
+        charges = Charge.search([('provider_id', '=', provider.id), '|',
+                                 ('xpago_id', 'in', [p['terminal_charge_id'] for p in payments if p.get('terminal_charge_id')]),
+                                 ('payment_id', 'in', [p['id'] for p in payments if p.get('id')])])
+        charges_by_id = {charge.xpago_id: charge for charge in charges if charge.xpago_id}
+        charges_by_payment = {charge.payment_id: charge for charge in charges if charge.payment_id}
         refs = [p.get('checkout_id') for p in payments if p.get('checkout_id')] + [p['id'] for p in payments if p.get('id')]
         txs = Tx.search([('provider_id', '=', provider.id), ('provider_reference', 'in', refs)])
         txs_by_ref = {tx.provider_reference: tx for tx in txs}
@@ -130,12 +202,15 @@ class PosXpagoReconcile(models.TransientModel):
             active_test=False).search([('provider_id', '=', provider.id)])}
         lines, seen_charges, seen_txs = [], Charge, Tx
         for payment in payments:
-            charge = charges_by_id.get(payment.get('terminal_charge_id')) or Charge
+            charge = charges_by_id.get(payment.get('terminal_charge_id')) or charges_by_payment.get(payment.get('id')) or Charge
             tx = Tx if charge else (txs_by_ref.get(payment.get('id')) or txs_by_ref.get(payment.get('checkout_id')) or Tx)
             seen_charges |= charge
             seen_txs |= tx
             values = self._line_from_payment(payment, charge, tx, accounts)
             values.update(self._deposit_values(payment, (deposits or {}).get(payment.get('id'))))
+            if 'net_amount' not in values and payment.get('status') == 'paid':
+                # Not deposited yet: what it will add, estimated from the rate (a promotion can make it more).
+                values['net_amount'] = round(values['charged_amount'] - values['fee_amount'] - values['fee_vat'], 2)
             lines.append(values)
         for charge in Charge.search([('provider_id', '=', provider.id), ('state', '=', 'confirmed'),
                                      ('create_date', '>=', start), ('create_date', '<=', end)]) - seen_charges:
@@ -199,6 +274,7 @@ class PosXpagoReconcile(models.TransientModel):
         deposit, line = found
         values = {
             'deposit_status': deposit.get('status') or 'in_review',
+            '_deposit_key': deposit.get('id'),
             'deposit_date': _parse(deposit.get('paid_at')),
             'deposit_tracking_key': deposit.get('tracking_key') or False,
             'net_amount': float(line.get('net') or 0),
@@ -257,20 +333,13 @@ class PosXpagoReconcileLine(models.TransientModel):
     card_funding = fields.Selection(
         [('credit', "Credit"), ('debit', "Debit"), ('prepaid', "Prepaid")], string="Credit or debit", readonly=True)
     bank_account_id = fields.Many2one('payment.xpago.bank.account', string="Deposited in", readonly=True)
-    deposit_status = fields.Selection([
-        ('pending', "Not deposited yet"),
-        ('scheduled', "Deposit scheduled"),
-        ('in_transit', "On its way to the bank"),
-        ('paid', "Deposited"),
-        ('failed', "Refused by the bank (sent again)"),
-        ('returned', "Returned by the bank (sent again)"),
-        ('in_review', "Deposit under review"),
-    ], string="Deposit", readonly=True)
+    deposit_status = fields.Selection(DEPOSIT_STATES, string="Deposit", readonly=True)
+    deposit_id = fields.Many2one('pos.xpago.reconcile.deposit', string="Bank transfer", readonly=True, ondelete='set null')
     deposit_date = fields.Datetime(string="Deposited on", readonly=True)
     deposit_tracking_key = fields.Char(string="SPEI tracking key", readonly=True,
                                        help="The clave de rastreo on the bank statement; Banxico's CEP is looked up with it.")
     net_amount = fields.Monetary(string="You receive", readonly=True,
-                                 help="What this sale added to the deposit: the sale minus the fee and its VAT.")
+                                 help="What this sale adds to the deposit: the sale minus the fee and its VAT. Before the deposit, estimated from the rate.")
     charge_id = fields.Many2one('pos.xpago.charge', string="Terminal charge", readonly=True)
     transaction_id = fields.Many2one('payment.transaction', string="Online payment", readonly=True)
     pos_order_id = fields.Many2one('pos.order', string="Order", readonly=True)
@@ -280,6 +349,27 @@ def _funding(value):
     """credit, debit or prepaid, as XPago tells the card (CREDIT, DEBIT, PREPAID…); False when it does not say."""
     kind = (value or '').upper()
     return 'prepaid' if 'PREPAID' in kind else 'debit' if 'DEBIT' in kind else 'credit' if 'CREDIT' in kind else False
+
+
+class PosXpagoReconcileDeposit(models.TransientModel):
+    """One bank transfer XPago sent (or the sales of one account still waiting for theirs)."""
+    _name = 'pos.xpago.reconcile.deposit'
+    _description = "XPago reconciliation deposit"
+    _order = 'date desc, id desc'
+
+    reconcile_id = fields.Many2one('pos.xpago.reconcile', required=True, ondelete='cascade', index=True)
+    currency_id = fields.Many2one(related='reconcile_id.currency_id')
+    date = fields.Datetime(string="Deposited on", readonly=True)
+    status = fields.Selection(DEPOSIT_STATES, string="Deposit", readonly=True)
+    bank_account_id = fields.Many2one('payment.xpago.bank.account', string="Deposited in", readonly=True)
+    tracking_key = fields.Char(string="SPEI tracking key", readonly=True)
+    sales_count = fields.Integer(string="Sales", readonly=True)
+    amount = fields.Monetary(string="The sales add up to", readonly=True,
+                             help="What the sales of this transfer add up to, without the fee and its VAT.")
+    fee_amount = fields.Monetary(string="Early transfer fee", readonly=True,
+                                 help="What XPago charged for sending the money before it reached the minimum; 0 when it went out on schedule.")
+    net_amount = fields.Monetary(string="Reaches your bank", readonly=True, help="What lands in your bank account.")
+    line_ids = fields.One2many('pos.xpago.reconcile.line', 'deposit_id', string="Sales paid", readonly=True)
 
 
 def _parse(value):

@@ -16,6 +16,7 @@
                 </group>
                 <footer>
                     <button name="action_reconcile" type="object" string="Reconcile" class="btn-primary"/>
+                    <button name="action_deposits" type="object" string="Deposits" class="btn-secondary"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
@@ -47,6 +48,7 @@
                 <field name="deposit_status" widget="badge" optional="show"
                        decoration-success="deposit_status == 'paid'"
                        decoration-info="deposit_status in ('pending', 'scheduled', 'in_transit')"
+                       decoration-warning="deposit_status == 'waiting_minimum'"
                        decoration-danger="deposit_status in ('failed', 'returned', 'in_review')"/>
                 <field name="deposit_date" optional="show"/>
                 <field name="deposit_tracking_key" optional="hide"/>
@@ -80,7 +82,7 @@
                 <field name="reference"/>
                 <field name="operation_code"/>
                 <field name="deposit_tracking_key"/>
-                <filter name="not_deposited" string="Not deposited yet" domain="[('deposit_status', 'in', ('pending', 'scheduled', 'in_transit'))]"/>
+                <filter name="not_deposited" string="Not deposited yet" domain="[('deposit_status', 'in', ('waiting_minimum', 'pending', 'scheduled', 'in_transit'))]"/>
                 <filter name="deposit_problems" string="Deposit refused or returned" domain="[('deposit_status', 'in', ('failed', 'returned', 'in_review'))]"/>
                 <filter name="problems" string="To review" domain="[('status', '!=', 'ok')]"/>
                 <separator/>
@@ -95,6 +97,66 @@
                     <filter name="group_funding" string="Credit or debit" context="{'group_by': 'card_funding'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <record id="pos_xpago_reconcile_deposit_view_list" model="ir.ui.view">
+        <field name="name">pos.xpago.reconcile.deposit.list</field>
+        <field name="model">pos.xpago.reconcile.deposit</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="date"/>
+                <field name="bank_account_id"/>
+                <field name="tracking_key"/>
+                <field name="status" widget="badge" decoration-success="status == 'paid'" decoration-info="status in ('pending', 'scheduled', 'in_transit')"
+                       decoration-warning="status == 'waiting_minimum'" decoration-danger="status in ('failed', 'returned', 'in_review')"/>
+                <field name="sales_count" sum="Total"/>
+                <field name="amount" sum="Total"/>
+                <field name="fee_amount" sum="Total" optional="show"/>
+                <field name="net_amount" sum="Total"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="pos_xpago_reconcile_deposit_view_form" model="ir.ui.view">
+        <field name="name">pos.xpago.reconcile.deposit.form</field>
+        <field name="model">pos.xpago.reconcile.deposit</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="status" widget="badge" decoration-success="status == 'paid'" decoration-info="status in ('pending', 'scheduled', 'in_transit')"
+                       decoration-warning="status == 'waiting_minimum'" decoration-danger="status in ('failed', 'returned', 'in_review')"/>
+                            <field name="date"/>
+                            <field name="bank_account_id"/>
+                            <field name="tracking_key"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="sales_count"/>
+                            <field name="amount"/>
+                            <field name="fee_amount"/>
+                            <field name="net_amount"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <tree>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="date"/>
+                            <field name="reference"/>
+                            <field name="operation_code"/>
+                            <field name="card"/>
+                            <field name="card_funding"/>
+                            <field name="xpago_amount" sum="Total"/>
+                            <field name="fee_amount" sum="Total"/>
+                            <field name="fee_vat" sum="Total"/>
+                            <field name="net_amount" sum="Total"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
         </field>
     </record>
 
