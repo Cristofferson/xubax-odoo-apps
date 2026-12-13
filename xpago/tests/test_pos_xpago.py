@@ -243,8 +243,13 @@ class TestPosXpago(PosXpagoBase):
         self.assertEqual((ok.deposit_status, ok.deposit_tracking_key, ok.net_amount, ok.fee_amount, ok.fee_vat),
                          ('paid', 'CMPG2026110300001', 145.98, 3.9, 0.62))
         self.assertTrue(ok.deposit_date)
-        self.assertEqual(lines[500.0].deposit_status, 'pending', 'paid and in no deposit yet')
+        self.assertEqual(lines[500.0].deposit_status, 'waiting_minimum', 'paid, in no deposit yet and under the minimum')
+        # The transfer that paid it, with every sale it paid; the waiting sales of the account apart.
+        self.assertEqual((ok.deposit_id.tracking_key, ok.deposit_id.status, ok.deposit_id.sales_count), ('CMPG2026110300001', 'paid', 1))
+        self.assertEqual(wizard.deposit_ids.mapped('status'), ['paid', 'waiting_minimum'])
+        self.assertEqual(lines[500.0].deposit_id.net_amount, 482.66)
         self.assertEqual(lines[500.0].status, 'xpago_only')
+        self.assertEqual(lines[500.0].net_amount, 482.66, 'not deposited yet: estimated from the rate')
         self.assertEqual((ok.card, ok.card_funding), ('VISA 4242', 'debit'))
         self.assertFalse(lines[500.0].card_funding, 'XPago did not say the kind of card')
 
@@ -264,7 +269,45 @@ class TestPosXpago(PosXpagoBase):
         with patch(SEND, side_effect=answer):
             wizard.action_reconcile()
         line = wizard.line_ids
-        self.assertEqual((line.fee_amount, line.fee_vat, line.deposit_status), (4.5, 0.72, 'pending'))
+        self.assertEqual((line.fee_amount, line.fee_vat, line.deposit_status), (4.5, 0.72, 'waiting_minimum'))
+        self.assertEqual(line.net_amount, 145.28)
+
+    def test_waiting_sales_over_the_minimum_go_in_the_next_deposit(self):
+        payments = {'data': [
+            {'id': 'pay-%d' % n, 'amount': 600.0, 'charged_amount': 600.0, 'fee_percent': 2.99, 'status': 'paid',
+             'created_at': '2026-11-02T18:00:00.000Z'} for n in (1, 2)], 'next_cursor': None}
+
+        def answer(method, endpoint, **kwargs):
+            if endpoint == '/v1/payments':
+                return payments
+            return {'data': [], 'next_cursor': None}
+
+        wizard = self.env['pos.xpago.reconcile'].create({'provider_id': self.provider.id})
+        with patch(SEND, side_effect=answer):
+            action = wizard.action_deposits()
+        self.assertEqual(action['res_model'], 'pos.xpago.reconcile.deposit')
+        self.assertEqual(set(wizard.line_ids.mapped('deposit_status')), {'pending'}, '2 × 579.19 is over the minimum')
+        self.assertEqual((wizard.deposit_ids.status, wizard.deposit_ids.sales_count, wizard.deposit_ids.net_amount),
+                         ('pending', 2, 1158.38))
+
+    def test_reconciliation_matches_a_payment_taken_on_the_terminal(self):
+        """The customer paid straight on the terminal and the cashier tied that payment to the sale: it matches."""
+        charge = self.paid_charge()
+        charge.sudo().write({'payment_id': 'pay-7'})
+        payments = {'data': [{'id': 'pay-7', 'amount': charge.amount, 'charged_amount': charge.amount, 'fee_percent': 2.99,
+                              'status': 'paid', 'created_at': '2026-11-02T18:00:00.000Z', 'operation_code': '777'}],
+                    'next_cursor': None}
+
+        def answer(method, endpoint, **kwargs):
+            if endpoint == '/v1/payments':
+                return payments
+            raise ValidationError('not_found')
+
+        wizard = self.env['pos.xpago.reconcile'].create({'provider_id': self.provider.id})
+        with patch(SEND, side_effect=answer):
+            wizard.action_reconcile()
+        self.assertEqual(wizard.line_ids.mapped('status'), ['ok'])
+        self.assertEqual((wizard.line_ids.charge_id, wizard.line_ids.source), (charge, 'pos'))
 
     def test_card_voucher_in_the_receipt_by_default(self):
         config = self.env['pos.config'].create({'name': 'Caja voucher'})
