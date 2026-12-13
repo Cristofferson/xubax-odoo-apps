@@ -208,7 +208,7 @@ class TestPosXpago(PosXpagoBase):
         payments = {'data': [
             {'id': 'pay-1', 'terminal_charge_id': 'pi-1', 'amount': 150.5, 'charged_amount': 150.5, 'fee_percent': 2.99,
              'status': 'paid', 'created_at': '2026-11-02T18:00:00.000Z', 'operation_code': '123456',
-             'card': {'brand': 'VISA', 'last4': '4242'}},
+             'card': {'brand': 'VISA', 'last4': '4242', 'funding': 'DEBIT'}},
             {'id': 'pay-9', 'amount': 500.0, 'fee_percent': 2.99, 'status': 'paid', 'created_at': '2026-11-02T19:00:00.000Z'},
         ], 'next_cursor': None}
         deposits = {'data': [
@@ -245,6 +245,8 @@ class TestPosXpago(PosXpagoBase):
         self.assertTrue(ok.deposit_date)
         self.assertEqual(lines[500.0].deposit_status, 'pending', 'paid and in no deposit yet')
         self.assertEqual(lines[500.0].status, 'xpago_only')
+        self.assertEqual((ok.card, ok.card_funding), ('VISA 4242', 'debit'))
+        self.assertFalse(lines[500.0].card_funding, 'XPago did not say the kind of card')
 
     def test_reconciliation_runs_without_deposits(self):
         """An XPago that does not know deposits yet: the reconciliation still runs, with the fee from the rate."""
