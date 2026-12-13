@@ -34,6 +34,7 @@
                 <field name="reference"/>
                 <field name="operation_code"/>
                 <field name="card" optional="show"/>
+                <field name="card_funding" optional="show"/>
                 <field name="bank_account_id" optional="show"/>
                 <field name="terms" optional="hide"/>
                 <field name="xpago_amount" sum="Total"/>
@@ -82,11 +83,16 @@
                 <filter name="not_deposited" string="Not deposited yet" domain="[('deposit_status', 'in', ('pending', 'scheduled', 'in_transit'))]"/>
                 <filter name="deposit_problems" string="Deposit refused or returned" domain="[('deposit_status', 'in', ('failed', 'returned', 'in_review'))]"/>
                 <filter name="problems" string="To review" domain="[('status', '!=', 'ok')]"/>
+                <separator/>
+                <filter name="credit" string="Credit card" domain="[('card_funding', '=', 'credit')]"/>
+                <filter name="debit" string="Debit card" domain="[('card_funding', '=', 'debit')]"/>
+                <filter name="prepaid" string="Prepaid" domain="[('card_funding', '=', 'prepaid')]"/>
                 <group>
                     <filter name="group_status" string="Result" context="{'group_by': 'status'}"/>
                     <filter name="group_account" string="Deposited in" context="{'group_by': 'bank_account_id'}"/>
                     <filter name="group_deposit" string="Deposit" context="{'group_by': 'deposit_tracking_key'}"/>
                     <filter name="group_source" string="Source" context="{'group_by': 'source'}"/>
+                    <filter name="group_funding" string="Credit or debit" context="{'group_by': 'card_funding'}"/>
                 </group>
             </search>
         </field>
