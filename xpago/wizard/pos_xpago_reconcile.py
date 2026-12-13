@@ -183,6 +183,7 @@ class PosXpagoReconcile(models.TransientModel):
             'fee_vat': round(fee_amount * VAT_ON_FEE, 2),
             'terms': payment.get('installments') or 1,
             'bank_account_id': accounts.get(payment.get('deposit_account_id')).id if accounts.get(payment.get('deposit_account_id')) else False,
+            'card_funding': _funding(card.get('funding')),
             'card': ' '.join(part for part in [card.get('brand'), card.get('last4')] if part),
             'charge_id': charge.id or False,
             'transaction_id': tx.id or False,
@@ -252,6 +253,8 @@ class PosXpagoReconcileLine(models.TransientModel):
     fee_vat = fields.Monetary(string="VAT on fee", readonly=True)
     terms = fields.Integer(string="Months", readonly=True)
     card = fields.Char(readonly=True)
+    card_funding = fields.Selection(
+        [('credit', "Credit"), ('debit', "Debit"), ('prepaid', "Prepaid")], string="Credit or debit", readonly=True)
     bank_account_id = fields.Many2one('payment.xpago.bank.account', string="Deposited in", readonly=True)
     deposit_status = fields.Selection([
         ('pending', "Not deposited yet"),
@@ -270,6 +273,12 @@ class PosXpagoReconcileLine(models.TransientModel):
     charge_id = fields.Many2one('pos.xpago.charge', string="Terminal charge", readonly=True)
     transaction_id = fields.Many2one('payment.transaction', string="Online payment", readonly=True)
     pos_order_id = fields.Many2one('pos.order', string="Order", readonly=True)
+
+
+def _funding(value):
+    """credit, debit or prepaid, as XPago tells the card (CREDIT, DEBIT, PREPAID…); False when it does not say."""
+    kind = (value or '').upper()
+    return 'prepaid' if 'PREPAID' in kind else 'debit' if 'DEBIT' in kind else 'credit' if 'CREDIT' in kind else False
 
 
 def _parse(value):
