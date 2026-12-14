@@ -1,5 +1,7 @@
-from odoo import _, api, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+
+from odoo.addons.xpago.models.pos_xpago_transfer import TRANSFER_MINUTES_MAX, TRANSFER_MINUTES_MIN
 
 
 class PosPaymentMethod(models.Model):
@@ -8,6 +10,21 @@ class PosPaymentMethod(models.Model):
 
     def _get_payment_terminal_selection(self):
         return super()._get_payment_terminal_selection() + [('xpago_spei', "XPago transfer (one-time CLABE)")]
+
+    # The processor gives the CLABE the whole time the sale may be paid (before 10-dic-2026 each CLABE lasted 60
+    # minutes inside it and a new one could be asked for), so this is how long the customer's CLABE works.
+    xpago_transfer_minutes = fields.Integer(
+        string="Minutes to pay by transfer", default=60,
+        help="How long the customer has to pay the sale by transfer. After that the CLABE stops taking money and the "
+             "cashier sends the transfer again. From 10 to 2880 (two days).",
+    )
+
+    @api.constrains('use_payment_terminal', 'xpago_transfer_minutes')
+    def _check_xpago_transfer_minutes(self):
+        for method in self.filtered(lambda m: m.use_payment_terminal == 'xpago_spei'):
+            if not TRANSFER_MINUTES_MIN <= method.xpago_transfer_minutes <= TRANSFER_MINUTES_MAX:
+                raise UserError(_("The minutes to pay by transfer go from %(min)s to %(max)s.",
+                                  min=TRANSFER_MINUTES_MIN, max=TRANSFER_MINUTES_MAX))
 
     @api.constrains('use_payment_terminal', 'xpago_provider_id')
     def _check_xpago_transfer(self):
