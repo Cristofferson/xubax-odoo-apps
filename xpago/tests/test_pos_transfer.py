@@ -69,6 +69,46 @@ class TestPosXpagoTransfer(TestPoSCommon):
         self.assertTrue(view['expires_at'])
         self.assertEqual(self.transfer(view).xpago_id, 'chk-1')
 
+    def test_the_customer_has_the_minutes_of_the_payment_method(self):
+        """The processor gives the CLABE the whole time the sale may be paid: it is the method's minutes, 60 by default."""
+        self.assertEqual(self.method.xpago_transfer_minutes, 60)
+        _view, send = self.create_transfer()
+        self.assertEqual(send.call_args_list[0].kwargs['json']['expires_in_minutes'], 60)
+        self.method.xpago_transfer_minutes = 90
+        created = {'id': 'chk-2', 'checkout_url': 'https://pay.example.com/otp/chk-2', 'bank_transfer': clabe()}
+        with patch(SEND, return_value=created) as send:
+            self.method.xpago_transfer_create({'amount': 500.0, 'order_uuid': 'fedcba98-7654', 'customer': ANA})
+        self.assertEqual(send.call_args_list[0].kwargs['json']['expires_in_minutes'], 90)
+
+    def test_the_minutes_stay_within_what_xpago_accepts(self):
+        for minutes in (5, 3000):
+            with self.assertRaises(UserError):
+                self.method.xpago_transfer_minutes = minutes
+                self.method.flush_recordset()
+        self.method.xpago_transfer_minutes = 2880
+
+    def test_no_new_clabe_once_the_time_to_pay_is_over(self):
+        view, _send = self.create_transfer()
+        transfer = self.transfer(view)
+        transfer.state = 'expired'
+        self.env.cr.execute("UPDATE pos_xpago_transfer SET create_date = now() at time zone 'UTC' - interval '61 minutes' "
+                            "WHERE id = %s", [transfer.id])
+        transfer.invalidate_recordset(['create_date'])
+        with patch(SEND) as send, self.assertRaises(UserError):
+            transfer._xpago_renew()
+        send.assert_not_called()
+
+    def test_cron_gives_up_an_hour_after_the_time_to_pay(self):
+        view, _send = self.create_transfer()
+        transfer = self.transfer(view)
+        self.env.cr.execute("UPDATE pos_xpago_transfer SET create_date = now() at time zone 'UTC' - interval '121 minutes' "
+                            "WHERE id = %s", [transfer.id])
+        transfer.invalidate_recordset(['create_date'])
+        with patch(SEND) as send:
+            self.env['pos.xpago.transfer']._xpago_cron_refresh()
+        send.assert_not_called()
+        self.assertEqual(transfer.state, 'cancelled')
+
     def test_who_pays_is_required(self):
         with self.assertRaises(UserError):
             self.create_transfer(customer={'name': 'Ana', 'email': '', 'phone': ''})

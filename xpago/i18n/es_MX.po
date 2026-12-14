@@ -3592,13 +3592,13 @@ msgstr "La cajera ve a qué cuenta va el dinero"
 #: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
 msgid ""
 "The cashier shows the customer a CLABE made for this sale alone. The customer transfers from any\n"
-"                    bank (SPEI) and the sale is paid by itself when the money arrives. The CLABE lasts 60 minutes; if\n"
-"                    it expires, the register makes a new one for the same sale."
+"                    bank (SPEI) and the sale is paid by itself when the money arrives. The CLABE works for the minutes\n"
+"                    set above; after that the cashier sends the transfer again."
 msgstr ""
 "La cajera le muestra al cliente una CLABE hecha solo para esta venta. El "
 "cliente transfiere desde cualquier banco (SPEI) y la venta se paga sola "
-"cuando llega el dinero. La CLABE dura 60 minutos; si vence, la caja hace "
-"otra para la misma venta."
+"cuando llega el dinero. La CLABE sirve los minutos de arriba; después, la "
+"cajera vuelve a mandar la transferencia."
 
 #. module: xpago
 #: model:ir.model.fields,help:xpago.field_pos_xpago_terminal_charges__allow_manual
@@ -5757,3 +5757,33 @@ msgstr "Depósitos"
 #: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
 msgid "XPago deposits %(start)s – %(end)s"
 msgstr "Depósitos XPago %(start)s – %(end)s"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_payment_method__xpago_transfer_minutes
+msgid "Minutes to pay by transfer"
+msgstr "Minutos para pagar por transferencia"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_payment_method__xpago_transfer_minutes
+msgid ""
+"How long the customer has to pay the sale by transfer. After that the CLABE "
+"stops taking money and the cashier sends the transfer again. From 10 to 2880 "
+"(two days)."
+msgstr ""
+"Cuánto tiempo tiene el cliente para pagar la venta por transferencia. "
+"Después, la CLABE ya no recibe dinero y la cajera vuelve a mandar la "
+"transferencia. De 10 a 2880 (dos días)."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method_transfer.py:0
+msgid "The minutes to pay by transfer go from %(min)s to %(max)s."
+msgstr "Los minutos para pagar por transferencia van de %(min)s a %(max)s."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_xpago_transfer.py:0
+msgid "The time to pay this sale by transfer is over. Cancel it and send the transfer again."
+msgstr ""
+"Ya terminó el tiempo para pagar esta venta por transferencia. Cancélala y "
+"vuelve a mandar la transferencia."
