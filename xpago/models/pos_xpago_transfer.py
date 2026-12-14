@@ -13,9 +13,11 @@ _logger = get_payment_logger(__name__)
 # A CLABE that expired can be renewed (the sale stays the same); the others end the transfer.
 FINAL_STATES = ('paid', 'cancelled', 'returned')
 STATES = {'awaiting': 'awaiting', 'paid': 'paid', 'expired': 'expired', 'canceled': 'cancelled', 'returned': 'returned'}
-# How long the customer has to pay the sale by transfer (each CLABE lives 60 minutes inside it; an expired one is
-# replaced by a new one while the sale is still open).
-CHECKOUT_TTL_MINUTES = 24 * 60
+# How long the customer has to pay the sale by transfer: «Minutes to pay by transfer» of its payment method, within
+# what the processor accepts.
+TRANSFER_MINUTES_MIN = 10
+TRANSFER_MINUTES_MAX = 2880
+TRANSFER_MINUTES_DEFAULT = 60
 
 
 class PosXpagoTransfer(models.Model):
@@ -143,7 +145,7 @@ class PosXpagoTransfer(models.Model):
             'description': f"{company.name} – {config.name or _('Point of sale')}"[:255],
             'home_url': base_url,
             'return_url': base_url + '/payment/xpago/return',
-            'expires_in_minutes': CHECKOUT_TTL_MINUTES,
+            'expires_in_minutes': transfer._xpago_minutes(),
             'customer': customer,
             'methods': ['bank_transfer'],
             # Not 'create': the processor then makes a SECOND CLABE ~11 s later on its own and reports only that one, so a
@@ -175,11 +177,25 @@ class PosXpagoTransfer(models.Model):
         except ValidationError as error:
             raise UserError(_("XPago did not make the CLABE.\n%s", error)) from error
 
+    def _xpago_minutes(self):
+        """How long the customer has to pay this sale by transfer."""
+        self.ensure_one()
+        minutes = self.payment_method_id.xpago_transfer_minutes or TRANSFER_MINUTES_DEFAULT
+        return min(max(minutes, TRANSFER_MINUTES_MIN), TRANSFER_MINUTES_MAX)
+
+    def _xpago_time_is_up(self, now=None):
+        """The time to pay the sale is over: no new CLABE can be made for it."""
+        self.ensure_one()
+        now = now or fields.Datetime.now()
+        return bool(self.create_date) and self.create_date + timedelta(minutes=self._xpago_minutes()) <= now
+
     def _xpago_renew(self):
         """A new CLABE for a sale whose CLABE expired before the money arrived."""
         self.ensure_one()
         if self.state != 'expired':
             raise UserError(_("Only an expired CLABE is replaced."))
+        if self._xpago_time_is_up():
+            raise UserError(_("The time to pay this sale by transfer is over. Cancel it and send the transfer again."))
         if self._xpago_apply(self._xpago_request_clabe()):
             self._xpago_on_state_changed()
 
@@ -337,7 +353,10 @@ class PosXpagoTransfer(models.Model):
     def _xpago_cron_refresh(self):
         """Read back the transfers left open (a closed screen, a lost connection): a transfer can arrive late."""
         self = self.sudo()
-        recent = fields.Datetime.now() - timedelta(minutes=CHECKOUT_TTL_MINUTES + 60)
-        self.search([('state', 'in', ('awaiting', 'expired')), ('create_date', '>', recent)])._xpago_refresh()
-        self.search([('state', 'in', ('awaiting', 'expired')), ('create_date', '<=', recent)]).write(
-            {'state': 'cancelled', 'clabe': False})
+        # Read back for an hour after the time to pay is over (a transfer sent at the last minute), then give up.
+        now = fields.Datetime.now()
+        open_transfers = self.search([('state', 'in', ('awaiting', 'expired'))])
+        over = open_transfers.filtered(
+            lambda t: not t.create_date or t.create_date + timedelta(minutes=t._xpago_minutes() + 60) <= now)
+        (open_transfers - over)._xpago_refresh()
+        over.write({'state': 'cancelled', 'clabe': False})

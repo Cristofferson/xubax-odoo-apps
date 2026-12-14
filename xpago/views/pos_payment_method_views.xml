@@ -15,14 +15,15 @@
                 <field name="xpago_open_terminal_app" invisible="payment_provider != 'xpago'"/>
                 <field name="xpago_wake_terminal" invisible="payment_provider != 'xpago'"/>
                 <field name="xpago_card_timeout" invisible="payment_provider != 'xpago'"/>
+                <field name="xpago_transfer_minutes" invisible="payment_provider != 'xpago_spei'"/>
                 <button name="action_xpago_terminal_charges" type="object" class="btn btn-link ps-0" colspan="2"
                         icon="fa-sliders" string="What the terminal may charge"
                         invisible="payment_provider != 'xpago' or not id"
                         help="Turn off amounts typed on the terminal, so every card payment comes from a sale of Odoo."/>
                 <div colspan="2" class="text-muted" invisible="payment_provider != 'xpago_spei'">
                     The cashier shows the customer a CLABE made for this sale alone. The customer transfers from any
-                    bank (SPEI) and the sale is paid by itself when the money arrives. The CLABE lasts 60 minutes; if
-                    it expires, the register makes a new one for the same sale.
+                    bank (SPEI) and the sale is paid by itself when the money arrives. The CLABE works for the minutes
+                    set above; after that the cashier sends the transfer again.
                 </div>
             </xpath>
         </field>
