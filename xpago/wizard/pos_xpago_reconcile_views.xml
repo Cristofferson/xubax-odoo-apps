@@ -27,8 +27,9 @@
         <field name="name">pos.xpago.reconcile.line.list</field>
         <field name="model">pos.xpago.reconcile.line</field>
         <field name="arch" type="xml">
-            <tree create="false" edit="false" decoration-danger="status in ('not_paid_in_odoo', 'refunded_in_xpago', 'amount_differs')"
-                  decoration-warning="status in ('xpago_only', 'odoo_only')">
+            <tree create="false" edit="false" decoration-muted="review_id"
+                  decoration-danger="not review_id and status in ('not_paid_in_odoo', 'refunded_in_xpago', 'amount_differs')"
+                  decoration-warning="not review_id and status in ('xpago_only', 'odoo_only')">
                 <field name="currency_id" column_invisible="True"/>
                 <field name="date"/>
                 <field name="source"/>
@@ -55,6 +56,8 @@
                 <field name="status" widget="badge" decoration-success="status == 'ok'"
                        decoration-danger="status in ('not_paid_in_odoo', 'refunded_in_xpago', 'amount_differs')"
                        decoration-warning="status in ('xpago_only', 'odoo_only')"/>
+                <field name="review_id" column_invisible="True"/>
+                <field name="review_note" string="Reviewed" optional="show"/>
             </tree>
         </field>
     </record>
@@ -64,7 +67,30 @@
         <field name="model">pos.xpago.reconcile.line</field>
         <field name="arch" type="xml">
             <form string="XPago reconciliation line" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_mark_reviewed" type="object" string="Mark as reviewed" class="btn-primary"
+                            invisible="status == 'ok' or review_id"/>
+                    <button name="action_unmark_reviewed" type="object" string="Remove the reviewed mark"
+                            invisible="not review_id" confirm="It goes back to the rows to review. Remove the mark?"/>
+                </header>
                 <sheet>
+                    <field name="review_id" invisible="1"/>
+                    <div class="alert alert-success" role="status" invisible="not review_id">
+                        <div class="d-flex flex-wrap align-items-baseline gap-3">
+                            <strong>Reviewed</strong>
+                            <field name="review_user_id" options="{'no_open': True}" readonly="1"/>
+                            <field name="review_date" readonly="1"/>
+                        </div>
+                        <field name="review_note" class="d-block mt-1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="status == 'ok' or review_id">
+                        <p class="mb-1" invisible="status != 'odoo_only'">Odoo has this sale paid by card, but XPago has no such payment, or it was cancelled. Check whether the customer really paid: if not, charge them again or cancel the sale in Odoo.</p>
+                        <p class="mb-1" invisible="status != 'xpago_only'">The card was charged in XPago but there is no sale in Odoo. Register the sale or give the payment back.</p>
+                        <p class="mb-1" invisible="status != 'not_paid_in_odoo'">The payment went through in XPago but the sale in Odoo is not paid. Finish the sale in Odoo or tie the payment to it.</p>
+                        <p class="mb-1" invisible="status != 'amount_differs'">XPago charged a different amount from the sale in Odoo. Correct the sale or give back the difference.</p>
+                        <p class="mb-1" invisible="status != 'refunded_in_xpago'">The money was given back in XPago but the sale is still paid in Odoo. Make the refund in Odoo.</p>
+                        <p class="mb-0 text-muted">When it is sorted out, or if there is nothing to fix in Odoo, mark it as reviewed with a note of what was done.</p>
+                    </div>
                     <group>
                         <group string="Sale">
                             <field name="currency_id" invisible="1"/>
@@ -132,7 +158,8 @@
                 <field name="deposit_tracking_key"/>
                 <filter name="not_deposited" string="Not deposited yet" domain="[('deposit_status', 'in', ('waiting_minimum', 'pending', 'scheduled', 'in_transit'))]"/>
                 <filter name="deposit_problems" string="Deposit refused or returned" domain="[('deposit_status', 'in', ('failed', 'returned', 'in_review'))]"/>
-                <filter name="problems" string="To review" domain="[('status', '!=', 'ok')]"/>
+                <filter name="problems" string="To review" domain="[('status', '!=', 'ok'), ('review_id', '=', False)]"/>
+                <filter name="reviewed" string="Reviewed" domain="[('review_id', '!=', False)]"/>
                 <separator/>
                 <filter name="credit" string="Credit card" domain="[('card_funding', '=', 'credit')]"/>
                 <filter name="debit" string="Debit card" domain="[('card_funding', '=', 'debit')]"/>
@@ -220,4 +247,19 @@
 
     <menuitem id="menu_pos_xpago_reconcile" action="action_pos_xpago_reconcile" parent="point_of_sale.menu_point_of_sale"
               sequence="41" groups="point_of_sale.group_pos_manager"/>
+    <record id="pos_xpago_reconcile_review_wizard_view_form" model="ir.ui.view">
+        <field name="name">pos.xpago.reconcile.review.wizard.form</field>
+        <field name="model">pos.xpago.reconcile.review.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mark as reviewed">
+                <field name="line_id" invisible="1"/>
+                <p class="text-muted">Write what was done, so whoever reconciles next knows: it leaves the rows to review.</p>
+                <field name="note" placeholder="E.g. the customer paid in cash on 15-Dec; the card payment was cancelled in the terminal" required="1"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Mark as reviewed" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
 </odoo>
