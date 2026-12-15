@@ -5617,3 +5617,40 @@ msgstr ""
 #: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
 msgid "XPago deposits %(start)s – %(end)s"
 msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_payment_method__xpago_transfer_minutes
+msgid ""
+"How long the customer has to pay the sale by transfer. After that the CLABE "
+"stops taking money and the cashier sends the transfer again. From 10 to 2880"
+" (two days)."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_payment_method__xpago_transfer_minutes
+msgid "Minutes to pay by transfer"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
+msgid ""
+"The cashier shows the customer a CLABE made for this sale alone. The customer transfers from any\n"
+"                    bank (SPEI) and the sale is paid by itself when the money arrives. The CLABE works for the minutes\n"
+"                    set above; after that the cashier sends the transfer again."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_payment_method_transfer.py:0
+#, python-format
+msgid "The minutes to pay by transfer go from %(min)s to %(max)s."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_xpago_transfer.py:0
+#, python-format
+msgid ""
+"The time to pay this sale by transfer is over. Cancel it and send the "
+"transfer again."
+msgstr ""
