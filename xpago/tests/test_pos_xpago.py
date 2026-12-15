@@ -308,6 +308,42 @@ class TestPosXpago(TestPoSCommon):
         self.assertEqual(wizard.line_ids.mapped('status'), ['ok'])
         self.assertEqual((wizard.line_ids.charge_id, wizard.line_ids.source), (charge, 'pos'))
 
+    def test_reviewed_row_leaves_the_rows_to_review(self):
+        """A sale only in Odoo (the card payment was cancelled in XPago): someone checks it and marks it reviewed with
+        a note; the next reconciliation keeps the mark, and removing it brings the sale back to review."""
+        charge = self.paid_charge()
+        nothing = {'data': [], 'next_cursor': None}
+        manager = self.env['res.users'].create({
+            'name': 'Encargada', 'login': 'encargada_conciliacion',
+            'group_ids': [(4, self.env.ref('base.group_user').id), (4, self.env.ref('point_of_sale.group_pos_manager').id)]})
+
+        def reconcile():
+            wizard = self.env['pos.xpago.reconcile'].with_user(manager).create({'provider_id': self.provider.id})
+            with patch(SEND, return_value=nothing):
+                action = wizard.action_reconcile()
+            self.assertIn('form', action['view_mode'], 'each row opens')
+            return wizard.line_ids
+
+        line = reconcile()
+        Line = self.env['pos.xpago.reconcile.line'].with_user(manager)
+        to_review = [('reconcile_id', '=', line.reconcile_id.id), ('status', '!=', 'ok'), ('review_id', '=', False)]
+        self.assertEqual((line.status, line.charge_id, line.review_key), ('odoo_only', charge, f'charge:{charge.id}'))
+        self.assertEqual(Line.search(to_review), line)
+
+        action = line.action_mark_reviewed()
+        wizard = self.env[action['res_model']].with_user(manager).with_context(action['context']).create({'note': '  Pagó en efectivo  '})
+        wizard.action_confirm()
+        self.assertEqual((line.review_note, line.review_user_id), ('Pagó en efectivo', manager))
+        self.assertFalse(Line.search(to_review))
+
+        again = reconcile()
+        self.assertEqual(again.review_id, line.review_id, 'the mark stays in the next reconciliation')
+        self.assertFalse(Line.search([('reconcile_id', '=', again.reconcile_id.id)] + to_review[1:]))
+
+        again.action_unmark_reviewed()
+        self.assertFalse(self.env['pos.xpago.reconcile.review'].search([('key', '=', f'charge:{charge.id}')]))
+        self.assertEqual(reconcile().mapped('review_id'), self.env['pos.xpago.reconcile.review'])
+
     def test_card_voucher_in_the_receipt(self):
         config = self.env['pos.config'].create({'name': 'Caja voucher'})
         # On by default, with the Mexican legends and the signature line.
