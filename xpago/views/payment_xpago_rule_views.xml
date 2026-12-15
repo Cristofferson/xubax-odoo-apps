@@ -7,6 +7,7 @@
             <tree string="XPago payment rules">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="paid_with" optional="show"/>
                 <field name="msi_mode"/>
                 <field name="terms" invisible="msi_mode != 'terms'"/>
                 <field name="bank_account_id"/>
@@ -45,12 +46,13 @@
                     </div>
                     <group>
                         <group string="What it decides" name="decides">
-                            <field name="msi_mode" widget="radio"/>
+                            <field name="msi_mode" widget="radio" readonly="paid_with == 'transfer'"/>
                             <field name="terms" invisible="msi_mode != 'terms'" required="msi_mode == 'terms'"
                                    placeholder="3, 6, 12"/>
                             <field name="bank_account_id" options="{'no_create': True}" placeholder="Does not change the account"/>
                         </group>
                         <group string="Where and when" name="where">
+                            <field name="paid_with" widget="radio"/>
                             <field name="use_online"/>
                             <label for="date_from" string="Valid"/>
                             <div class="o_row">
@@ -101,6 +103,9 @@
                 <field name="bank_account_id"/>
                 <filter name="msi" string="Change the months" domain="[('msi_mode', '!=', 'keep')]"/>
                 <filter name="account" string="Change the account" domain="[('bank_account_id', '!=', False)]"/>
+                <separator/>
+                <filter name="card" string="Card" domain="[('paid_with', 'in', ('any', 'card'))]"/>
+                <filter name="transfer" string="Transfer" domain="[('paid_with', 'in', ('any', 'transfer'))]"/>
                 <separator/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
             </search>

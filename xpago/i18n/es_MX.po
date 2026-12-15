@@ -725,6 +725,9 @@ msgstr "No se puede dividir entre 0"
 
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__card
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__paid_with__card
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_rule_test__paid_with__card
+#: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_search
 msgid "Card"
 msgstr "Tarjeta"
 
@@ -6330,3 +6333,32 @@ msgstr "Cobro en XPago"
 #: model:ir.model,name:xpago.model_pos_xpago_reconcile_review
 msgid "XPago reconciliation review"
 msgstr "Revisión de la conciliación con XPago"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__paid_with__any
+msgid "Card or transfer"
+msgstr "Tarjeta o transferencia"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__paid_with__transfer
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_rule_test__paid_with__transfer
+#: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_search
+msgid "Transfer"
+msgstr "Transferencia"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__paid_with
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__paid_with
+msgid "Paid with"
+msgstr "Se paga con"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__paid_with
+msgid "Card: the card payments of the register, the kiosk and online. Transfer: the transfers (CLABE) of the register and the kiosk. Online the XPago page takes card and transfer into one account: it counts as card."
+msgstr "Tarjeta: los cobros con tarjeta de la caja, el kiosco y en línea. Transferencia: las transferencias (CLABE) de la caja y el kiosco. En línea la página de XPago cobra tarjeta y transferencia en la misma cuenta: cuenta como tarjeta."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+msgid "A transfer has no months without interest: the rule \"%s\" can only choose its deposit account."
+msgstr "Una transferencia no tiene meses sin intereses: la regla \"%s\" solo puede elegir su cuenta de depósito."

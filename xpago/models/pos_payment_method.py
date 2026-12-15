@@ -465,8 +465,10 @@ class PosPaymentMethod(models.Model):
         provider = self.sudo().xpago_provider_id
         # The spot transfer (SPEI) of the register is one CLABE for one account: it is never split.
         allocate = bool(provider.xpago_allocate) and self.use_payment_terminal != 'xpago_spei'
+        paid_with = 'transfer' if self.use_payment_terminal == 'xpago_spei' else 'card'
         parts = self.env['payment.xpago.rule']._xpago_plan(company, 'pos', lines, total, config=config, split=split,
-                                                           invoiced=bool(data.get('to_invoice')), allocate=allocate)
+                                                           invoiced=bool(data.get('to_invoice')), allocate=allocate,
+                                                           paid_with=paid_with)
         if len(parts) == 1:
             parts[0]['amount'] = amount
         for part in parts:

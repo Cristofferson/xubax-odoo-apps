@@ -35,10 +35,12 @@ class PosPaymentMethod(models.Model):
         return provider._xpago_allocations(plan[0].get('by_account'), order.currency_id.round(order.amount_total))
 
     def _xpago_kiosk_account(self, order, provider):
-        """The account of the XPago payment rules of what the customer ordered."""
+        """The account of the XPago payment rules of what the customer ordered, paid by card or by transfer as
+        this payment method takes it."""
         Rule = self.env['payment.xpago.rule'].sudo()
         plan = Rule._xpago_plan(order.company_id, 'kiosk', Rule._xpago_lines_from_records(order.sudo().lines),
-                                order.amount_total, config=order.config_id, invoiced=bool(order.to_invoice))
+                                order.amount_total, config=order.config_id, invoiced=bool(order.to_invoice),
+                                paid_with='transfer' if self.use_payment_terminal == 'xpago_spei' else 'card')
         return plan[0]['account'] if provider._xpago_bank_account_id(plan[0]['account']) else \
             self.sudo()._xpago_charge_account(provider)
 
