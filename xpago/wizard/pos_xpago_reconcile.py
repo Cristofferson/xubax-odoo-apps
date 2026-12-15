@@ -65,7 +65,7 @@ class PosXpagoReconcile(models.TransientModel):
             'type': 'ir.actions.act_window',
             'name': _("XPago reconciliation %(start)s – %(end)s", start=self.date_from, end=self.date_to),
             'res_model': 'pos.xpago.reconcile.line',
-            'view_mode': 'list,pivot',
+            'view_mode': 'list,pivot,form',
             'domain': [('reconcile_id', '=', self.id)],
             'context': {'search_default_problems': 1},
         }
@@ -301,6 +301,7 @@ class PosXpagoReconcile(models.TransientModel):
 class PosXpagoReconcileLine(models.TransientModel):
     _name = 'pos.xpago.reconcile.line'
     _description = "XPago reconciliation line"
+    _rec_name = 'reference'
     _order = 'date desc, id desc'
 
     reconcile_id = fields.Many2one('pos.xpago.reconcile', required=True, ondelete='cascade', index=True)
