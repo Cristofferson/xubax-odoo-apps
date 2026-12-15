@@ -85,7 +85,7 @@
                         <span class="badge text-bg-danger fs-6" invisible="xpago_connection_state != 'error'">Error</span>
                         <span class="badge text-bg-secondary fs-6" invisible="xpago_connection_state != 'unknown'">Not checked yet</span>
                         <button name="action_xpago_test_connection" type="object" class="btn btn-secondary"
-                                string="Test connection" invisible="not xpago_api_key"/>
+                                string="Test connection" invisible="not xpago_has_key"/>
                     </div>
                     <group>
                         <group>
