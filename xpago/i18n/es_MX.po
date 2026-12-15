@@ -308,11 +308,13 @@ msgstr "American Express"
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__amount
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__amount
 #: model_terms:ir.ui.view,arch_db:xpago.pos_order_receipt
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__amount
 msgid "Amount"
 msgstr "Monto"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__status__amount_differs
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_review__status__amount_differs
 msgid "Amount differs"
 msgstr "El monto no coincide"
 
@@ -627,6 +629,7 @@ msgstr "Calculadora"
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_view_form
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_setup_view_form
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_review_wizard_view_form
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1031,6 +1034,9 @@ msgstr "Crear la forma de pago de esta terminal nueva."
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__create_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__create_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__create_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__create_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__create_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -1048,6 +1054,9 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__create_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__create_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__create_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__create_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__create_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -1089,6 +1098,7 @@ msgstr "Crédito o débito"
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__currency_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__currency_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__currency_id
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__currency_id
 msgid "Currency"
 msgstr "Moneda"
 
@@ -1143,6 +1153,7 @@ msgstr "Faltan datos"
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_transfer_view_list
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_transfer_view_search
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_search
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__sale_date
 msgid "Date"
 msgstr "Fecha"
 
@@ -1194,6 +1205,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__deposit_status
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_search
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__status
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__deposit_ids
 msgid "Deposit"
 msgstr "Depósito"
 
@@ -1297,6 +1309,9 @@ msgstr "Depositado el"
 #: model:ir.model.fields,field_description:xpago.field_res_company__display_name
 #: model:ir.model.fields,field_description:xpago.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:xpago.field_res_partner__display_name
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__display_name
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__display_name
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__display_name
 msgid "Display Name"
 msgstr "Mostrar nombre"
 
@@ -1587,6 +1602,9 @@ msgstr "Yo elijo por plazo (la cajera elige los meses)"
 #: model:ir.model.fields,field_description:xpago.field_res_company__id
 #: model:ir.model.fields,field_description:xpago.field_res_config_settings__id
 #: model:ir.model.fields,field_description:xpago.field_res_partner__id
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__id
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__id
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -1791,6 +1809,9 @@ msgstr "Kiosco: tiempo para pagar por transferencia"
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__write_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__write_uid
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__write_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__write_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__write_uid
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -1808,6 +1829,9 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup__write_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_setup_line__write_date
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__write_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__write_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__write_date
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
 
@@ -1836,6 +1860,7 @@ msgstr "Se quedaron como estaban (sesión abierta): %s."
 
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile__line_ids
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__line_id
 msgid "Line"
 msgstr "Línea"
 
@@ -1863,6 +1888,7 @@ msgstr "MasterCard"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__status__ok
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_review__status__ok
 msgid "Matches"
 msgstr "Coincide"
 
@@ -2223,6 +2249,7 @@ msgstr "Odoo imprime en la terminal XPago"
 
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__reference
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__reference
 msgid "Odoo reference"
 msgstr "Referencia en Odoo"
 
@@ -2376,11 +2403,13 @@ msgstr "Solo se reemplaza una CLABE vencida."
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__status__odoo_only
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_review__status__odoo_only
 msgid "Only in Odoo"
 msgstr "Solo en Odoo"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__status__xpago_only
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_review__status__xpago_only
 msgid "Only in XPago"
 msgstr "Solo en XPago"
 
@@ -2545,6 +2574,7 @@ msgstr "Pagó:"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__status__not_paid_in_odoo
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_review__status__not_paid_in_odoo
 msgid "Paid in XPago, not in Odoo"
 msgstr "Pagado en XPago, no en Odoo"
 
@@ -2843,6 +2873,7 @@ msgstr "Productos con cualquiera de estas etiquetas."
 #: model:ir.model.fields,field_description:xpago.field_payment_xpago_installment_rule__provider_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_charge__provider_id
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_transfer__provider_id
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__provider_id
 msgid "Provider"
 msgstr "Proveedor"
 
@@ -2892,6 +2923,7 @@ msgstr "Recibe su monto completo (sin comisión)"
 #. module: xpago
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__reconcile_id
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_view_form
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_deposit__reconcile_id
 msgid "Reconcile"
 msgstr "Conciliar"
 
@@ -2933,6 +2965,7 @@ msgstr "Devuelto el"
 
 #. module: xpago
 #: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_line__status__refunded_in_xpago
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_reconcile_review__status__refunded_in_xpago
 msgid "Refunded in XPago, not in Odoo"
 msgstr "Reembolsado en XPago, no en Odoo"
 
@@ -2956,6 +2989,7 @@ msgstr "Usuario responsable"
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__status
 #: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__result
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_search
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__status
 msgid "Result"
 msgstr "Resultado"
 
@@ -3733,6 +3767,7 @@ msgstr ""
 #: model:ir.model.fields,help:xpago.field_payment_xpago_installment_rule__currency_id
 #: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile__currency_id
 #: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_line__currency_id
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_deposit__currency_id
 msgid "The main currency of the company, used to display monetary fields."
 msgstr ""
 "La moneda principal de la empresa, usada para mostrar los campos de dinero."
@@ -4990,6 +5025,7 @@ msgstr ""
 #: code:addons/xpago/static/src/pos/app/transfer/payment_xpago_transfer.js:0
 #: model:ir.model.fields.selection,name:xpago.selection__payment_provider__code__xpago
 #: model:payment.provider,name:xpago.payment_provider_xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
 msgid "XPago"
 msgstr "XPago"
 
@@ -5816,3 +5852,166 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
 msgid "Fee and deposit"
 msgstr "Comisión y depósito"
+
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid "<strong>Reviewed</strong>"
+msgstr "<strong>Revisado</strong>"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_review_wizard_view_form
+msgid ""
+"E.g. the customer paid in cash on 15-Dec; the card payment was cancelled in "
+"the terminal"
+msgstr "Ej.: el cliente pagó en efectivo el 15-dic; el cobro con tarjeta se canceló en la terminal"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid "It goes back to the rows to review. Remove the mark?"
+msgstr "Regresa a las ventas por revisar. ¿Quitar la marca?"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__key
+msgid "Key"
+msgstr "Clave"
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_pos_xpago_reconcile_review_wizard
+msgid "Mark an XPago reconciliation row as reviewed"
+msgstr "Marcar como revisada una venta de la conciliación con XPago"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_review_wizard_view_form
+msgid "Mark as reviewed"
+msgstr "Marcar como revisado"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid ""
+"Odoo has this sale paid by card, but XPago has no such payment, or it was "
+"cancelled. Check whether the customer really paid: if not, charge them again"
+" or cancel the sale in Odoo."
+msgstr "Odoo tiene esta venta pagada con tarjeta, pero en XPago no hay ese cobro o se canceló. Confirma si el cliente sí pagó: si no, cóbrale de nuevo o cancela la venta en Odoo."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid "Remove the reviewed mark"
+msgstr "Quitar revisado"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__review_id
+msgid "Review"
+msgstr "Revisión"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__review_key
+msgid "Review Key"
+msgstr "Clave de revisión"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__review_note
+msgid "Review note"
+msgstr "Nota de revisión"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_list
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_search
+msgid "Reviewed"
+msgstr "Revisado"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__review_user_id
+msgid "Reviewed by"
+msgstr "Revisado por"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__review_date
+msgid "Reviewed on"
+msgstr "Revisado el"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_review__key
+msgid "The XPago payment, or the Odoo record, the row is about."
+msgstr "El cobro de XPago, o el registro de Odoo, al que se refiere la venta."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid ""
+"The card was charged in XPago but there is no sale in Odoo. Register the "
+"sale or give the payment back."
+msgstr "Se cobró en XPago pero no hay venta en Odoo. Registra la venta o devuelve el cobro."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid ""
+"The money was given back in XPago but the sale is still paid in Odoo. Make "
+"the refund in Odoo."
+msgstr "Se devolvió el dinero en XPago pero la venta sigue pagada en Odoo. Haz la devolución en Odoo."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid ""
+"The payment went through in XPago but the sale in Odoo is not paid. Finish "
+"the sale in Odoo or tie the payment to it."
+msgstr "El cobro sí pasó en XPago, pero la venta en Odoo no quedó pagada. Termina la venta en Odoo o liga el cobro a ella."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
+msgid ""
+"This row cannot be marked: it has neither an XPago payment nor an Odoo "
+"record."
+msgstr "Esta venta no se puede marcar: no tiene cobro en XPago ni registro en Odoo."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
+msgid "This sale matches: there is nothing to review."
+msgstr "Esta venta coincide: no hay nada que revisar."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review__note
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_review_wizard__note
+msgid "What was done"
+msgstr "Qué se hizo"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid ""
+"When it is sorted out, or if there is nothing to fix in Odoo, mark it as "
+"reviewed with a note of what was done."
+msgstr "Cuando quede resuelto, o si no hay nada que corregir en Odoo, márcalo como revisado con una nota de lo que se hizo."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_review_wizard_view_form
+msgid ""
+"Write what was done, so whoever reconciles next knows: it leaves the rows to"
+" review."
+msgstr "Escribe qué se hizo, para que lo sepa quien concilie después. La venta sale de las ventas por revisar."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_reconcile.py:0
+msgid "Write what was done."
+msgstr "Escribe qué se hizo."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_reconcile_line_view_form
+msgid ""
+"XPago charged a different amount from the sale in Odoo. Correct the sale or "
+"give back the difference."
+msgstr "XPago cobró una cantidad distinta a la de la venta en Odoo. Corrige la venta o devuelve la diferencia."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_reconcile_line__xpago_payment_id
+msgid "XPago payment"
+msgstr "Cobro en XPago"
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_pos_xpago_reconcile_review
+msgid "XPago reconciliation review"
+msgstr "Revisión de la conciliación con XPago"
