@@ -43,7 +43,8 @@
                     <group>
                         <field name="pos_order_id" options="{'no_create': True}"/>
                         <field name="channel"/>
-                        <field name="split"/>
+                        <field name="paid_with" widget="radio"/>
+                        <field name="split" invisible="paid_with == 'transfer'"/>
                         <field name="company_id" invisible="1"/>
                     </group>
                 </group>
