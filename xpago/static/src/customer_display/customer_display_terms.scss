@@ -81,3 +81,29 @@
         padding: .3vh 1vh;
     }
 }
+
+// Vertical screens and phones: the sizes above follow the screen height, which suits a landscape display. On a tall,
+// narrow screen they are capped by the width so the amounts fit their tile, and below 640 px the tiles go two per row.
+// (min() is written as plain text: Odoo's Sass compiler cannot compare vh with vw.)
+.o_xpago_display_terms {
+    .o_xpago_term_months { font-size: unquote("min(6.2vh, 7vw)"); }
+    .o_xpago_term_label { font-size: unquote("min(1.6vh, 1.9vw)"); }
+    .o_xpago_term_each {
+        font-size: unquote("min(2.3vh, 2.5vw)");
+        white-space: normal;
+        small { font-size: unquote("min(1.5vh, 1.7vw)"); white-space: nowrap; }
+    }
+    .o_xpago_term_note { font-size: unquote("min(1.5vh, 1.6vw)"); }
+    .o_xpago_term_ribbon { top: 0; transform: translate(-50%, -60%); font-size: unquote("min(1.3vh, 1.5vw)"); }
+}
+@media (max-width: 640px) {
+    .o_xpago_display_terms {
+        .o_xpago_terms_tiles { grid-template-columns: repeat(auto-fit, minmax(40%, 1fr)); gap: 3.4vw 3vw; }
+        .o_xpago_term { border-radius: 3vw; padding: 3.2vw .4rem 2.6vw; }
+        .o_xpago_term_months { font-size: 11vw; }
+        .o_xpago_term_label { font-size: 3vw; }
+        .o_xpago_term_each { font-size: 4.6vw; small { font-size: 3.2vw; } }
+        .o_xpago_term_note { font-size: 3.2vw; }
+        .o_xpago_term_ribbon { font-size: 2.6vw; }
+    }
+}
