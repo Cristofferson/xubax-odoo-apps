@@ -38,6 +38,14 @@ class PaymentXpagoRule(models.Model):
     # Where and when
     use_online = fields.Boolean(string="Online", default=True,
                                 help="Online store, payment links of orders and invoices.")
+    paid_with = fields.Selection([
+        ('any', "Card or transfer"),
+        ('card', "Card"),
+        ('transfer', "Transfer"),
+    ], string="Paid with", default='any', required=True,
+        help="Card: the card payments of the register, the kiosk and online. Transfer: the transfers (CLABE) of the "
+             "register and the kiosk. Online the XPago page takes card and transfer into one account: it counts as "
+             "card.")
     date_from = fields.Date(string="From")
     date_to = fields.Date(string="Until")
 
@@ -88,6 +96,19 @@ class PaymentXpagoRule(models.Model):
                     "Write the months as whole numbers from 2 to %(max)s separated by commas, for example \"3, 6, 12\".",
                     max=const.MAX_TERMS)) from None
 
+    @api.constrains('msi_mode', 'paid_with')
+    def _check_transfer_months(self):
+        for rule in self:
+            if rule.paid_with == 'transfer' and rule.msi_mode != 'keep':
+                raise ValidationError(_(
+                    "A transfer has no months without interest: the rule \"%s\" can only choose its deposit account.",
+                    rule.name))
+
+    @api.onchange('paid_with')
+    def _onchange_paid_with(self):
+        if self.paid_with == 'transfer':
+            self.msi_mode = 'keep'
+
     @api.constrains('msi_mode', 'bank_account_id')
     def _check_effect(self):
         for rule in self:
@@ -128,13 +149,14 @@ class PaymentXpagoRule(models.Model):
 
     @api.model
     def _xpago_plan(self, company, channel, lines, total, config=None, date=None, split=False, invoiced=False,
-                    allocate=False):
+                    allocate=False, paid_with='card'):
         """How a sale is charged: one part, or one per account and months when ``split`` (one per months only
         when ``allocate``: the accounts share one charge).
 
         ``channel``: 'online', or 'pos' / 'kiosk' with the point of sale app. ``lines``: dicts with ``product``
         (product.product), ``unit_price`` and ``amount`` (taxes included). ``invoiced``: the sale carries a stamped
-        invoice (for the rules that look at it). Returns a list of dicts: ``amount``,
+        invoice (for the rules that look at it). ``paid_with``: 'card' or 'transfer' (the rules of the other one
+        are left out; online is always 'card': the XPago page takes both into one account). Returns a list of dicts: ``amount``,
         ``account`` (payment.xpago.bank.account, may be empty), ``terms`` (None = the rules do not limit the months,
         [1] = single payment), ``rules`` (the rules applied) and ``by_account`` ((account, amount) pairs: what each
         account gets of the part, by its products; an empty account is the default one).
@@ -145,7 +167,7 @@ class PaymentXpagoRule(models.Model):
         # and take the months of the whole sale away. Its amount still counts in the total.
         lines = [line for line in lines if not self._xpago_skip_line(line, config)]
         rules = self.sudo().search([('company_id', 'parent_of', company.id)]).filtered(
-            lambda r: r._xpago_fits_sale(channel, config, total, date, invoiced))
+            lambda r: r._xpago_fits_sale(channel, config, total, date, invoiced, paid_with))
         candidates = {}
         if rules and lines:
             ids = [line['product'].id for line in lines if line.get('product')]
@@ -225,9 +247,11 @@ class PaymentXpagoRule(models.Model):
         self.ensure_one()
         return channel == 'online' and self.use_online
 
-    def _xpago_fits_sale(self, channel, config, total, date, invoiced=False):
+    def _xpago_fits_sale(self, channel, config, total, date, invoiced=False, paid_with='card'):
         self.ensure_one()
         if not self._xpago_fits_channel(channel, config):
+            return False
+        if self.paid_with != 'any' and self.paid_with != paid_with:
             return False
         if (self.invoice_mode == 'invoiced' and not invoiced) or (self.invoice_mode == 'public' and invoiced):
             return False
