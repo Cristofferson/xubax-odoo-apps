@@ -163,6 +163,10 @@ class PaymentProvider(models.Model):
         compute='_compute_xpago_needs_connect',
         help="The key is not an XPago key (xpk_…): payments do not go through until the XPago account is connected.",
     )
+    xpago_has_key = fields.Boolean(
+        compute='_compute_xpago_needs_connect',
+        help="An XPago key is saved. Lets the form show its buttons to people who may not see the key itself.",
+    )
 
     # === COMPUTE METHODS === #
 
@@ -171,6 +175,7 @@ class PaymentProvider(models.Model):
         for provider in self:
             key = provider.sudo().xpago_api_key or ''
             provider.xpago_needs_connect = provider.code == 'xpago' and not key.startswith(const.KEY_PREFIX)
+            provider.xpago_has_key = bool(key)
 
     @api.depends('xpago_api_key')
     def _compute_xpago_connection(self):

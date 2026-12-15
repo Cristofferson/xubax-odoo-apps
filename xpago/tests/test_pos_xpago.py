@@ -375,6 +375,11 @@ class TestPosXpago(PosXpagoBase):
         self.assertFalse(self.env['pos.xpago.reconcile.review'].search([('key', '=', f'charge:{charge.id}')]))
         self.assertEqual(reconcile().mapped('review_id'), self.env['pos.xpago.reconcile.review'])
 
+        # The manager can open the XPago provider from a row: the form never asks for the key, which only admins see.
+        arch = self.env['payment.provider'].with_user(manager).get_views([(False, 'form')])['views']['form']['arch']
+        self.assertNotIn('name="xpago_api_key"', arch)
+        self.assertIn('xpago_has_key', arch)
+
     def test_card_voucher_in_the_receipt_settings(self):
         config = self.env['pos.config'].create({'name': 'Caja voucher'})
         self.assertTrue(config.xpago_voucher_on_receipt, 'on by default')
