@@ -31,6 +31,15 @@ DEPOSIT_STATES = [
 ]
 
 
+RECONCILE_STATUSES = [
+    ('ok', "Matches"),
+    ('xpago_only', "Only in XPago"),
+    ('odoo_only', "Only in Odoo"),
+    ('not_paid_in_odoo', "Paid in XPago, not in Odoo"),
+    ('amount_differs', "Amount differs"),
+    ('refunded_in_xpago', "Refunded in XPago, not in Odoo"),
+]
+
 class PosXpagoReconcile(models.TransientModel):
     """Compares, for some days, the payments XPago took with the ones Odoo recorded."""
     _name = 'pos.xpago.reconcile'
@@ -62,6 +71,7 @@ class PosXpagoReconcile(models.TransientModel):
         self.deposit_ids = [fields.Command.clear()]
         self._link_deposits(lines, deposits)
         self.line_ids = [fields.Command.create(values) for values in lines]
+        self.line_ids._xpago_link_reviews()
         return {
             'type': 'ir.actions.act_window',
             'name': _("XPago reconciliation %(start)s – %(end)s", start=self.date_from, end=self.date_to),
@@ -246,6 +256,7 @@ class PosXpagoReconcile(models.TransientModel):
         card = payment.get('card') or {}
         return {
             'date': _parse(payment.get('created_at')),
+            'xpago_payment_id': payment.get('id') or False,
             'operation_code': str(payment.get('operation_code') or ''),
             'source': source,
             'status': status,
@@ -312,14 +323,7 @@ class PosXpagoReconcileLine(models.TransientModel):
                                  help="The number printed on the voucher and shown in the XPago dashboard.")
     reference = fields.Char(string="Odoo reference", readonly=True)
     source = fields.Selection([('pos', "Terminal"), ('online', "Online"), ('other', "Other (dashboard, links)")], readonly=True)
-    status = fields.Selection([
-        ('ok', "Matches"),
-        ('xpago_only', "Only in XPago"),
-        ('odoo_only', "Only in Odoo"),
-        ('not_paid_in_odoo', "Paid in XPago, not in Odoo"),
-        ('amount_differs', "Amount differs"),
-        ('refunded_in_xpago', "Refunded in XPago, not in Odoo"),
-    ], string="Result", readonly=True)
+    status = fields.Selection(RECONCILE_STATUSES, string="Result", readonly=True)
     xpago_status = fields.Char(string="XPago status", readonly=True)
     xpago_amount = fields.Monetary(string="Sale in XPago", readonly=True)
     tip_amount = fields.Monetary(string="Tip", readonly=True)
@@ -344,6 +348,91 @@ class PosXpagoReconcileLine(models.TransientModel):
     charge_id = fields.Many2one('pos.xpago.charge', string="Terminal charge", readonly=True)
     transaction_id = fields.Many2one('payment.transaction', string="Online payment", readonly=True)
     pos_order_id = fields.Many2one('pos.order', string="Order", readonly=True)
+    xpago_payment_id = fields.Char(string="XPago payment", readonly=True)
+    review_key = fields.Char(compute='_compute_review_key', store=True)
+    review_id = fields.Many2one('pos.xpago.reconcile.review', string="Review", readonly=True, ondelete='set null')
+    review_note = fields.Text(related='review_id.note', string="Review note")
+    review_user_id = fields.Many2one(related='review_id.create_uid', string="Reviewed by")
+    review_date = fields.Datetime(related='review_id.create_date', string="Reviewed on")
+
+    @api.depends('xpago_payment_id', 'charge_id', 'transaction_id')
+    def _compute_review_key(self):
+        """What the row is about, the same in every reconciliation: XPago's payment, or else the Odoo record."""
+        for line in self:
+            line.review_key = (line.xpago_payment_id and f'payment:{line.xpago_payment_id}'
+                               or line.charge_id and f'charge:{line.charge_id.id}'
+                               or line.transaction_id and f'transaction:{line.transaction_id.id}' or False)
+
+    def _xpago_link_reviews(self):
+        """A row someone marked as reviewed stays reviewed while its result is the same; if the result changes, it
+        has to be looked at again."""
+        lines = self.filtered(lambda line: line.review_key and line.status != 'ok')
+        reviews = self.env['pos.xpago.reconcile.review'].search([
+            ('provider_id', 'in', lines.reconcile_id.provider_id.ids), ('key', 'in', lines.mapped('review_key'))])
+        found = {(review.provider_id.id, review.key, review.status): review for review in reviews}
+        for line in self:
+            line.review_id = found.get((line.reconcile_id.provider_id.id, line.review_key, line.status), False)
+
+    def action_mark_reviewed(self):
+        self.ensure_one()
+        if self.status == 'ok':
+            raise UserError(_("This sale matches: there is nothing to review."))
+        if not self.review_key:
+            raise UserError(_("This row cannot be marked: it has neither an XPago payment nor an Odoo record."))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Mark as reviewed"),
+            'res_model': 'pos.xpago.reconcile.review.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_line_id': self.id},
+        }
+
+    def action_unmark_reviewed(self):
+        self.review_id.unlink()
+        return True
+
+
+class PosXpagoReconcileReview(models.Model):
+    """Someone looked at a row of the reconciliation that does not match, and wrote down what was done."""
+    _name = 'pos.xpago.reconcile.review'
+    _description = "XPago reconciliation review"
+    _order = 'create_date desc, id desc'
+
+    provider_id = fields.Many2one('payment.provider', required=True, ondelete='cascade', index=True)
+    key = fields.Char(required=True, index=True, help="The XPago payment, or the Odoo record, the row is about.")
+    status = fields.Selection(RECONCILE_STATUSES, string="Result", required=True)
+    reference = fields.Char(string="Odoo reference")
+    sale_date = fields.Datetime(string="Date")
+    amount = fields.Float(string="Amount", digits=(16, 2))
+    note = fields.Text(string="What was done", required=True)
+
+
+class PosXpagoReconcileReviewWizard(models.TransientModel):
+    _name = 'pos.xpago.reconcile.review.wizard'
+    _description = "Mark an XPago reconciliation row as reviewed"
+
+    line_id = fields.Many2one('pos.xpago.reconcile.line', required=True, ondelete='cascade')
+    note = fields.Text(string="What was done", required=True)
+
+    def action_confirm(self):
+        self.ensure_one()
+        line = self.line_id
+        if not (self.note or '').strip():
+            raise UserError(_("Write what was done."))
+        Review = self.env['pos.xpago.reconcile.review']
+        provider = line.reconcile_id.provider_id
+        Review.search([('provider_id', '=', provider.id), ('key', '=', line.review_key)]).unlink()
+        line.review_id = Review.create({
+            'provider_id': provider.id,
+            'key': line.review_key,
+            'status': line.status,
+            'reference': line.reference,
+            'sale_date': line.date,
+            'amount': line.odoo_amount or line.xpago_amount,
+            'note': self.note.strip(),
+        })
+        return {'type': 'ir.actions.act_window_close'}
 
 
 def _funding(value):
