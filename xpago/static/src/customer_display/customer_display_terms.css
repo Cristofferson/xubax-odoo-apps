@@ -88,3 +88,30 @@ body .pos-customer_facing_display .pos-customer_products > .pos_orderlines {
     border-radius: 99px;
     padding: .3vh 1vh;
 }
+
+
+/* Vertical screens and phones: the sizes above follow the screen height, which suits a landscape display. On a tall,
+   narrow screen they are capped by the width so the amounts fit their tile, and below 640 px the tiles go two per row. */
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_months { font-size: min(6.2vh, 7vw); }
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_label { font-size: min(1.6vh, 1.9vw); }
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_each { font-size: min(2.3vh, 2.5vw); white-space: normal; }
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_each small { font-size: min(1.5vh, 1.7vw); white-space: nowrap; }
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_note { font-size: min(1.5vh, 1.6vw); }
+.pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_ribbon { top: 0; transform: translate(-50%, -60%); font-size: min(1.3vh, 1.5vw); }
+@media (max-width: 640px) {
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_terms_tiles { grid-template-columns: repeat(auto-fit, minmax(40%, 1fr)); gap: 3.4vw 3vw; }
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_term { border-radius: 3vw; padding: 3.2vw .4rem 2.6vw; }
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_months { font-size: 11vw; }
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_label { font-size: 3vw; }
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_each { font-size: 4.6vw; }
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_each small { font-size: 3.2vw; }
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_note { font-size: 3.2vw; }
+    .pos-customer_facing_display .o_xpago_display_terms .o_xpago_term_ribbon { font-size: 2.6vw; }
+}
+/* Odoo 17: the products list takes the whole height and pushes the months below the screen (cut at the bottom, or
+   only reachable by scrolling on a vertical screen). Let the list shrink so the months stay whole above the total. */
+body .pos-customer_facing_display .pos-customer_products > .pos_orderlines { height: auto; flex: 1 1 auto; min-height: 0; }
+/* The customer display window keeps the browser's 8 px page margin, which pushes the bottom of the screen (the months)
+   out of view. This file is only loaded in that window. */
+html, body { margin: 0; }
+body .pos-customer_facing_display .pos-customer_products { box-sizing: border-box; min-height: 0; }
