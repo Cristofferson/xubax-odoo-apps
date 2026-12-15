@@ -59,6 +59,53 @@
         </field>
     </record>
 
+    <record id="pos_xpago_reconcile_line_view_form" model="ir.ui.view">
+        <field name="name">pos.xpago.reconcile.line.form</field>
+        <field name="model">pos.xpago.reconcile.line</field>
+        <field name="arch" type="xml">
+            <form string="XPago reconciliation line" create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group string="Sale">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="date"/>
+                            <field name="source"/>
+                            <field name="reference"/>
+                            <field name="status" widget="badge" decoration-success="status == 'ok'"
+                                   decoration-danger="status in ('not_paid_in_odoo', 'refunded_in_xpago', 'amount_differs')"
+                                   decoration-warning="status in ('xpago_only', 'odoo_only')"/>
+                            <field name="pos_order_id" invisible="not pos_order_id"/>
+                            <field name="charge_id" invisible="not charge_id"/>
+                            <field name="transaction_id" invisible="not transaction_id"/>
+                        </group>
+                        <group string="XPago">
+                            <field name="operation_code"/>
+                            <field name="xpago_status"/>
+                            <field name="card"/>
+                            <field name="card_funding"/>
+                            <field name="terms" invisible="not terms"/>
+                            <field name="xpago_amount"/>
+                            <field name="odoo_amount"/>
+                            <field name="tip_amount" invisible="not tip_amount"/>
+                            <field name="charged_amount"/>
+                        </group>
+                        <group string="Fee and deposit">
+                            <field name="fee_percent"/>
+                            <field name="fee_amount"/>
+                            <field name="fee_vat"/>
+                            <field name="net_amount"/>
+                            <field name="bank_account_id"/>
+                            <field name="deposit_status"/>
+                            <field name="deposit_id"/>
+                            <field name="deposit_date"/>
+                            <field name="deposit_tracking_key"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="pos_xpago_reconcile_line_view_pivot" model="ir.ui.view">
         <field name="name">pos.xpago.reconcile.line.pivot</field>
         <field name="model">pos.xpago.reconcile.line</field>
@@ -89,7 +136,10 @@
                 <filter name="credit" string="Credit card" domain="[('card_funding', '=', 'credit')]"/>
                 <filter name="debit" string="Debit card" domain="[('card_funding', '=', 'debit')]"/>
                 <filter name="prepaid" string="Prepaid" domain="[('card_funding', '=', 'prepaid')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
                 <group>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
                     <filter name="group_status" string="Result" context="{'group_by': 'status'}"/>
                     <filter name="group_account" string="Deposited in" context="{'group_by': 'bank_account_id'}"/>
                     <filter name="group_deposit" string="Deposit" context="{'group_by': 'deposit_tracking_key'}"/>
