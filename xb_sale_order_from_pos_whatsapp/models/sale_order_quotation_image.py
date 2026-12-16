@@ -78,6 +78,19 @@ class SaleOrder(models.Model):
                 "uom": line.product_uom_id.name,
                 "discount": line.discount,
             })
+        # A confirmed order with money in: the ticket says what was paid and what is
+        # left, so it works as the customer's receipt (also when it goes by WhatsApp
+        # because the customer has no email).
+        paid = balance = ""
+        settled = False
+        if order.state == "sale":
+            currency = order.currency_id
+            unpaid = max(order.amount_unpaid, 0.0)
+            paid_amount = order.amount_total - unpaid
+            if currency.compare_amounts(paid_amount, 0.0) > 0:
+                paid = format_amount(env, paid_amount, currency)
+                settled = currency.is_zero(unpaid)
+                balance = format_amount(env, unpaid, currency)
         address = company.partner_id
         # A branch prints its parent's tax ID, as the POS ticket does.
         vat = company.vat or company.root_id.vat or ""
@@ -91,7 +104,10 @@ class SaleOrder(models.Model):
             "customer": order.partner_id.name,
             "lines": lines,
             "total": format_amount(env, order.amount_total, order.currency_id),
-            "validity": order.xb_wa_validity_date if order.validity_date else "",
+            "validity": order.xb_wa_validity_date if order.validity_date and order.state != "sale" else "",
+            "paid": paid,
+            "balance": balance,
+            "settled": settled,
             "qr": order._xb_quotation_qr_uri(portal_url),
             "address_lines": [
                 address.street or "",
@@ -104,7 +120,10 @@ class SaleOrder(models.Model):
             "labels": {
                 "served": env._("Served by: %s", (order.user_id.name or "").split(" ")[0]),
                 "total": env._("Total"),
-                "pay": env._("Pay or review your order online:"),
+                "pay": env._("Pay or review your order online:") if not settled else env._("Review your order online:"),
+                # Same words as the POS ticket of an advance / settlement.
+                "paid": env._("Down payment / Paid"),
+                "balance": env._("Balance due"),
                 "valid": env._("Valid until %s", order.xb_wa_validity_date),
                 "vat": env._("Tax ID: %s", vat),
                 "phone": env._("Phone: %s", company.phone or ""),

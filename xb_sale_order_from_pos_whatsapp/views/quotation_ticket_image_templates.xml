@@ -27,6 +27,8 @@
                     .amount { font-family: "DejaVu Sans Mono", monospace; font-weight: bold; }
                     .unit { color: #444; padding-left: 56px; margin-top: 4px; font-size: 14px; }
                     .total { margin-top: 10px; font-size: 21px; font-weight: bold; }
+                    .paid { margin-top: 8px; font-size: 18px; }
+                    .balance { margin-top: 6px; font-size: 19px; font-weight: bold; }
                     .pay { margin-top: 24px; font-size: 18px; }
                     .qr { width: 170px; height: 170px; margin: 10px auto 0; display: block; }
                     .valid { margin-top: 14px; color: #444; }
@@ -58,6 +60,16 @@
                     <div class="grow" t-esc="labels['total']"/>
                     <div class="amount" t-esc="total"/>
                 </div>
+                <t t-if="paid">
+                    <div class="row paid">
+                        <div class="grow" t-esc="labels['paid']"/>
+                        <div class="amount" t-esc="paid"/>
+                    </div>
+                    <div class="row balance">
+                        <div class="grow" t-esc="labels['balance']"/>
+                        <div class="amount" t-esc="balance"/>
+                    </div>
+                </t>
                 <t t-if="qr">
                     <div class="c pay" t-esc="labels['pay']"/>
                     <img class="qr" t-att-src="qr"/>

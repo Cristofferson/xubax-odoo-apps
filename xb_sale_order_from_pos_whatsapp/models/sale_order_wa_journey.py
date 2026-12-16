@@ -310,7 +310,8 @@ class SaleOrder(models.Model):
                 continue
             orders = self.sudo().with_company(company).search([
                 ("company_id", "=", company.id),
-                ("xb_so_kind", "in", ("order", "layaway", "order_layaway")),
+                "|", ("xb_so_kind", "in", ("order", "layaway", "order_layaway")),
+                "&", ("xb_so_kind", "=", False), ("transaction_ids.state", "=", "done"),
                 ("state", "in", ("sent", "sale")),
                 ("create_date", ">=", min(by_kind.values(), key=lambda a: a.since).since - timedelta(days=365)),
             ])
@@ -333,6 +334,17 @@ class SaleOrder(models.Model):
             return False
         now = fields.Datetime.now()
         tickets, online = self._xb_wa_payment_events()
+        # Orders that were not born at the POS (website, WhatsApp agent, backend) only
+        # get the messages about an online payment: confirmed / payment received. Only
+        # payments from the moment this started counting, never older ones.
+        online_only = not self.xb_so_kind
+        if online_only:
+            since = self._xb_wa_online_orders_since()
+            online = online.filtered(
+                lambda tx: since and (tx.last_state_change or tx.create_date) >= since
+            )
+            if not online:
+                return False
         told = self._xb_wa_logged("confirm", "payment", "delivered", sent_only=False)
         new_tickets = tickets - told.pos_order_ids
         new_online = online - told.transaction_ids
@@ -346,7 +358,7 @@ class SaleOrder(models.Model):
         auto = due("delivered")
         delivered_at = self._xb_wa_delivered_at()
         if (
-            auto and delivered_at and delivered_at >= auto.since
+            auto and not online_only and delivered_at and delivered_at >= auto.since
             and not self._xb_wa_logged("delivered", sent_only=False)
         ):
             return self._xb_wa_auto_send(auto, tickets=new_tickets, online=new_online)
@@ -371,6 +383,9 @@ class SaleOrder(models.Model):
             )
             if fresh_tickets or fresh_online:
                 return self._xb_wa_auto_send(auto, tickets=fresh_tickets, online=fresh_online)
+
+        if online_only:
+            return False
 
         # 4. Waiting to be picked up: told it is ready some days ago, still not here.
         auto = due("pickup")
@@ -418,6 +433,16 @@ class SaleOrder(models.Model):
             return self._xb_wa_auto_send(auto)
         return False
 
+    def _xb_wa_online_orders_since(self):
+        """From when online payments of orders not made at the POS are told about."""
+        value = self.env["ir.config_parameter"].sudo().get_param(
+            "xb_sale_order_from_pos_whatsapp.online_orders_since"
+        )
+        try:
+            return fields.Datetime.to_datetime(value) if value else False
+        except ValueError:
+            return False
+
     def _xb_wa_due_reminder(self, automation, day):
         """Send ``automation`` when ``day`` (a deadline or a delivery date) is at most its
         days ahead and nobody reminded this customer of it yet."""
@@ -443,10 +468,27 @@ class SaleOrder(models.Model):
             ("date", ">=", fields.Datetime.now() - timedelta(days=days)),
         ]))
 
+    def _xb_wa_ticket_header(self, template):
+        """The order's ticket (with what was paid and what is left) as the image of a
+        template whose header is an image: the customer's receipt by WhatsApp."""
+        self.ensure_one()
+        if template.header_type != "image":
+            return False
+        order = self.sudo()
+        return self.env["ir.attachment"].sudo().create({
+            "name": "%s.jpg" % order.name,
+            "raw": order._xb_quotation_image(),
+            "mimetype": "image/jpeg",
+            "res_model": order._name,
+            "res_id": order.id,
+        })
+
     def _xb_wa_auto_send(self, automation, tickets=None, online=None):
         self.ensure_one()
         try:
-            message = self._xb_wa_send_template(automation.template_id)
+            message = self._xb_wa_send_template(
+                automation.template_id, attachment=self._xb_wa_ticket_header(automation.template_id)
+            )
         except UserError as error:
             # Logged as failed so it is not tried at every run; the seller sees why.
             self._xb_wa_log(automation.kind, automatic=True, failure=error.args[0],
