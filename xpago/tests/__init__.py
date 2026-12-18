@@ -29,3 +29,4 @@ from . import test_dollars
 from . import test_terminal_extras
 from . import test_installment_pricing
 from . import test_card_funding
+from . import test_rule_deposit_amount

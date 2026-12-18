@@ -84,6 +84,20 @@ class PaymentXpagoRule(models.Model):
         domain="[('provider_id.company_id', 'parent_of', company_id)]",
         help="Where the money of the sales this rule fits is deposited. Empty: does not change the account. A sale no "
              "rule gives an account to goes to your XPago default account.")
+    deposit_mode = fields.Selection([
+        ('full', "The whole price"),
+        ('percent', "A percentage of the price"),
+        ('fixed', "A fixed amount per piece"),
+        ('cost', "The cost of the product"),
+    ], string="Amount deposited", default='full', required=True,
+        help="How much of each product this rule fits goes to its account. The rest of the product goes on to the "
+             "next rule with an account that fits it, and in the end to your XPago default account. Anything but "
+             "the whole price needs the charge split between accounts (XPago › Deposit accounts) or a register that "
+             "splits the charge.")
+    deposit_percent = fields.Float(string="Percentage", digits=(5, 2), help="Of the price of the product in the sale, "
+                                   "after its pricelist and discount, taxes included.")
+    deposit_fixed = fields.Monetary(string="Amount per piece", help="Taxes included. Never more than the price.")
+    deposit_cost_taxes = fields.Boolean(string="Plus taxes", help="Add the taxes of the product to its cost.")
 
     @api.constrains('terms', 'msi_mode')
     def _check_terms(self):
@@ -114,6 +128,36 @@ class PaymentXpagoRule(models.Model):
         for rule in self:
             if rule.msi_mode == 'keep' and not rule.bank_account_id:
                 raise ValidationError(_("The rule \"%s\" changes nothing: choose its months or its deposit account.", rule.name))
+
+    @api.constrains('deposit_mode', 'deposit_percent', 'deposit_fixed', 'bank_account_id')
+    def _check_deposit(self):
+        for rule in self.filtered(lambda r: r.deposit_mode != 'full'):
+            if not rule.bank_account_id:
+                raise ValidationError(_("The rule \"%s\" deposits part of the price: choose its deposit account.", rule.name))
+            if rule.deposit_mode == 'percent' and not 0 < rule.deposit_percent <= 100:
+                raise ValidationError(_("The percentage of the rule \"%s\" must be more than 0 and up to 100.", rule.name))
+            if rule.deposit_mode == 'fixed' and rule.currency_id.compare_amounts(rule.deposit_fixed, 0) <= 0:
+                raise ValidationError(_("The amount per piece of the rule \"%s\" must be more than 0.", rule.name))
+
+    def _xpago_deposit_share(self, line):
+        """What this rule deposits in its account of a plan line, before what earlier rules took: None is the
+        whole price (the line stops here)."""
+        self.ensure_one()
+        amount = line.get('amount') or 0.0
+        if self.deposit_mode == 'full' or amount <= 0:
+            return None
+        if self.deposit_mode == 'percent':
+            return amount * self.deposit_percent / 100.0
+        qty = line.get('qty') or (amount / line['unit_price'] if line.get('unit_price') else 1.0)
+        if self.deposit_mode == 'fixed':
+            return self.deposit_fixed * qty
+        product = (line.get('product') or self.env['product.product']).with_company(self.company_id)
+        cost = product.standard_price
+        if self.deposit_cost_taxes and cost:
+            taxes = product.taxes_id.filtered(lambda t: t.company_id in self.company_id.parent_ids)
+            if taxes:
+                cost = taxes.compute_all(cost, self.currency_id, 1.0, product=product)['total_included']
+        return cost * qty
 
     @api.depends('product_tmpl_ids', 'product_ids', 'categ_ids', 'tag_ids')
     def _compute_product_count(self):
@@ -154,7 +198,7 @@ class PaymentXpagoRule(models.Model):
         when ``allocate``: the accounts share one charge).
 
         ``channel``: 'online', or 'pos' / 'kiosk' with the point of sale app. ``lines``: dicts with ``product``
-        (product.product), ``unit_price`` and ``amount`` (taxes included). ``invoiced``: the sale carries a stamped
+        (product.product), ``qty`` (optional), ``unit_price`` and ``amount`` (taxes included). ``invoiced``: the sale carries a stamped
         invoice (for the rules that look at it). ``paid_with``: 'card' or 'transfer' (the rules of the other one
         are left out; online is always 'card': the XPago page takes both into one account). Returns a list of dicts: ``amount``,
         ``account`` (payment.xpago.bank.account, may be empty), ``terms`` (None = the rules do not limit the months,
@@ -174,23 +218,34 @@ class PaymentXpagoRule(models.Model):
             for rule in rules.filtered(lambda r: r._has_product_filter()):
                 candidates[rule.id] = set(self.env['product.product'].sudo().with_context(active_test=False).search(
                     [('id', 'in', ids)] + rule._product_domain()).ids)
+        currency = company.currency_id
         decided = []
         for line in lines:
             fitting = rules.filtered(lambda r: r._xpago_fits_line(line, candidates))
-            account_rule = fitting.filtered('bank_account_id')[:1]
             terms_rule = fitting.filtered(lambda r: r.msi_mode != 'keep')[:1]
-            decided.append({
-                'line': line,
-                'account': account_rule.bank_account_id,
-                'account_rule': account_rule,
-                'terms': terms_rule._terms() if terms_rule else None,
-                'terms_rule': terms_rule,
-            })
+            terms = terms_rule._terms() if terms_rule else None
+            # The account rules that fit take their part of the product in order; a rule of the whole price takes
+            # what is left and ends it, and what no rule took goes to the default account.
+            remaining = line['amount']
+            for account_rule in fitting.filtered('bank_account_id'):
+                share = account_rule._xpago_deposit_share(line)
+                share = remaining if share is None else min(currency.round(share), remaining)
+                if share > 0 or line['amount'] <= 0:
+                    decided.append({'line': line, 'amount': share, 'account': account_rule.bank_account_id,
+                                    'account_rule': account_rule, 'terms': terms, 'terms_rule': terms_rule})
+                    remaining -= share
+                if account_rule.deposit_mode == 'full' or line['amount'] <= 0 or currency.compare_amounts(remaining, 0) <= 0:
+                    remaining = 0.0
+                    break
+            if currency.compare_amounts(remaining, 0) > 0 or not any(item['line'] is line for item in decided):
+                decided.append({'line': line, 'amount': remaining, 'account': Account, 'account_rule': self.browse(),
+                                'terms': terms, 'terms_rule': terms_rule})
         if not decided:
             # Nothing sold to look at (a payment link, an amount typed at the register): the rules that do not ask
             # for products still decide, by the amount, the invoice and where it is paid.
             fitting = rules.filtered(lambda r: not r._has_product_filter() and not r.price_min and not r.price_max)
-            account_rule = fitting.filtered('bank_account_id')[:1]
+            # Part of a price needs products to measure: only a rule of the whole price chooses the account here.
+            account_rule = fitting.filtered(lambda r: r.bank_account_id and r.deposit_mode == 'full')[:1]
             terms_rule = fitting.filtered(lambda r: r.msi_mode != 'keep')[:1]
             return [{'amount': total, 'account': account_rule.bank_account_id,
                      'terms': terms_rule._terms() if terms_rule else None, 'rules': account_rule | terms_rule,
@@ -203,15 +258,19 @@ class PaymentXpagoRule(models.Model):
                     terms = item['terms'] if terms is None else [t for t in terms if t in item['terms']]
             if terms is not None and not terms:
                 terms = [1]
-            with_account = [item for item in items if item['account']]
+            # A rule that takes only part of a price never takes a whole charge: it needs the charge split.
+            with_account = [item for item in items if item['account'] and item['account_rule'].deposit_mode == 'full']
             account = min(with_account, key=lambda i: (i['account_rule'].sequence, i['account_rule'].id))['account'] \
                 if with_account else Account
+            accounts = {item['account'] for item in items}
+            if not account and len(accounts) == 1:
+                account = accounts.pop()  # all of it is that account's, as a charge of its own when split
             used = self.browse()
             shares = {}
             for item in items:
                 used |= item['account_rule'] | item['terms_rule']
                 shares.setdefault(item['account'], 0.0)
-                shares[item['account']] += item['line']['amount']
+                shares[item['account']] += item['amount']
             return {'amount': amount, 'account': account, 'terms': terms, 'rules': used,
                     'by_account': list(shares.items())}
 
@@ -224,8 +283,7 @@ class PaymentXpagoRule(models.Model):
             groups.setdefault(key, []).append(item)
         if len(groups) == 1:
             return [merge(decided, total)]
-        currency = company.currency_id
-        parts = [merge(items, sum(i['line']['amount'] for i in items)) for items in groups.values()]
+        parts = [merge(items, sum(i['amount'] for i in items)) for items in groups.values()]
         # Discounts on the whole order, tips or rounding go with the largest part.
         rest = currency.round(total - sum(p['amount'] for p in parts))
         max(parts, key=lambda p: p['amount'])['amount'] += rest
@@ -297,7 +355,7 @@ class PaymentXpagoRule(models.Model):
                 continue
             if not qty:
                 continue
-            lines.append({'product': record.product_id, 'unit_price': amount / qty, 'amount': amount})
+            lines.append({'product': record.product_id, 'qty': qty, 'unit_price': amount / qty, 'amount': amount})
         return lines
 
     def action_open_products(self):
