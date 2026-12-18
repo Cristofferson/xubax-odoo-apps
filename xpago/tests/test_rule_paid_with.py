@@ -22,7 +22,7 @@ class TestRulePaidWith(PosXpagoRulesCommon):
             'type': 'bank',
             'journal_id': cls.company_data['default_journal_bank'].id,
             'payment_method_type': 'terminal',
-            'use_payment_terminal': 'xpago_spei',
+            'payment_provider': 'xpago_spei',
             'xpago_provider_id': cls.provider.id,
         })
         Rule = cls.env['payment.xpago.rule']

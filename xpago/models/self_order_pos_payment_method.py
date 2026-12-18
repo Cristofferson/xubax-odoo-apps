@@ -35,7 +35,7 @@ class PosPaymentMethod(models.Model):
         Rule = self.env['payment.xpago.rule'].sudo()
         plan = Rule._xpago_plan(order.company_id, 'kiosk', Rule._xpago_lines_from_records(order.sudo().lines),
                                 order.amount_total, config=order.config_id, invoiced=bool(order.to_invoice),
-                                paid_with='transfer' if self.use_payment_terminal == 'xpago_spei' else 'card')
+                                paid_with='transfer' if self.payment_provider == 'xpago_spei' else 'card')
         return plan[0]['account'] if provider._xpago_bank_account_id(plan[0]['account']) else \
             self.sudo()._xpago_charge_account(provider)
 

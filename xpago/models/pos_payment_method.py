@@ -460,7 +460,7 @@ class PosPaymentMethod(models.Model):
         session = self.env['pos.session'].browse(data.get('session_id')).exists()
         config = session.config_id
         Product = self.env['product.product'].with_context(active_test=False)
-        lines = [{'product': Product.browse(int(line['product_id'])).exists(),
+        lines = [{'product': Product.browse(int(line['product_id'])).exists(), 'qty': line['qty'],
                   'unit_price': (line.get('amount') or 0.0) / line['qty'], 'amount': line.get('amount') or 0.0}
                  for line in data.get('lines') or [] if line.get('product_id') and line.get('qty')]
         total, amount = data.get('total') or 0.0, data.get('amount') or 0.0
