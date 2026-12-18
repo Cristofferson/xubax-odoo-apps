@@ -6362,3 +6362,127 @@ msgstr "Tarjeta: los cobros con tarjeta de la caja, el kiosco y en línea. Trans
 #: code:addons/xpago/models/payment_xpago_rule.py:0
 msgid "A transfer has no months without interest: the rule \"%s\" can only choose its deposit account."
 msgstr "Una transferencia no tiene meses sin intereses: la regla \"%s\" solo puede elegir su cuenta de depósito."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_mode
+msgid "Amount deposited"
+msgstr "Cuánto se deposita"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_mode
+msgid ""
+"How much of each product this rule fits goes to its account. The rest of the"
+" product goes on to the next rule with an account that fits it, and in the "
+"end to your XPago default account. Anything but the whole price needs the "
+"charge split between accounts (XPago › Deposit accounts) or a register that "
+"splits the charge."
+msgstr ""
+"Cuánto de cada producto que cumple esta regla va a su cuenta. Lo que sobra "
+"del producto sigue a la siguiente regla con cuenta que le aplique y, al "
+"final, a tu cuenta principal de XPago. Todo lo que no sea el precio completo"
+" necesita el cobro repartido entre cuentas (XPago › Cuentas de depósito) o "
+"una caja que divida el cobro."
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__full
+msgid "The whole price"
+msgstr "El precio completo"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__percent
+msgid "A percentage of the price"
+msgstr "Un porcentaje del precio"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__fixed
+msgid "A fixed amount per piece"
+msgstr "Un monto fijo por pieza"
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__cost
+msgid "The cost of the product"
+msgstr "El costo del producto"
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_percent
+msgid "Percentage"
+msgstr "Porcentaje"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_percent
+msgid ""
+"Of the price of the product in the sale, after its pricelist and discount, "
+"taxes included."
+msgstr ""
+"Del precio del producto en la venta, después de su lista de precios y "
+"descuento, con impuestos."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_fixed
+msgid "Amount per piece"
+msgstr "Monto por pieza"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_fixed
+msgid "Taxes included. Never more than the price."
+msgstr "Con impuestos. Nunca más que el precio."
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_cost_taxes
+msgid "Plus taxes"
+msgstr "Más impuestos"
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_cost_taxes
+msgid "Add the taxes of the product to its cost."
+msgstr "Suma los impuestos del producto a su costo."
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
+msgid "% of the price"
+msgstr "% del precio"
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
+msgid ""
+"The rest of each product goes on to the next rule with an account, or to "
+"your default account. It needs «One charge split between accounts» in XPago "
+"or a register that splits the charge."
+msgstr ""
+"Lo que sobra de cada producto sigue a la siguiente regla con cuenta, o a tu "
+"cuenta principal. Necesita «Un solo cobro repartido entre cuentas» en XPago "
+"o una caja que divida el cobro."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+#, python-format
+msgid "The rule \"%s\" deposits part of the price: choose its deposit account."
+msgstr ""
+"La regla \"%s\" deposita una parte del precio: elige su cuenta de depósito."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+#, python-format
+msgid "The percentage of the rule \"%s\" must be more than 0 and up to 100."
+msgstr "El porcentaje de la regla \"%s\" debe ser mayor que 0 y hasta 100."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+#, python-format
+msgid "The amount per piece of the rule \"%s\" must be more than 0."
+msgstr "El monto por pieza de la regla \"%s\" debe ser mayor que 0."
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_rule_test.py:0
+msgid "Default account"
+msgstr "Cuenta principal"
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_rule_test.py:0
+msgid "By products"
+msgstr "Por productos"

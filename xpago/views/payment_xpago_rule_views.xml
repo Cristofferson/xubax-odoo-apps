@@ -11,6 +11,7 @@
                 <field name="msi_mode"/>
                 <field name="terms" invisible="msi_mode != 'terms'"/>
                 <field name="bank_account_id"/>
+                <field name="deposit_mode" optional="show" invisible="not bank_account_id"/>
                 <field name="invoice_mode" optional="show"/>
                 <field name="use_online" optional="show"/>
                 <field name="date_from" optional="hide"/>
@@ -50,6 +51,20 @@
                             <field name="terms" invisible="msi_mode != 'terms'" required="msi_mode == 'terms'"
                                    placeholder="3, 6, 12"/>
                             <field name="bank_account_id" options="{'no_create': True}" placeholder="Does not change the account"/>
+                            <field name="deposit_mode" invisible="not bank_account_id"/>
+                            <label for="deposit_percent" invisible="deposit_mode != 'percent' or not bank_account_id"/>
+                            <div class="o_row" invisible="deposit_mode != 'percent' or not bank_account_id">
+                                <field name="deposit_percent" required="deposit_mode == 'percent' and bank_account_id"/>
+                                <span>% of the price</span>
+                            </div>
+                            <field name="deposit_fixed" invisible="deposit_mode != 'fixed' or not bank_account_id"
+                                   required="deposit_mode == 'fixed' and bank_account_id"/>
+                            <field name="deposit_cost_taxes" invisible="deposit_mode != 'cost' or not bank_account_id"/>
+                            <div colspan="2" class="text-muted small" invisible="deposit_mode == 'full' or not bank_account_id">
+                                The rest of each product goes on to the next rule with an account, or to your default
+                                account. It needs «One charge split between accounts» in XPago or a register that splits
+                                the charge.
+                            </div>
                         </group>
                         <group string="Where and when" name="where">
                             <field name="paid_with" widget="radio"/>
