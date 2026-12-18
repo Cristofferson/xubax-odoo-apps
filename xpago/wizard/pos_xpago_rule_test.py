@@ -29,16 +29,21 @@ class PosXpagoRuleTest(models.TransientModel):
                                      order.amount_total, config=order.config_id, date=order.date_order.date(),
                                      split=wizard.split and wizard.paid_with == 'card', paid_with=wizard.paid_with)
             by_terminal, single, as_account = _("By the terminal"), _("Single payment"), _("As the account offers")
+            default = _("Default account")
             rows = Markup('')
             for part in parts:
                 terms = part['terms']
                 months = single if terms == [1] else (', '.join(str(t) for t in terms if t > 1) if terms else as_account)
-                rows += Markup('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>') % (
+                deposits = Markup('<br/>').join(
+                    Markup('%s: %s') % (account.name or default, order.currency_id.format(share))
+                    for account, share in part.get('by_account') or [] if share)
+                rows += Markup('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>') % (
                     order.currency_id.format(part['amount']),
                     part['account'].name or by_terminal,
+                    deposits,
                     months,
                     ', '.join(part['rules'].mapped('name')) or '—',
                 )
             wizard.result = Markup('<table class="table table-sm"><thead><tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th>'
-                                   '</tr></thead><tbody>%s</tbody></table>') % (
-                _("Charge"), _("Deposit account"), _("Months without interest"), _("Rules applied"), rows)
+                                   '<th>%s</th></tr></thead><tbody>%s</tbody></table>') % (
+                _("Charge"), _("Deposit account"), _("By products"), _("Months without interest"), _("Rules applied"), rows)
