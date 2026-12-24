@@ -29,3 +29,4 @@ from . import account_move_send
 from . import res_company
 from . import pos_payment_method_calculator
 from . import account_move
+from . import pos_order
