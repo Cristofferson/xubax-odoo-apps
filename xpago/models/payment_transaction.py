@@ -1,7 +1,7 @@
 import logging
 import pprint
 from datetime import timedelta
-from urllib.parse import parse_qsl, urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -40,7 +40,23 @@ class PaymentTransaction(models.Model):
         url = created['checkout_url']
         self.provider_reference = created.get('id') or urlparse(url).path.rstrip('/').rsplit('/', 1)[-1]
         # The form is sent with GET, which drops the query string of its action: keep it as inputs.
-        return {'api_url': url, 'url_params': dict(parse_qsl(urlparse(url).query))}
+        return {'api_url': url, 'url_params': dict(parse_qsl(urlparse(url).query)),
+                **self._xpago_embed_values(url, const.PAYMENT_RETURN_ROUTE, self.provider_reference)}
+
+    def _xpago_embed_values(self, url, return_route, checkout_id):
+        """«Pay inside the page»: the address of the payment form to show in a frame of the page, and where the
+        page goes once the form says it was paid (the same return as from XPago's own page, which reads the payment
+        back from XPago: the frame's message proves nothing)."""
+        if not self.provider_id.xpago_embedded_checkout:
+            return {'embed_url': False, 'embed_return_url': False}
+        parsed = urlparse(url)
+        path = parsed.path.rstrip('/')
+        # The page already shows the total next to the form: the form names it on its pay button only.
+        embed_query = urlencode({**dict(parse_qsl(parsed.query)), 'showAmount': 'false'})
+        embed = parsed._replace(path=path if path.endswith('/embed') else path + '/embed', query=embed_query).geturl()
+        base_url = self.provider_id.get_base_url().rstrip('/')
+        query = urlencode({'reference': self.reference, 'id': checkout_id or ''})
+        return {'embed_url': embed, 'embed_return_url': f'{base_url}{return_route}?{query}'}
 
     def _xpago_create_checkout(self, payload):
         """Create the one-time checkout. When some months of the payload are not active in the XPago account, try
@@ -121,6 +137,8 @@ class PaymentTransaction(models.Model):
             'return_url': base_url + const.CARD_RETURN_ROUTE,
             'expires_in_minutes': const.CARD_CHECKOUT_TTL_MINUTES,
         }
+        if self.provider_id.xpago_embedded_checkout:
+            payload['display'] = 'embedded'
         if self.operation != 'validation' and self.provider_id._xpago_dollar_sale(self.currency_id, self._xpago_seller()):
             self._set_error(_("XPago holds an amount and saves a card in pesos (MXN) only."))
             return {}
@@ -135,7 +153,8 @@ class PaymentTransaction(models.Model):
             return {}
         self.xpago_card_id = created['id']
         url = created['checkout_url']
-        return {'api_url': url, 'url_params': dict(parse_qsl(urlparse(url).query))}
+        return {'api_url': url, 'url_params': dict(parse_qsl(urlparse(url).query)),
+                **self._xpago_embed_values(url, const.CARD_RETURN_ROUTE, created['id'])}
 
     def _xpago_seller(self):
         """The business the customer pays: the company of the order or invoice (a branch, e.g. Anello), not the
@@ -190,6 +209,8 @@ class PaymentTransaction(models.Model):
             'home_url': base_url,
             'return_url': base_url + const.PAYMENT_RETURN_ROUTE,
         }
+        if self.provider_id.xpago_embedded_checkout:
+            payload['display'] = 'embedded'
         payload.update(self.provider_id._xpago_currency_fields(self.currency_id, self._xpago_seller()))
         dollars = self.provider_id._xpago_dollar_sale(self.currency_id, self._xpago_seller())
         customer = self._xpago_customer()
