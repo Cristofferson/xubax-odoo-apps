@@ -1,5 +1,5 @@
 import { patch } from "@web/core/utils/patch";
-import { PosStore } from "@point_of_sale/app/store/pos_store";
+import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/order_receipt";
 
 /** A register on a computer or a tablet that charged the card on an XPago terminal: its receipt is sent to that
@@ -7,7 +7,7 @@ import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/
  *  the approval for it; after that the voucher prints alone. */
 patch(PosStore.prototype, {
     async printReceipt(options = {}) {
-        const order = options.order || this.get_order();
+        const order = options.order || this.getOrder();
         const config = this.config;
         if (
             !options.basic &&
@@ -19,7 +19,7 @@ patch(PosStore.prototype, {
             const sent = await this.xpagoSendReceipt(order).catch(() => false);
             // Without a printer of its own the register has nothing more to print: no browser print dialog.
             if (sent && !this.printer.device) {
-                return { successful: true };
+                return true;
             }
         }
         return await super.printReceipt(...arguments);
@@ -44,11 +44,7 @@ patch(PosStore.prototype, {
         lines.forEach((line) => (line.xpagoReceiptSent = true));
         const canvas = await this.printer.renderer.toCanvas(
             OrderReceipt,
-            {
-                data: this.orderExportForPrinting(order),
-                formatCurrency: this.env.utils.formatCurrency,
-                basic_receipt: false,
-            },
+            { order, basic_receipt: false },
             { addClass: "pos-receipt-print" }
         );
         const image = canvas.toDataURL("image/png").replace("data:image/png;base64,", "");

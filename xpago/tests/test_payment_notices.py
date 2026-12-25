@@ -4,7 +4,7 @@ from odoo.tests import tagged
 
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 
-SEND = 'odoo.addons.xpago.models.payment_provider.PaymentProvider._send_api_request'
+SEND = 'odoo.addons.xpago.models.payment_provider.PaymentProvider._xpago_make_request'
 
 
 @tagged('post_install', '-at_install')
@@ -15,8 +15,10 @@ class TestPaymentNotices(TestPoSCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.provider = cls.env['payment.provider'].search([('code', '=', 'xpago')], limit=1)
-        cls.provider.write({'xpago_api_key': 'xpk_test_key', 'state': 'test', 'company_id': cls.env.company.id})
+        # A provider of the test company, like the point of sale tests prepare theirs.
+        cls.provider = cls.env['payment.provider'].sudo().search([('code', '=', 'xpago')], limit=1).copy(
+            {'company_id': cls.env.company.id})
+        cls.provider.write({'xpago_api_key': 'xpk_test_key', 'state': 'test'})
         cls.boss = cls.env['res.users'].create({'name': 'Dueña', 'login': 'duena-avisos', 'email': 'duena@example.com',
                                                 'group_ids': [(4, cls.env.ref('base.group_user').id)]})
         cls.provider.write({'xpago_notify_user_ids': [(6, 0, cls.boss.ids)], 'xpago_notify_all': True})

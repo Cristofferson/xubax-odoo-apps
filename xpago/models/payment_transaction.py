@@ -256,7 +256,7 @@ class PaymentTransaction(models.Model):
                 else product.display_name,
                 'product_uom_qty': 1,
                 'price_unit': surcharge,
-                'tax_id': [fields.Command.set(taxes.ids)],
+                'tax_ids': [fields.Command.set(taxes.ids)],
                 'sequence': max(order.order_line.mapped('sequence') or [10]) + 1,
             })
         else:

@@ -5785,3 +5785,358 @@ msgid ""
 "The time to pay this sale by transfer is over. Cancel it and send the "
 "transfer again."
 msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+msgid "Dollar exchange rate"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_terminal_charges__allow_donation
+msgid "Donations and round-up"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_provider_form
+msgid ""
+"Each payment received with XPago sends these users an Odoo notification: a message in their\n"
+"                        inbox and a pop-up while Odoo is open. Leave it empty to send none."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_payment_link_wizard
+msgid "Generate Payment Link"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__pos_config__xpago_installment_pricing__per_term
+msgid "I choose per plan (the cashier chooses the months)"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+msgid "Odoo has no dollar rate: sales in dollars are charged at XPago's."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_provider__xpago_usd_rate__odoo
+msgid "Odoo's"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__receipt_sent
+msgid ""
+"Odoo's receipt was sent to the terminal to print over the card voucher."
+msgstr ""
+
+#. module: xpago
+#: model_terms:payment.provider,auth_msg:xpago.payment_provider_xpago
+msgid "Se autorizó su pago."
+msgstr ""
+
+#. module: xpago
+#: model_terms:payment.provider,cancel_msg:xpago.payment_provider_xpago
+msgid "Se canceló su pago."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_res_company__xpago_invoice_pay_qr
+#: model:ir.model.fields,help:xpago.field_res_config_settings__xpago_invoice_pay_qr
+msgid ""
+"The PDF of an invoice not yet paid carries a button to pay it online with "
+"XPago."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
+msgid ""
+"The cashier shows the customer a CLABE made for this sale alone. The customer transfers from any\n"
+"                    bank (SPEI) and the sale is paid by itself when the money arrives. The CLABE lasts 60 minutes; if\n"
+"                    it expires, the register makes a new one for the same sale."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_payment__xpago_terms
+msgid ""
+"The months of this XPago card payment (0 or 1: single payment). Printed on "
+"the voucher."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid ""
+"The sales Odoo sends to the terminal are always allowed. Turn on only what the terminal may\n"
+"                    charge on its own: XPago refuses anything else on this terminal."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_pos_xpago_terminal_charges
+msgid "What an XPago terminal may charge"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_transaction__xpago_surcharge_amount
+msgid ""
+"What the customer paid on top for paying in months (a plan priced with "
+"interest). It is a line of the order and part of this payment."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_charge__surcharge_amount
+msgid ""
+"What the customer paid on top of the sale for the plan chosen; it becomes a "
+"line of the sale."
+msgstr ""
+
+#. module: xpago
+#: model:ir.actions.act_window,name:xpago.pos_xpago_terminal_charges_action
+#: model_terms:ir.ui.view,arch_db:xpago.pos_payment_method_view_form
+#: model_terms:ir.ui.view,arch_db:xpago.pos_xpago_terminal_charges_view_form
+msgid "What the terminal may charge"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_line__net_amount
+msgid ""
+"What this sale adds to the deposit: the sale minus the fee and its VAT. Before the deposit, estimated from the rate."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_deposit__amount
+msgid "What the sales of this transfer add up to, without the fee and its VAT."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_xpago_reconcile_deposit__fee_amount
+msgid "What XPago charged for sending the money before it reached the minimum; 0 when it went out on schedule."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__paid_with__any
+msgid "Card or transfer"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__paid_with__transfer
+#: model:ir.model.fields.selection,name:xpago.selection__pos_xpago_rule_test__paid_with__transfer
+#: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_search
+msgid "Transfer"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__paid_with
+#: model:ir.model.fields,field_description:xpago.field_pos_xpago_rule_test__paid_with
+msgid "Paid with"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__paid_with
+msgid "Card: the card payments of the register, the kiosk and online. Transfer: the transfers (CLABE) of the register and the kiosk. Online the XPago page takes card and transfer into one account: it counts as card."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+msgid "A transfer has no months without interest: the rule \"%s\" can only choose its deposit account."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_mode
+msgid "Amount deposited"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_mode
+msgid ""
+"How much of each product this rule fits goes to its account. The rest of the"
+" product goes on to the next rule with an account that fits it, and in the "
+"end to your XPago default account. Anything but the whole price needs the "
+"charge split between accounts (XPago › Deposit accounts) or a register that "
+"splits the charge."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__full
+msgid "The whole price"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__percent
+msgid "A percentage of the price"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__fixed
+msgid "A fixed amount per piece"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields.selection,name:xpago.selection__payment_xpago_rule__deposit_mode__cost
+msgid "The cost of the product"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_percent
+msgid "Percentage"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_percent
+msgid ""
+"Of the price of the product in the sale, after its pricelist and discount, "
+"taxes included."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_fixed
+msgid "Amount per piece"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_fixed
+msgid "Taxes included. Never more than the price."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_rule__deposit_cost_taxes
+msgid "Plus taxes"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_payment_xpago_rule__deposit_cost_taxes
+msgid "Add the taxes of the product to its cost."
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
+msgid "% of the price"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.payment_xpago_rule_view_form
+msgid ""
+"The rest of each product goes on to the next rule with an account, or to "
+"your default account. It needs «One charge split between accounts» in XPago "
+"or a register that splits the charge."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+#, python-format
+msgid "The rule \"%s\" deposits part of the price: choose its deposit account."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+#, python-format
+msgid "The percentage of the rule \"%s\" must be more than 0 and up to 100."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_xpago_rule.py:0
+#, python-format
+msgid "The amount per piece of the rule \"%s\" must be more than 0."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_rule_test.py:0
+msgid "Default account"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/wizard/pos_xpago_rule_test.py:0
+msgid "By products"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model,name:xpago.model_account_bank_statement_line
+msgid "Bank Statement Line"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Bank deposit or transfer"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Change"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Due"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+#: code:addons/xpago/models/payment_transaction.py:0
+#: code:addons/xpago/models/pos_xpago_charge.py:0
+#: code:addons/xpago/models/pos_xpago_transfer.py:0
+msgid "How it was paid"
+msgstr ""
+
+#. module: xpago
+#: model_terms:ir.ui.view,arch_db:xpago.res_config_settings_view_form
+msgid ""
+"Paid with a card on an XPago terminal: the receipt (printed, emailed or by "
+"WhatsApp) carries the card details and the voucher legend. For terminals "
+"that print with the point of sale, such as the N950 or the N750P."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "Registered by"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_provider.py:0
+msgid ""
+"The payment provider rejected the request.\n"
+"%s"
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/payment_notice.py:0
+msgid "deposited in %s"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,field_description:xpago.field_payment_xpago_domiciliation__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_payment_method__xpago_transfer_minutes
+msgid ""
+"How long the customer has to pay the sale by transfer. After that the CLABE "
+"stops taking money and the cashier sends the transfer again. From 10 to 2880 "
+"(two days)."
+msgstr ""
+
+#. module: xpago
+#. odoo-python
+#: code:addons/xpago/models/pos_xpago_transfer.py:0
+msgid "The time to pay this sale by transfer is over. Cancel it and send the transfer again."
+msgstr ""
+
+#. module: xpago
+#: model:ir.model.fields,help:xpago.field_pos_payment__xpago_terms
+msgid ""
+"The months without interest of this XPago card payment (0 or 1: single "
+"payment). Printed on the voucher."
+msgstr ""

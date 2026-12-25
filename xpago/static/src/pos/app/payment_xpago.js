@@ -170,11 +170,11 @@ export class PaymentXpago extends PaymentInterface {
         // Its tax should include the price; if it does not, the price is brought down so the line still costs
         // exactly what was charged.
         for (let i = 0; i < 3 && added; i++) {
-            const incl = added.get_price_with_tax();
+            const incl = added.getPriceWithTax();
             if (!incl || Math.abs(incl - amount) < 0.005) {
                 break;
             }
-            added.set_unit_price((added.price_unit * amount) / incl);
+            added.setUnitPrice((added.price_unit * amount) / incl);
         }
         return true;
     }

@@ -17,8 +17,8 @@ let asking = null;
 function saleOf(order) {
     const lines = order.lines
         .filter((l) => l.product_id && l.qty)
-        .map((l) => ({ product_id: l.product_id.id, qty: l.qty, amount: l.get_price_with_tax() }));
-    const total = order.get_total_with_tax();
+        .map((l) => ({ product_id: l.product_id.id, qty: l.qty, amount: l.getPriceWithTax() }));
+    const total = order.getTotalWithTax();
     return { lines, total, key: `${order.uuid}|${total}|${JSON.stringify(lines)}` };
 }
 
@@ -69,7 +69,7 @@ patch(Chrome.prototype, {
         }
         clearTimeout(timer);
         timer = setTimeout(async () => {
-            const current = this.pos.get_order();
+            const current = this.pos.getOrder();
             if (!current || saleOf(current).key !== sale.key) {
                 return; // it changed again: the next change asks
             }
@@ -89,7 +89,7 @@ patch(Chrome.prototype, {
             }
             known.key = sale.key;
             known.months = months || [];
-            const now = this.pos.get_order();
+            const now = this.pos.getOrder();
             if (now && !now.finalized && saleOf(now).key === sale.key) {
                 this.sendOrderToCustomerDisplay(now, this.xpagoScaleData);
             }

@@ -262,7 +262,7 @@ class TestInstallmentPricingOnline(AccountPaymentCommon):
             'partner_id': cls.partner.id, 'currency_id': cls.mxn.id,
             'pricelist_id': cls.env['product.pricelist'].sudo().create({'name': 'MXN', 'currency_id': cls.mxn.id}).id,
             'order_line': [(0, 0, {'product_id': cls.product.id, 'product_uom_qty': 1, 'price_unit': 10000,
-                                   'tax_id': []})],
+                                   'tax_ids': []})],
         })
 
     def transaction(self):
