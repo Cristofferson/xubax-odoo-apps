@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- XPago creates a hosted checkout for each payment; the customer is sent to it. -->
+    <!-- XPago creates a hosted checkout for each payment; the customer is sent to it, or with «Pay inside the page»
+         the payment form opens in a frame of the page (data-xpago-embed). -->
     <template id="redirect_form">
-        <form t-att-action="api_url" method="get">
+        <form t-att-action="api_url" method="get"
+              t-att-data-xpago-embed="embed_url" t-att-data-xpago-return="embed_return_url">
             <t t-foreach="url_params" t-as="param">
                 <input type="hidden" t-att-name="param" t-att-value="url_params[param]"/>
             </t>
