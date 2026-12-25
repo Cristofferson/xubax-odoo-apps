@@ -76,6 +76,12 @@ class PaymentProvider(models.Model):
              "transfer to a CLABE made for that payment alone. The payment is confirmed by itself when the money "
              "arrives. Your XPago account must have transfers turned on; small amounts may only be paid by card.",
     )
+    xpago_embedded_checkout = fields.Boolean(
+        string="Pay inside the page",
+        help="The XPago payment form opens inside your own page (online store, invoices, payment links) instead of "
+             "taking the customer to XPago's payment page. It takes the colors set in your XPago account "
+             "(Configuración › Organización › Diseño).",
+    )
     @api.model
     def _xpago_dollar_sale(self, currency, company):
         """A sale priced in US dollars by a business that keeps its books in pesos: charged to the card in pesos at an
