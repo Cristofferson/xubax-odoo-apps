@@ -65,6 +65,16 @@ class TestPaymentNotices(TestPoSCommon):
         self.assertIn(self.cash_pm1.name, notices.body)
         self.assertIn(self.bank_pm1.name, notices.body)
 
+    def test_cash_change_is_not_money_received(self):
+        self.sell([(self.cash_pm1, 1200), (self.cash_pm1, -200)])
+        notices = self.notices()
+        self.assertEqual(len(notices), 1)
+        self.assertIn('1,000.00', notices.subject, 'the change given back is not money received')
+        self.assertNotIn('1,200.00', notices.subject)
+        self.assertIn('handed over', notices.body)
+        self.assertIn('1,200.00', notices.body)
+        self.assertIn('200.00', notices.body)
+
     def test_switched_off_tells_only_xpago(self):
         self.provider.xpago_notify_all = False
         self.sell([(self.cash_pm1, 1000)])

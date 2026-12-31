@@ -262,8 +262,12 @@ class PosOrder(models.Model):
         charges, transfers = self._xpago_charges_and_transfers(payments)
         charges, transfers = charges.with_env(env), transfers.with_env(env)
         currency = self.currency_id
+        # Cash change given back is a negative payment of the sale: the money received is what was handed over minus it.
+        change = -sum(p.amount for p in self.payment_ids if p.amount < 0 and p.payment_method_id.type != 'pay_later')
+        change_payment = change and payments.filtered(lambda p: p.payment_method_id.is_cash_count)[:1]
         how = []
         for payment in payments:
+            given_back = change if payment == change_payment else 0.0
             charge = charges.filtered(lambda c: c.payment_id == payment.transaction_id)[:1]
             transfer = transfers.filtered(lambda t: t.payment_id == payment.transaction_id)[:1]
             account = (charge or transfer).bank_account_id
@@ -276,7 +280,9 @@ class PosOrder(models.Model):
                 payment.payment_method_authcode and env._("Auth. %s", payment.payment_method_authcode),
                 transfer.clabe_last4 and env._("CLABE ending in %s", transfer.clabe_last4),
                 account and env._("deposited in %s", account.name),
-                len(payments) > 1 and _money(env, payment.amount, currency),
+                given_back and env._("handed over %(given)s, change %(change)s",
+                                     given=_money(env, payment.amount, currency), change=_money(env, given_back, currency)),
+                len(payments) > 1 and _money(env, payment.amount - given_back, currency),
             ))
         cashier = getattr(self, 'cashier', False) or self.user_id.name
         rows = [
@@ -284,7 +290,7 @@ class PosOrder(models.Model):
             (env._("Where"), _join(self.config_id.name, cashier and env._("served by %s", cashier))),
             (env._("Customer"), _customer(env, self.partner_id)),
         ]
-        title = env._("Payment received: %s", _money(env, sum(payments.mapped('amount')), currency))
+        title = env._("Payment received: %s", _money(env, sum(payments.mapped('amount')) - change, currency))
         return title, rows, [_sale_summary(env, self)], None
 
 
