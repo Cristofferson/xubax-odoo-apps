@@ -935,3 +935,27 @@ class TestPosXpago(PosXpagoBase):
         with patch(SEND, return_value={**self.approved(), 'status': 'refunded'}):
             self.provider._xpago_handle_notice({'object': {'kind': 'payment', 'id': 'pay-1'}})
         self.assertEqual(charge.state, 'refunded')
+
+
+@tagged('post_install', '-at_install')
+class TestReconcileAccess(PosXpagoBase):
+
+    def test_pos_manager_without_accounting_opens_an_online_row(self):
+        """A POS manager who is not in Accounting reconciles and opens the row of an online payment (website or
+        payment link): Odoo shows which online payment it is instead of an access error."""
+        tx = self.env['payment.transaction'].sudo().create({
+            'provider_id': self.provider.id, 'payment_method_id': self.provider.payment_method_ids[:1].id,
+            'amount': 200.0, 'currency_id': self.provider.company_id.currency_id.id,
+            'partner_id': self.env.user.partner_id.id, 'reference': 'XP-ACL-ONLINE'})
+        tx.with_context(payment_safe_write=True)._set_done()
+        manager = self.env['res.users'].create({
+            'name': 'Encargada sin contabilidad', 'login': 'encargada_sin_conta',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id, self.env.ref('point_of_sale.group_pos_manager').id])]})
+        self.assertFalse(manager.has_group('account.group_account_invoice'))
+        wizard = self.env['pos.xpago.reconcile'].with_user(manager).create({'provider_id': self.provider.id})
+        with patch(SEND, return_value={'data': [], 'next_cursor': None}):
+            wizard.action_reconcile()
+        line = wizard.line_ids.filtered(lambda l: l.source == 'online')
+        self.assertEqual(line.transaction_id, tx)
+        row = line.web_read({'transaction_id': {'fields': {'display_name': {}}}, 'status': {}})[0]
+        self.assertEqual(row['transaction_id']['display_name'], tx.display_name)
